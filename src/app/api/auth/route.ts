@@ -1,0 +1,100 @@
+import { NextRequest, NextResponse } from "next/server";
+import {
+  verifyCredentials,
+  verifySessionToken,
+  revokeSessionToken,
+  updateCredentials,
+  getCMSStore,
+} from "@/lib/cms-server";
+
+export async function POST(req: NextRequest) {
+  try {
+    const body = await req.json();
+    const action = body.action || "login";
+
+    if (action === "login") {
+      const { username, password } = body;
+      if (!username || !password) {
+        return NextResponse.json(
+          { error: "Username dan password wajib diisi." },
+          { status: 400 }
+        );
+      }
+
+      const res = verifyCredentials(username, password);
+      if (!res.success || !res.token) {
+        return NextResponse.json(
+          { error: "Autentikasi gagal. Kredensial tidak valid." },
+          { status: 401 }
+        );
+      }
+
+      const response = NextResponse.json(
+        { success: true, message: "Akses root diotorisasi." },
+        { status: 200 }
+      );
+
+      // Set HTTP-Only Cookie
+      response.cookies.set("admin_session", res.token, {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === "production",
+        sameSite: "lax",
+        path: "/",
+        maxAge: 60 * 60 * 24 * 7, // 7 days
+      });
+
+      return response;
+    }
+
+    if (action === "logout") {
+      const token = req.cookies.get("admin_session")?.value;
+      if (token) {
+        revokeSessionToken(token);
+      }
+      const response = NextResponse.json({ success: true, message: "Sesi dihentikan." });
+      response.cookies.delete("admin_session");
+      return response;
+    }
+
+    if (action === "update-credentials") {
+      const token = req.cookies.get("admin_session")?.value;
+      if (!verifySessionToken(token)) {
+        return NextResponse.json({ error: "Sesi tidak diotorisasi." }, { status: 401 });
+      }
+
+      const { currentPassword, newUsername, newPassword } = body;
+      if (!currentPassword || !newPassword) {
+        return NextResponse.json(
+          { error: "Password saat ini dan password baru wajib diisi." },
+          { status: 400 }
+        );
+      }
+
+      const res = updateCredentials(currentPassword, newUsername, newPassword);
+      if (!res.success) {
+        return NextResponse.json({ error: res.message }, { status: 400 });
+      }
+
+      return NextResponse.json({ success: true, message: res.message });
+    }
+
+    return NextResponse.json({ error: "Aksi tidak dikenali." }, { status: 400 });
+  } catch {
+    return NextResponse.json({ error: "Internal server error." }, { status: 500 });
+  }
+}
+
+export async function GET(req: NextRequest) {
+  const token = req.cookies.get("admin_session")?.value;
+  const isAuthenticated = verifySessionToken(token);
+
+  if (!isAuthenticated) {
+    return NextResponse.json({ authenticated: false }, { status: 401 });
+  }
+
+  const store = getCMSStore();
+  return NextResponse.json({
+    authenticated: true,
+    user: { username: store.auth.username },
+  });
+}

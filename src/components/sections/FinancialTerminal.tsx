@@ -1,0 +1,313 @@
+"use client";
+
+import React, { useState, useMemo } from "react";
+import {
+  TrendingUp,
+  Activity,
+  DollarSign,
+  Percent,
+  Sliders,
+  ShieldCheck,
+  CheckCircle2,
+  AlertCircle,
+  BarChart3,
+} from "lucide-react";
+
+export function FinancialTerminal() {
+  const [activeTab, setActiveTab] = useState<"smc" | "crypto" | "calculator">("smc");
+
+  // Interactive Risk Calculator State
+  const [accountBalance, setAccountBalance] = useState<number>(10000);
+  const [riskPercent, setRiskPercent] = useState<number>(1.0);
+  const [stopLossPips, setStopLossPips] = useState<number>(25);
+  const [takeProfitPips, setTakeProfitPips] = useState<number>(75);
+
+  const riskAnalysis = useMemo(() => {
+    const riskAmount = (accountBalance * riskPercent) / 100;
+    const rewardAmount = stopLossPips > 0 ? (riskAmount / stopLossPips) * takeProfitPips : 0;
+    const rrRatio = stopLossPips > 0 ? takeProfitPips / stopLossPips : 0;
+    // Pip value standard for 1 lot EURUSD = $10 / pip
+    const lotSize = stopLossPips > 0 ? riskAmount / (stopLossPips * 10) : 0;
+    const isApproved = rrRatio >= 2.5;
+
+    return {
+      riskAmount: riskAmount.toFixed(2),
+      rewardAmount: rewardAmount.toFixed(2),
+      rrRatio: rrRatio.toFixed(2),
+      lotSize: lotSize.toFixed(2),
+      isApproved,
+    };
+  }, [accountBalance, riskPercent, stopLossPips, takeProfitPips]);
+
+  return (
+    <div className="rounded-xl border border-white/[0.08] bg-[#0c0c0e] overflow-hidden text-zinc-100 shadow-xl">
+      {/* Terminal Title Bar */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between px-6 py-4 border-b border-white/[0.08] bg-zinc-950/80 gap-3">
+        <div className="flex items-center space-x-3">
+          <Activity className="w-4 h-4 text-emerald-400" strokeWidth={1.5} />
+          <div>
+            <div className="flex items-center space-x-2">
+              <span className="font-mono text-xs font-semibold tracking-wider text-zinc-200">
+                QUANTITATIVE RISK & SMC ENGINE
+              </span>
+              <span className="font-mono text-[10px] px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                DISCIPLINE_LOCKED
+              </span>
+            </div>
+            <p className="font-mono text-[11px] text-zinc-500">
+              Institutional Orderflow, Liquidity Sweeps & Strict Position Sizing Matrix
+            </p>
+          </div>
+        </div>
+
+        {/* Live Ticker Strip */}
+        <div className="flex items-center space-x-3 font-mono text-[11px]">
+          <div className="flex items-center space-x-1.5 px-2 py-1 rounded bg-zinc-900 border border-white/[0.06]">
+            <span className="text-zinc-400">XAUUSD</span>
+            <span className="text-emerald-400 font-medium">2,748.20</span>
+          </div>
+          <div className="flex items-center space-x-1.5 px-2 py-1 rounded bg-zinc-900 border border-white/[0.06]">
+            <span className="text-zinc-400">BTCUSD</span>
+            <span className="text-emerald-400 font-medium">68,420</span>
+          </div>
+          <div className="flex items-center space-x-1.5 px-2 py-1 rounded bg-zinc-900 border border-white/[0.06]">
+            <span className="text-zinc-400">EURUSD</span>
+            <span className="text-zinc-200 font-medium">1.0824</span>
+          </div>
+        </div>
+      </div>
+
+      {/* Tabs */}
+      <div className="flex border-b border-white/[0.08] bg-zinc-950/40 px-6 overflow-x-auto text-xs font-mono">
+        <button
+          onClick={() => setActiveTab("smc")}
+          className={`py-3 px-4 border-b-2 font-medium transition-colors whitespace-nowrap flex items-center space-x-2 ${
+            activeTab === "smc"
+              ? "border-emerald-400 text-emerald-400"
+              : "border-transparent text-zinc-400 hover:text-zinc-200"
+          }`}
+        >
+          <TrendingUp className="w-3.5 h-3.5" strokeWidth={1.5} />
+          <span>SMC LIQUIDITY MAPPING</span>
+        </button>
+        <button
+          onClick={() => setActiveTab("calculator")}
+          className={`py-3 px-4 border-b-2 font-medium transition-colors whitespace-nowrap flex items-center space-x-2 ${
+            activeTab === "calculator"
+              ? "border-emerald-400 text-emerald-400"
+              : "border-transparent text-zinc-400 hover:text-zinc-200"
+          }`}
+        >
+          <Sliders className="w-3.5 h-3.5" strokeWidth={1.5} />
+          <span>INTERACTIVE RISK SIZING CALCULATOR</span>
+        </button>
+        <button
+          onClick={() => setActiveTab("crypto")}
+          className={`py-3 px-4 border-b-2 font-medium transition-colors whitespace-nowrap flex items-center space-x-2 ${
+            activeTab === "crypto"
+              ? "border-emerald-400 text-emerald-400"
+              : "border-transparent text-zinc-400 hover:text-zinc-200"
+          }`}
+        >
+          <BarChart3 className="w-3.5 h-3.5" strokeWidth={1.5} />
+          <span>CRYPTO ON-CHAIN METRICS</span>
+        </button>
+      </div>
+
+      {/* Tab Panels */}
+      <div className="p-6">
+        {/* TAB 1: SMC LIQUIDITY MAPPING */}
+        {activeTab === "smc" && (
+          <div className="space-y-6">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div className="p-4 rounded-lg border border-white/[0.08] bg-zinc-900/50 space-y-2">
+                <span className="font-mono text-xs text-emerald-400 font-semibold block">
+                  1. ASIAN SESSION LIQUIDITY SWEEP
+                </span>
+                <p className="text-xs text-zinc-400 leading-relaxed">
+                  Pasar London Open sering merekayasa penembusan palsu (Judas Swing) di atas Asian High atau di bawah Asian Low untuk mengambil likuiditas pending stop orders sebelum ekspansi sebenarnya.
+                </p>
+                <div className="pt-2 font-mono text-[10px] text-zinc-500 border-t border-white/[0.04]">
+                  TRIGGER: Rejection wick + MSS (Market Structure Shift) M5
+                </div>
+              </div>
+
+              <div className="p-4 rounded-lg border border-white/[0.08] bg-zinc-900/50 space-y-2">
+                <span className="font-mono text-xs text-emerald-400 font-semibold block">
+                  2. FAIR VALUE GAP (FVG) MITIGATION
+                </span>
+                <p className="text-xs text-zinc-400 leading-relaxed">
+                  Ketidakseimbangan harga (imbalance 3-candle) yang ditinggalkan oleh order institusional. Titik masuk presisi dieksekusi saat harga kembali mengisi 50% Consequent Encroachment (CE).
+                </p>
+                <div className="pt-2 font-mono text-[10px] text-zinc-500 border-t border-white/[0.04]">
+                  ENTRY: 50% CE level with limit order
+                </div>
+              </div>
+
+              <div className="p-4 rounded-lg border border-white/[0.08] bg-zinc-900/50 space-y-2">
+                <span className="font-mono text-xs text-emerald-400 font-semibold block">
+                  3. STRICT ASYMMETRICAL RR
+                </span>
+                <p className="text-xs text-zinc-400 leading-relaxed">
+                  Tidak pernah mengeksekusi perdagangan dengan rasio potensi keuntungan berbanding risiko di bawah 1:2.5. Keuntungan diukur secara matematis, bukan harapan emosional.
+                </p>
+                <div className="pt-2 font-mono text-[10px] text-zinc-500 border-t border-white/[0.04]">
+                  MIN RR: 1:2.5 | TARGET: 1:3.5+
+                </div>
+              </div>
+            </div>
+
+            <div className="p-4 rounded-lg border border-white/[0.08] bg-zinc-950 font-mono text-xs text-zinc-400 space-y-2">
+              <div className="flex items-center space-x-2 text-zinc-200 font-semibold">
+                <ShieldCheck className="w-4 h-4 text-emerald-400" strokeWidth={1.5} />
+                <span>ATURAN INVALIDASI (ZERO HOPE TRADING):</span>
+              </div>
+              <p>• Jika penutupan candle menembus Swing Invalidation Point, posisi otomatis ditutup via hard Stop Loss tanpa campur tangan manual.</p>
+              <p>• Dilarang membuka posisi baru 15 menit menjelang rilis data high-impact: US CPI, Core PCE, Non-Farm Payrolls (NFP), dan keputusan FOMC.</p>
+            </div>
+          </div>
+        )}
+
+        {/* TAB 2: INTERACTIVE CALCULATOR */}
+        {activeTab === "calculator" && (
+          <div className="space-y-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              {/* Calculator Inputs */}
+              <div className="space-y-4 font-mono text-xs">
+                <div>
+                  <label className="text-zinc-400 block mb-1.5 flex items-center justify-between">
+                    <span>ACCOUNT BALANCE (USD)</span>
+                    <span className="text-zinc-200 font-semibold">${accountBalance.toLocaleString()}</span>
+                  </label>
+                  <input
+                    type="range"
+                    min="1000"
+                    max="100000"
+                    step="1000"
+                    value={accountBalance}
+                    onChange={(e) => setAccountBalance(Number(e.target.value))}
+                    className="w-full accent-emerald-500 h-1.5 bg-zinc-800 rounded-lg cursor-pointer"
+                  />
+                </div>
+
+                <div>
+                  <label className="text-zinc-400 block mb-1.5 flex items-center justify-between">
+                    <span>RISK PERCENTAGE PER TRADE</span>
+                    <span className="text-emerald-400 font-semibold">{riskPercent.toFixed(1)}%</span>
+                  </label>
+                  <input
+                    type="range"
+                    min="0.25"
+                    max="2.0"
+                    step="0.25"
+                    value={riskPercent}
+                    onChange={(e) => setRiskPercent(Number(e.target.value))}
+                    className="w-full accent-emerald-500 h-1.5 bg-zinc-800 rounded-lg cursor-pointer"
+                  />
+                  <span className="text-[10px] text-zinc-500">Maksimum batas disiplin aman: 1.0%</span>
+                </div>
+
+                <div className="grid grid-cols-2 gap-3 pt-2">
+                  <div>
+                    <label className="text-zinc-400 block mb-1">STOP LOSS (PIPS)</label>
+                    <input
+                      type="number"
+                      min="5"
+                      max="200"
+                      value={stopLossPips}
+                      onChange={(e) => setStopLossPips(Math.max(1, Number(e.target.value)))}
+                      className="w-full bg-zinc-900 border border-white/[0.08] rounded p-2 text-zinc-100 font-mono text-xs focus:outline-none focus:border-zinc-500"
+                    />
+                  </div>
+                  <div>
+                    <label className="text-zinc-400 block mb-1">TAKE PROFIT (PIPS)</label>
+                    <input
+                      type="number"
+                      min="10"
+                      max="600"
+                      value={takeProfitPips}
+                      onChange={(e) => setTakeProfitPips(Math.max(1, Number(e.target.value)))}
+                      className="w-full bg-zinc-900 border border-white/[0.08] rounded p-2 text-zinc-100 font-mono text-xs focus:outline-none focus:border-zinc-500"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* Calculator Output Telemetry */}
+              <div className="p-5 rounded-lg border border-white/[0.08] bg-zinc-950 font-mono text-xs flex flex-col justify-between">
+                <div>
+                  <div className="flex items-center justify-between pb-3 border-b border-white/[0.06] mb-4">
+                    <span className="text-zinc-400">TELEMETRI EKSEKUSI POSISI</span>
+                    {riskAnalysis.isApproved ? (
+                      <span className="inline-flex items-center space-x-1 text-emerald-400 text-[10px] px-2 py-0.5 rounded bg-emerald-500/10 border border-emerald-500/20">
+                        <CheckCircle2 className="w-3 h-3" strokeWidth={1.5} />
+                        <span>RR VALID (&gt;= 1:2.5)</span>
+                      </span>
+                    ) : (
+                      <span className="inline-flex items-center space-x-1 text-amber-400 text-[10px] px-2 py-0.5 rounded bg-amber-500/10 border border-amber-500/20">
+                        <AlertCircle className="w-3 h-3" strokeWidth={1.5} />
+                        <span>RR DI BAWAH STANDAR</span>
+                      </span>
+                    )}
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-4 text-xs">
+                    <div>
+                      <span className="text-zinc-500 block">TOTAL RISK AT STAKE:</span>
+                      <span className="text-lg font-semibold text-zinc-100">${riskAnalysis.riskAmount}</span>
+                    </div>
+                    <div>
+                      <span className="text-zinc-500 block">POTENTIAL REWARD:</span>
+                      <span className="text-lg font-semibold text-emerald-400">${riskAnalysis.rewardAmount}</span>
+                    </div>
+                    <div>
+                      <span className="text-zinc-500 block">RISK-TO-REWARD RATIO:</span>
+                      <span className="text-lg font-semibold text-zinc-200">1 : {riskAnalysis.rrRatio}</span>
+                    </div>
+                    <div>
+                      <span className="text-zinc-500 block">CALCULATED LOT SIZE:</span>
+                      <span className="text-lg font-semibold text-zinc-200">{riskAnalysis.lotSize} Lots</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="mt-4 pt-3 border-t border-white/[0.06] text-[10px] text-zinc-500">
+                  Perhitungan posisi lot standar EURUSD (10 USD/pip per 1.0 lot). Sizing otomatis mencegah overleveraging.
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* TAB 3: CRYPTO ON-CHAIN */}
+        {activeTab === "crypto" && (
+          <div className="space-y-4">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 font-mono text-xs">
+              <div className="p-3 rounded border border-white/[0.08] bg-zinc-900/50">
+                <span className="text-zinc-500 block">EXCHANGE NETFLOW (7D)</span>
+                <span className="text-emerald-400 font-semibold text-base">-14,280 BTC</span>
+                <span className="text-zinc-500 text-[10px] block mt-0.5">Outflow / Akumulasi Cold Storage</span>
+              </div>
+              <div className="p-3 rounded border border-white/[0.08] bg-zinc-900/50">
+                <span className="text-zinc-500 block">FUTURES FUNDING RATE</span>
+                <span className="text-zinc-200 font-semibold text-base">+0.0082%</span>
+                <span className="text-zinc-500 text-[10px] block mt-0.5">Netral / Tidak Terlalu Overheated</span>
+              </div>
+              <div className="p-3 rounded border border-white/[0.08] bg-zinc-900/50">
+                <span className="text-zinc-500 block">SOPR (SPENT OUTPUT PROFIT)</span>
+                <span className="text-zinc-200 font-semibold text-base">1.042</span>
+                <span className="text-zinc-500 text-[10px] block mt-0.5">Holder dalam posisi profit</span>
+              </div>
+            </div>
+
+            <div className="p-4 rounded border border-white/[0.08] bg-zinc-950 font-mono text-xs text-zinc-400 space-y-2">
+              <span className="text-emerald-400 font-semibold block">Prinsip Analisis Siklus Pasar Aset Digital:</span>
+              <p>1. Membedah siklus 4 tahunan pasca-Halving: Akumulasi institusi, ekspansi likuiditas global, dan fase distribusi parabola.</p>
+              <p>2. Menghindari chasing pump pada altcoin berkapitalisasi rendah tanpa dasar likuiditas atau metrik on-chain yang terverifikasi.</p>
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
