@@ -17,6 +17,7 @@ interface TrailPoint {
 export function LandoRevealHero() {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const headlineRef = useRef<HTMLHeadingElement | null>(null);
   const [imagesLoaded, setImagesLoaded] = useState(false);
 
   // References for fluid trail points and pointer
@@ -29,7 +30,6 @@ export function LandoRevealHero() {
     active: false,
   });
 
-  // Preload images into memory for canvas rendering
   const bgImgRef = useRef<HTMLImageElement | null>(null);
   const tpImgRef = useRef<HTMLImageElement | null>(null);
 
@@ -56,11 +56,9 @@ export function LandoRevealHero() {
   }, []);
 
   const addPoint = useCallback((x: number, y: number, velocity: number) => {
-    // Dynamic brush radius scaling based on cursor speed
     const baseRadius = window.innerWidth < 768 ? 55 : 85;
     const dynamicRadius = Math.min(baseRadius + velocity * 2.8, 220);
 
-    // Limit point pool to prevent memory bloat
     if (pointsRef.current.length > 50) {
       pointsRef.current.shift();
     }
@@ -77,12 +75,12 @@ export function LandoRevealHero() {
   useEffect(() => {
     const container = containerRef.current;
     const canvas = canvasRef.current;
+    const headline = headlineRef.current;
     if (!container || !canvas) return;
 
     const ctx = canvas.getContext("2d", { willReadFrequently: false });
     if (!ctx) return;
 
-    // Offscreen mask canvas for compositing the fluid mask
     const maskCanvas = document.createElement("canvas");
     const maskCtx = maskCanvas.getContext("2d");
     if (!maskCtx) return;
@@ -113,7 +111,7 @@ export function LandoRevealHero() {
     resize();
     window.addEventListener("resize", resize);
 
-    // Pointer event listeners
+    // Pointer event listeners with 3D Headline parallax tilt
     const handlePointerMove = (e: PointerEvent) => {
       const rect = container.getBoundingClientRect();
       const clientX = e.clientX - rect.left;
@@ -131,6 +129,21 @@ export function LandoRevealHero() {
       p.active = true;
 
       addPoint(clientX, clientY, velocity);
+
+      // Kinetic typography 3D tilt tracking
+      if (headline) {
+        const cX = width / 2;
+        const cY = height / 2;
+        const rotY = ((clientX - cX) / cX) * 7.5;
+        const rotX = ((clientY - cY) / cY) * -5.5;
+        headline.style.transform = `perspective(900px) rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg) translateZ(12px)`;
+      }
+    };
+
+    const handlePointerLeave = () => {
+      if (headline) {
+        headline.style.transform = "perspective(900px) rotateX(0deg) rotateY(0deg) translateZ(0px)";
+      }
     };
 
     const handleTouchMove = (e: TouchEvent) => {
@@ -155,17 +168,15 @@ export function LandoRevealHero() {
     };
 
     container.addEventListener("pointermove", handlePointerMove, { passive: true });
+    container.addEventListener("pointerleave", handlePointerLeave, { passive: true });
     container.addEventListener("touchmove", handleTouchMove, { passive: true });
 
-    // Initial ambient fluid teaser reveal
     let ambientAngle = 0;
     const startTime = performance.now();
 
-    // Main animation loop
     const render = (time: number) => {
       animFrame = requestAnimationFrame(render);
 
-      // Ambient teaser circle when user hasn't interacted yet
       if (!pointerRef.current.active && time - startTime < 4000) {
         ambientAngle += 0.04;
         const ambX = width * 0.5 + Math.cos(ambientAngle) * (width * 0.22);
@@ -173,13 +184,11 @@ export function LandoRevealHero() {
         addPoint(ambX, ambY, 15);
       }
 
-      // Step 1: Render Fluid Trail on Mask Canvas
       maskCtx.clearRect(0, 0, width, height);
 
-      // Decay points and draw soft radial gradients
       for (let i = pointsRef.current.length - 1; i >= 0; i--) {
         const pt = pointsRef.current[i];
-        pt.alpha *= 0.95; // Smooth alpha decay
+        pt.alpha *= 0.95;
         pt.radius *= 0.99;
 
         if (pt.alpha <= 0.01 || pt.radius <= 5) {
@@ -187,7 +196,6 @@ export function LandoRevealHero() {
           continue;
         }
 
-        // Draw soft liquid metaball
         const grad = maskCtx.createRadialGradient(pt.x, pt.y, 0, pt.x, pt.y, pt.radius);
         grad.addColorStop(0, `rgba(255, 255, 255, ${pt.alpha})`);
         grad.addColorStop(0.5, `rgba(255, 255, 255, ${pt.alpha * 0.7})`);
@@ -199,20 +207,13 @@ export function LandoRevealHero() {
         maskCtx.fill();
       }
 
-      // Step 2: Render Layer 2 (Hidden Technical Blueprint) on Main Canvas
       ctx.clearRect(0, 0, width, height);
-
-      // If no points, skip heavy compositing
       if (pointsRef.current.length === 0) return;
 
-      // Draw Blueprint Grid & Wireframe
       ctx.save();
-
-      // Background tint of blueprint layer
       ctx.fillStyle = "#0c1117";
       ctx.fillRect(0, 0, width, height);
 
-      // High-precision blueprint coordinate grid
       ctx.strokeStyle = "rgba(16, 185, 129, 0.15)";
       ctx.lineWidth = 1;
       const gridSize = 40;
@@ -229,7 +230,6 @@ export function LandoRevealHero() {
         ctx.stroke();
       }
 
-      // Diagnostic wireframe circles
       ctx.strokeStyle = "rgba(228, 228, 231, 0.25)";
       ctx.lineWidth = 1;
       ctx.beginPath();
@@ -241,7 +241,6 @@ export function LandoRevealHero() {
       ctx.arc(width * 0.5, height * 0.5, Math.min(width, height) * 0.2, 0, Math.PI * 2);
       ctx.stroke();
 
-      // Render Cutout Portrait (tp.png) inside the blueprint layer if available
       const tpImg = tpImgRef.current;
       if (tpImg && tpImg.complete && tpImg.naturalWidth > 0) {
         const aspect = tpImg.naturalWidth / tpImg.naturalHeight;
@@ -254,14 +253,12 @@ export function LandoRevealHero() {
         const drawX = (width - drawW) * 0.5;
         const drawY = height - drawH;
 
-        // Draw portrait with cyan/emerald holographic filter
         ctx.save();
         ctx.globalAlpha = 0.85;
         ctx.drawImage(tpImg, drawX, drawY, drawW, drawH);
         ctx.restore();
       }
 
-      // Schematic telemetry annotations on Layer 2
       ctx.font = "10px JetBrains Mono, monospace";
       ctx.fillStyle = "rgba(16, 185, 129, 0.8)";
       ctx.fillText("X-RAY // SCHEMATIC TOPOLOGY OVERLAY", 24, 60);
@@ -274,11 +271,8 @@ export function LandoRevealHero() {
       ctx.fillText("SMC_ALGO: LIQUIDITY_SWEEP_TRACKER", width - 260, 76);
       ctx.fillText("KERNEL: 6.8.0-GENERIC HARDENED", width - 260, 92);
 
-      // Step 3: Composite Mask onto Layer 2 via destination-in
       ctx.globalCompositeOperation = "destination-in";
       ctx.drawImage(maskCanvas, 0, 0, width, height);
-
-      // Restore composite mode
       ctx.globalCompositeOperation = "source-over";
       ctx.restore();
     };
@@ -289,6 +283,7 @@ export function LandoRevealHero() {
       cancelAnimationFrame(animFrame);
       window.removeEventListener("resize", resize);
       container.removeEventListener("pointermove", handlePointerMove);
+      container.removeEventListener("pointerleave", handlePointerLeave);
       container.removeEventListener("touchmove", handleTouchMove);
     };
   }, [addPoint]);
@@ -298,11 +293,7 @@ export function LandoRevealHero() {
       ref={containerRef}
       className="relative w-full min-h-[92vh] flex flex-col justify-between overflow-hidden border-b border-white/[0.08] bg-[#09090b] select-none touch-none"
     >
-      {/* ---------------------------------------------------- */}
-      {/* LAYER 1: DEFAULT MONOCHROME SURFACE */}
-      {/* ---------------------------------------------------- */}
       <div className="absolute inset-0 z-0 pointer-events-none flex items-center justify-center overflow-hidden">
-        {/* Subtle background photo overlay (bg.jpg) */}
         <div className="absolute inset-0 opacity-20 filter grayscale contrast-125 mix-blend-luminosity">
           <Image
             src="/bg.jpg"
@@ -313,10 +304,8 @@ export function LandoRevealHero() {
           />
         </div>
 
-        {/* Ambient Dark Gradient Vignette */}
         <div className="absolute inset-0 bg-gradient-to-t from-[#09090b] via-[#09090b]/70 to-[#09090b]/80" />
 
-        {/* Central Geometric Compass Wireframe */}
         <div className="absolute w-[600px] h-[600px] rounded-full border border-white/[0.05] pointer-events-none flex items-center justify-center">
           <div className="w-[450px] h-[450px] rounded-full border border-white/[0.04] border-dashed" />
           <div className="w-[280px] h-[280px] rounded-full border border-white/[0.06]" />
@@ -352,7 +341,7 @@ export function LandoRevealHero() {
         </div>
       </div>
 
-      {/* Main Kinetic Typography Display */}
+      {/* Main Kinetic Typography Display with 3D Parallax Tracking */}
       <div className="relative z-10 w-full max-w-7xl mx-auto px-6 py-12 flex flex-col justify-center flex-grow">
         <div className="max-w-4xl space-y-4">
           <div className="inline-flex items-center space-x-2 text-xs font-mono tracking-wider uppercase text-zinc-400 border border-white/[0.08] px-3 py-1 rounded bg-zinc-900/60 backdrop-blur-sm">
@@ -362,7 +351,14 @@ export function LandoRevealHero() {
             <span className="text-zinc-200 font-medium">TKJ (TEKNIK KOMPUTER & JARINGAN)</span>
           </div>
 
-          <h1 className="text-5xl sm:text-7xl md:text-8xl lg:text-9xl font-semibold tracking-tighter text-zinc-100 leading-[0.92] select-none">
+          <h1
+            ref={headlineRef}
+            style={{
+              transition: "transform 0.15s cubic-bezier(0.2, 0.8, 0.2, 1)",
+              transformStyle: "preserve-3d",
+            }}
+            className="text-5xl sm:text-7xl md:text-8xl lg:text-9xl font-semibold tracking-tighter text-zinc-100 leading-[0.92] select-none will-change-transform"
+          >
             SULTAN FAIZ
             <br />
             <span className="text-zinc-400 font-normal">AR RASYID</span>
@@ -391,9 +387,6 @@ export function LandoRevealHero() {
         </div>
       </div>
 
-      {/* ---------------------------------------------------- */}
-      {/* LAYER 2: INTERACTIVE FLUID TRAIL CANVAS MASK */}
-      {/* ---------------------------------------------------- */}
       <canvas
         ref={canvasRef}
         className="absolute inset-0 z-20 pointer-events-none w-full h-full"

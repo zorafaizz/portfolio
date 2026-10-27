@@ -4,7 +4,7 @@ import React, { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { PORTFOLIO_DATA } from "@/lib/portfolio-data";
-import { Terminal, Code, Cpu, Sparkles } from "lucide-react";
+import { Terminal, Code, Cpu } from "lucide-react";
 
 export function KineticManifesto() {
   const sectionRef = useRef<HTMLDivElement | null>(null);
@@ -50,17 +50,18 @@ export function KineticManifesto() {
     if (!section || !container || validWords.length === 0) return;
 
     const ctx = gsap.context(() => {
-      // Set initial 3D transform states
+      // Depth-of-Field Blur + 3D Rotation starting state
       gsap.set(validWords, {
-        color: "#27272a",
-        opacity: 0.25,
-        rotateX: -35,
-        yPercent: 30,
+        color: "#18181b",
+        opacity: 0.15,
+        filter: "blur(8px)",
+        rotateX: -45,
+        yPercent: 35,
         transformOrigin: "50% 100%",
         transformPerspective: 1000,
       });
 
-      // Pinned scrub timeline
+      // Pinned scrub timeline with progressive snap
       const tl = gsap.timeline({
         scrollTrigger: {
           trigger: section,
@@ -72,16 +73,16 @@ export function KineticManifesto() {
         },
       });
 
-      // Stagger reveal each word with 3D rotation and color transition
       tl.to(validWords, {
         opacity: 1,
         rotateX: 0,
         yPercent: 0,
+        filter: "blur(0px)",
         color: (index, target) => {
           const isKey = target.getAttribute("data-keyword") === "true";
           return isKey ? "#10b981" : "#f4f4f5";
         },
-        stagger: 0.035,
+        stagger: 0.032,
         ease: "power2.out",
       });
     }, section);
@@ -102,7 +103,7 @@ export function KineticManifesto() {
         <div className="flex items-center space-x-3">
           <span className="text-zinc-200 font-medium">00 // OPERATING MANIFESTO</span>
           <span className="text-zinc-600">/</span>
-          <span className="text-emerald-400">PINNED 3D KINETIC TYPOGRAPHY</span>
+          <span className="text-emerald-400">DEPTH-OF-FIELD KINETIC WAVE</span>
         </div>
         <div className="flex items-center space-x-6 text-[11px]">
           <span className="flex items-center space-x-1.5">
@@ -139,7 +140,7 @@ export function KineticManifesto() {
                       wordRefs.current[currentIndex] = el;
                     }}
                     data-keyword={isKey ? "true" : "false"}
-                    className={`inline-block mr-[0.26em] will-change-transform ${
+                    className={`inline-block mr-[0.26em] will-change-transform transition-transform duration-150 hover:scale-110 cursor-default ${
                       isKey ? "font-semibold" : ""
                     }`}
                   >
@@ -156,8 +157,8 @@ export function KineticManifesto() {
       <div className="pt-6 border-t border-white/[0.06] flex flex-wrap items-center justify-between gap-4 font-mono text-xs text-zinc-500">
         <div className="flex items-center space-x-2">
           <Code className="w-4 h-4 text-emerald-400" strokeWidth={1.5} />
-          <span className="text-zinc-300">3D PERSPECTIVE SCRUB:</span>
-          <span>Rotasi transform-3D dan penyorotan kata kunci emerald bereaksi terhadap scroll.</span>
+          <span className="text-zinc-300">DEPTH-OF-FIELD FOCUS:</span>
+          <span>Transisi optik blur-to-sharp dengan penyorotan kata kunci emerald bereaksi terhadap scroll.</span>
         </div>
         <div className="flex items-center space-x-2 text-emerald-400 text-[11px]">
           <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
