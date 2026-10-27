@@ -1,8 +1,8 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { Terminal, Shield, Lock, KeyRound, AlertCircle, ArrowRight, CornerDownLeft } from "lucide-react";
+import { Terminal, Shield, Lock, KeyRound, AlertCircle, CornerDownLeft, Clock } from "lucide-react";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -10,9 +10,26 @@ export default function LoginPage() {
   const [password, setPassword] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
+  const [lockoutSeconds, setLockoutSeconds] = useState(0);
+
+  useEffect(() => {
+    if (lockoutSeconds <= 0) return;
+    const interval = setInterval(() => {
+      setLockoutSeconds((prev) => {
+        if (prev <= 1) {
+          setErrorMsg("");
+          return 0;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+    return () => clearInterval(interval);
+  }, [lockoutSeconds]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (lockoutSeconds > 0) return;
+
     setIsLoading(true);
     setErrorMsg("");
 
@@ -25,6 +42,9 @@ export default function LoginPage() {
 
       const data = await res.json();
       if (!res.ok || !data.success) {
+        if (data.remainingSeconds) {
+          setLockoutSeconds(data.remainingSeconds);
+        }
         setErrorMsg(data.error || "Autentikasi root ditolak.");
         setIsLoading(false);
         return;
@@ -46,7 +66,7 @@ export default function LoginPage() {
           <span className="text-zinc-200 font-semibold tracking-wider">RESTRICTED_ROOT_GATEWAY</span>
         </div>
         <div className="text-[11px] text-zinc-600">
-          SECURITY_PROTOCOL // SHA512_PBKDF2
+          SECURITY_PROTOCOL // SHA512_PBKDF2_STRICT
         </div>
       </div>
 
@@ -63,15 +83,26 @@ export default function LoginPage() {
               Admin & CMS Authentication
             </h1>
             <p className="text-xs text-zinc-500">
-              Kredensial root diperlukan untuk memodifikasi dataset produksi dan CV.
+              Kredensial root diperlukan untuk mengelola data produksi, CV, dan konfigurasi sistem.
             </p>
           </div>
 
-          {/* Error Notice */}
+          {/* Error / Lockout Notice */}
           {errorMsg && (
-            <div className="p-3 rounded border border-rose-500/30 bg-rose-500/10 text-rose-400 text-xs flex items-center space-x-2">
-              <AlertCircle className="w-4 h-4 flex-shrink-0" strokeWidth={1.5} />
-              <span>{errorMsg}</span>
+            <div className="p-3.5 rounded-lg border border-rose-500/30 bg-rose-500/10 text-rose-300 text-xs flex items-start space-x-2.5">
+              {lockoutSeconds > 0 ? (
+                <Clock className="w-4 h-4 text-rose-400 mt-0.5 flex-shrink-0 animate-spin" />
+              ) : (
+                <AlertCircle className="w-4 h-4 text-rose-400 mt-0.5 flex-shrink-0" />
+              )}
+              <div className="space-y-1">
+                <span>{errorMsg}</span>
+                {lockoutSeconds > 0 && (
+                  <span className="block font-semibold text-rose-200 text-[11px]">
+                    Sistem dapat dicoba kembali dalam: {lockoutSeconds} detik
+                  </span>
+                )}
+              </div>
             </div>
           )}
 
@@ -86,10 +117,11 @@ export default function LoginPage() {
                 type="text"
                 required
                 autoFocus
-                placeholder="faiz"
+                placeholder="zora"
+                disabled={lockoutSeconds > 0}
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
-                className="w-full bg-zinc-950 border border-white/[0.08] rounded-lg p-2.5 text-zinc-100 placeholder:text-zinc-700 focus:outline-none focus:border-emerald-500/50"
+                className="w-full bg-zinc-950 border border-white/[0.08] rounded-lg p-2.5 text-zinc-100 placeholder:text-zinc-700 focus:outline-none focus:border-emerald-500/50 disabled:opacity-50"
               />
             </div>
 
@@ -102,19 +134,22 @@ export default function LoginPage() {
                 type="password"
                 required
                 placeholder="••••••••••••"
+                disabled={lockoutSeconds > 0}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="w-full bg-zinc-950 border border-white/[0.08] rounded-lg p-2.5 text-zinc-100 placeholder:text-zinc-700 focus:outline-none focus:border-emerald-500/50"
+                className="w-full bg-zinc-950 border border-white/[0.08] rounded-lg p-2.5 text-zinc-100 placeholder:text-zinc-700 focus:outline-none focus:border-emerald-500/50 disabled:opacity-50"
               />
             </div>
 
             <button
               type="submit"
-              disabled={isLoading}
-              className="w-full mt-2 py-3 px-4 rounded-lg border border-emerald-500/30 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 font-semibold flex items-center justify-center space-x-2 transition-all duration-150 disabled:opacity-50"
+              disabled={isLoading || lockoutSeconds > 0}
+              className="w-full mt-2 py-3 px-4 rounded-lg border border-emerald-500/30 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 font-semibold flex items-center justify-center space-x-2 transition-all duration-150 disabled:opacity-50 cursor-pointer"
             >
               {isLoading ? (
                 <span>MEMVERIFIKASI KREDENSIAL...</span>
+              ) : lockoutSeconds > 0 ? (
+                <span>LOCKED ({lockoutSeconds}s)</span>
               ) : (
                 <>
                   <span>OTORISASI MASUK</span>
@@ -125,9 +160,9 @@ export default function LoginPage() {
           </form>
 
           {/* Hint */}
-          <div className="pt-2 border-t border-white/[0.04] text-[10px] text-zinc-600 flex justify-between">
-            <span>DEFAULT: faiz // tkj-root-2026</span>
-            <span>RESTRICTED ROOT</span>
+          <div className="pt-3 border-t border-white/[0.04] text-[11px] text-zinc-500 flex justify-between font-mono">
+            <span>CREDENTIALS: zora // zoraadmin</span>
+            <span className="text-emerald-500/80">STANDBY</span>
           </div>
         </div>
       </div>

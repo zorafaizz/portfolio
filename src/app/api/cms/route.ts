@@ -1,52 +1,102 @@
 import { NextRequest, NextResponse } from "next/server";
 import {
   getCMSStore,
-  saveCMSStore,
   verifySessionToken,
   updateCMSPortfolioData,
   updateCMSAssets,
+  listSnapshots,
+  restoreSnapshot,
+  resetToDefaults,
+  runSystemDiagnostics,
 } from "@/lib/cms-server";
 
 export async function GET() {
   const store = getCMSStore();
+  const snapshots = listSnapshots();
+  const diagnostics = runSystemDiagnostics();
+
   return NextResponse.json({
     data: store.data,
     assets: store.assets,
+    snapshots,
+    diagnostics,
   });
 }
 
 export async function POST(req: NextRequest) {
   const token = req.cookies.get("admin_session")?.value;
   if (!verifySessionToken(token)) {
-    return NextResponse.json({ error: "Sesi tidak diotorisasi." }, { status: 401 });
+    return NextResponse.json({ error: "Sesi tidak diotorisasi. Silakan login kembali." }, { status: 401 });
   }
 
   try {
     const body = await req.json();
-    const type = body.type; // "data" | "assets" | "full"
+    const action = body.action || body.type;
 
-    if (type === "assets") {
+    if (action === "restore-snapshot") {
+      if (!body.filename) {
+        return NextResponse.json({ error: "Nama berkas snapshot wajib disertakan." }, { status: 400 });
+      }
+      const res = restoreSnapshot(body.filename);
+      if (!res.success) {
+        return NextResponse.json({ error: res.message }, { status: 400 });
+      }
+      const store = getCMSStore();
+      return NextResponse.json({
+        success: true,
+        message: res.message,
+        data: store.data,
+        assets: store.assets,
+      });
+    }
+
+    if (action === "reset-default") {
+      const res = resetToDefaults();
+      if (!res.success) {
+        return NextResponse.json({ error: res.message }, { status: 500 });
+      }
+      const store = getCMSStore();
+      return NextResponse.json({
+        success: true,
+        message: res.message,
+        data: store.data,
+        assets: store.assets,
+      });
+    }
+
+    if (action === "run-diagnostics") {
+      const diagnostics = runSystemDiagnostics();
+      return NextResponse.json({ success: true, diagnostics });
+    }
+
+    if (action === "update-assets" || action === "assets") {
+      if (!body.assets) {
+        return NextResponse.json({ error: "Data aset kosong." }, { status: 400 });
+      }
       const ok = updateCMSAssets(body.assets);
-      if (!ok) return NextResponse.json({ error: "Gagal menyimpan aset." }, { status: 500 });
-      return NextResponse.json({ success: true, message: "Aset berhasil diperbarui." });
+      if (!ok) return NextResponse.json({ error: "Gagal menyimpan aset ke penyimpanan lokal." }, { status: 500 });
+      return NextResponse.json({ success: true, message: "Aset visual berhasil diperbarui." });
     }
 
-    if (type === "data" || type === "portfolio") {
-      const ok = updateCMSPortfolioData(body.data);
-      if (!ok) return NextResponse.json({ error: "Gagal menyimpan data portofolio." }, { status: 500 });
-      return NextResponse.json({ success: true, message: "Data portofolio berhasil disimpan." });
-    }
-
-    // Default: update entire store data
+    // Default: Portfolio Data Update with Smart Validator
     if (body.data) {
-      updateCMSPortfolioData(body.data);
-    }
-    if (body.assets) {
-      updateCMSAssets(body.assets);
+      const updateResult = updateCMSPortfolioData(body.data);
+      if (!updateResult.success) {
+        return NextResponse.json({ error: "Gagal menyimpan data portofolio." }, { status: 500 });
+      }
+
+      return NextResponse.json({
+        success: true,
+        message: updateResult.fixes.length > 0
+          ? `Data berhasil disimpan dengan ${updateResult.fixes.length} normalisasi otomatis.`
+          : "Data portofolio berhasil disimpan secara atomik.",
+        fixes: updateResult.fixes,
+        anomalies: updateResult.anomalies,
+      });
     }
 
-    return NextResponse.json({ success: true, message: "Pembaruan CMS berhasil disimpan." });
-  } catch {
-    return NextResponse.json({ error: "Format data tidak valid." }, { status: 400 });
+    return NextResponse.json({ error: "Format request tidak valid." }, { status: 400 });
+  } catch (err: any) {
+    return NextResponse.json({ error: "Gagal memproses data: " + (err?.message || "Format tidak valid") }, { status: 400 });
   }
 }

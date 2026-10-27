@@ -5,12 +5,17 @@ import {
   revokeSessionToken,
   updateCredentials,
   getCMSStore,
+  saveCMSStore,
 } from "@/lib/cms-server";
 
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
     const action = body.action || "login";
+    const clientIp =
+      req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
+      req.headers.get("x-real-ip") ||
+      "client-root";
 
     if (action === "login") {
       const { username, password } = body;
@@ -21,11 +26,14 @@ export async function POST(req: NextRequest) {
         );
       }
 
-      const res = verifyCredentials(username, password);
+      const res = verifyCredentials(username, password, clientIp);
       if (!res.success || !res.token) {
         return NextResponse.json(
-          { error: "Autentikasi gagal. Kredensial tidak valid." },
-          { status: 401 }
+          {
+            error: res.error || "Autentikasi gagal. Kredensial tidak valid.",
+            remainingSeconds: res.remainingSeconds || 0,
+          },
+          { status: res.remainingSeconds ? 429 : 401 }
         );
       }
 
@@ -78,6 +86,18 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ success: true, message: res.message });
     }
 
+    if (action === "revoke-other-sessions") {
+      const token = req.cookies.get("admin_session")?.value;
+      if (!verifySessionToken(token)) {
+        return NextResponse.json({ error: "Sesi tidak diotorisasi." }, { status: 401 });
+      }
+
+      const store = getCMSStore();
+      store.auth.sessions = token ? [token] : [];
+      saveCMSStore(store, "Revoked Other Sessions");
+      return NextResponse.json({ success: true, message: "Semua sesi lain berhasil dihentikan." });
+    }
+
     return NextResponse.json({ error: "Aksi tidak dikenali." }, { status: 400 });
   } catch {
     return NextResponse.json({ error: "Internal server error." }, { status: 500 });
@@ -95,6 +115,10 @@ export async function GET(req: NextRequest) {
   const store = getCMSStore();
   return NextResponse.json({
     authenticated: true,
-    user: { username: store.auth.username },
+    user: {
+      username: store.auth.username,
+      activeSessions: store.auth.sessions.length,
+      updatedAt: store.auth.updatedAt,
+    },
   });
 }
