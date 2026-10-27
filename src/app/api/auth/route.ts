@@ -8,6 +8,21 @@ import {
   saveCMSStore,
 } from "@/lib/cms-server";
 
+function extractToken(req: NextRequest): string | undefined {
+  const cookieToken = req.cookies.get("admin_session")?.value;
+  if (cookieToken) return cookieToken;
+
+  const authHeader = req.headers.get("authorization");
+  if (authHeader && authHeader.startsWith("Bearer ")) {
+    return authHeader.substring(7).trim();
+  }
+
+  const customHeader = req.headers.get("x-admin-token");
+  if (customHeader) return customHeader.trim();
+
+  return undefined;
+}
+
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
@@ -38,14 +53,22 @@ export async function POST(req: NextRequest) {
       }
 
       const response = NextResponse.json(
-        { success: true, message: "Akses root diotorisasi." },
+        {
+          success: true,
+          message: "Akses root diotorisasi.",
+          token: res.token,
+        },
         { status: 200 }
       );
 
-      // Set HTTP-Only Cookie
+      // Only mark secure if actually on HTTPS to prevent browser cookie drops over HTTP IP
+      const isHttps =
+        req.nextUrl.protocol === "https:" ||
+        req.headers.get("x-forwarded-proto") === "https";
+
       response.cookies.set("admin_session", res.token, {
         httpOnly: true,
-        secure: process.env.NODE_ENV === "production",
+        secure: isHttps,
         sameSite: "lax",
         path: "/",
         maxAge: 60 * 60 * 24 * 7, // 7 days
@@ -55,7 +78,7 @@ export async function POST(req: NextRequest) {
     }
 
     if (action === "logout") {
-      const token = req.cookies.get("admin_session")?.value;
+      const token = extractToken(req);
       if (token) {
         revokeSessionToken(token);
       }
@@ -65,7 +88,7 @@ export async function POST(req: NextRequest) {
     }
 
     if (action === "update-credentials") {
-      const token = req.cookies.get("admin_session")?.value;
+      const token = extractToken(req);
       if (!verifySessionToken(token)) {
         return NextResponse.json({ error: "Sesi tidak diotorisasi." }, { status: 401 });
       }
@@ -87,7 +110,7 @@ export async function POST(req: NextRequest) {
     }
 
     if (action === "revoke-other-sessions") {
-      const token = req.cookies.get("admin_session")?.value;
+      const token = extractToken(req);
       if (!verifySessionToken(token)) {
         return NextResponse.json({ error: "Sesi tidak diotorisasi." }, { status: 401 });
       }
@@ -99,13 +122,16 @@ export async function POST(req: NextRequest) {
     }
 
     return NextResponse.json({ error: "Aksi tidak dikenali." }, { status: 400 });
-  } catch {
-    return NextResponse.json({ error: "Internal server error." }, { status: 500 });
+  } catch (err: any) {
+    return NextResponse.json(
+      { error: "Internal server error: " + (err?.message || "Kesalahan server") },
+      { status: 500 }
+    );
   }
 }
 
 export async function GET(req: NextRequest) {
-  const token = req.cookies.get("admin_session")?.value;
+  const token = extractToken(req);
   const isAuthenticated = verifySessionToken(token);
 
   if (!isAuthenticated) {

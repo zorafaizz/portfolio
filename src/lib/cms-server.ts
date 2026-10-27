@@ -324,17 +324,15 @@ export function verifyCredentials(
   const store = getCMSStore();
   const cleanUser = username.trim();
 
-  // Timing-safe comparison to prevent timing attacks
-  const isUserMatch = crypto.timingSafeEqual(
-    Buffer.from(cleanUser.padEnd(64)),
-    Buffer.from(store.auth.username.padEnd(64))
-  );
+  // Timing-safe comparison using fixed 32-byte sha256 digests to prevent buffer length mismatch crashes
+  const userHashA = crypto.createHash("sha256").update(cleanUser).digest();
+  const userHashB = crypto.createHash("sha256").update(store.auth.username).digest();
+  const isUserMatch = crypto.timingSafeEqual(userHashA, userHashB);
 
   const computedHash = hashPassword(pass, store.auth.salt);
-  const isPassMatch = crypto.timingSafeEqual(
-    Buffer.from(computedHash),
-    Buffer.from(store.auth.passwordHash)
-  );
+  const passHashA = crypto.createHash("sha256").update(computedHash).digest();
+  const passHashB = crypto.createHash("sha256").update(store.auth.passwordHash).digest();
+  const isPassMatch = crypto.timingSafeEqual(passHashA, passHashB);
 
   if (!isUserMatch || !isPassMatch) {
     const fails = recordFailedAttempt(clientKey);

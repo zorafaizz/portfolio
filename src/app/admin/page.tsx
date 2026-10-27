@@ -94,9 +94,17 @@ export default function AdminPage() {
   const [newUsername, setNewUsername] = useState("zora");
   const [newPassword, setNewPassword] = useState("");
 
+  const getAuthHeaders = (): Record<string, string> => {
+    if (typeof window === "undefined") return {};
+    const token = localStorage.getItem("admin_token");
+    return token ? { Authorization: `Bearer ${token}` } : {};
+  };
+
   const fetchCMSData = async () => {
     try {
-      const res = await fetch("/api/cms");
+      const res = await fetch("/api/cms", {
+        headers: getAuthHeaders(),
+      });
       if (res.ok) {
         const payload = await res.json();
         if (payload.data) setData(payload.data);
@@ -112,14 +120,19 @@ export default function AdminPage() {
   useEffect(() => {
     const checkAuthAndLoad = async () => {
       try {
-        const authRes = await fetch("/api/auth");
+        const authRes = await fetch("/api/auth", {
+          headers: getAuthHeaders(),
+        });
         if (!authRes.ok) {
-          router.push("/login");
+          try {
+            localStorage.removeItem("admin_token");
+          } catch {}
+          window.location.href = "/login";
           return;
         }
         await fetchCMSData();
       } catch {
-        router.push("/login");
+        window.location.href = "/login";
       } finally {
         setIsLoading(false);
       }
@@ -135,7 +148,7 @@ export default function AdminPage() {
     try {
       const res = await fetch("/api/cms", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", ...getAuthHeaders() },
         body: JSON.stringify({ type: "data", data }),
       });
       const resData = await res.json();
@@ -163,7 +176,7 @@ export default function AdminPage() {
     try {
       const res = await fetch("/api/cms", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", ...getAuthHeaders() },
         body: JSON.stringify({ type: "assets", assets }),
       });
       const resData = await res.json();
@@ -195,6 +208,7 @@ export default function AdminPage() {
     try {
       const res = await fetch("/api/upload", {
         method: "POST",
+        headers: getAuthHeaders(),
         body: formData,
       });
       const resData = await res.json();
@@ -225,7 +239,7 @@ export default function AdminPage() {
     try {
       const res = await fetch("/api/cms", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", ...getAuthHeaders() },
         body: JSON.stringify({ action: "run-diagnostics" }),
       });
       const resData = await res.json();
@@ -253,7 +267,7 @@ export default function AdminPage() {
     try {
       const res = await fetch("/api/cms", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", ...getAuthHeaders() },
         body: JSON.stringify({ action: "restore-snapshot", filename }),
       });
       const resData = await res.json();
@@ -280,7 +294,7 @@ export default function AdminPage() {
     try {
       const res = await fetch("/api/cms", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", ...getAuthHeaders() },
         body: JSON.stringify({ action: "reset-default" }),
       });
       const resData = await res.json();
@@ -306,7 +320,7 @@ export default function AdminPage() {
     try {
       const res = await fetch("/api/auth", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", ...getAuthHeaders() },
         body: JSON.stringify({
           action: "update-credentials",
           currentPassword,
@@ -322,8 +336,11 @@ export default function AdminPage() {
         setNotice({ type: "success", text: "Kredensial root berhasil dirotasi. Silakan login kembali." });
         setCurrentPassword("");
         setNewPassword("");
+        try {
+          localStorage.removeItem("admin_token");
+        } catch {}
         setTimeout(() => {
-          router.push("/login");
+          window.location.href = "/login";
         }, 1500);
       }
     } catch {
@@ -339,7 +356,7 @@ export default function AdminPage() {
     try {
       const res = await fetch("/api/auth", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", ...getAuthHeaders() },
         body: JSON.stringify({ action: "revoke-other-sessions" }),
       });
       const resData = await res.json();
@@ -358,11 +375,14 @@ export default function AdminPage() {
     try {
       await fetch("/api/auth", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", ...getAuthHeaders() },
         body: JSON.stringify({ action: "logout" }),
       });
     } finally {
-      router.push("/");
+      try {
+        localStorage.removeItem("admin_token");
+      } catch {}
+      window.location.href = "/login";
     }
   };
 

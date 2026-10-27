@@ -1,11 +1,9 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { useRouter } from "next/navigation";
 import { Terminal, Shield, Lock, KeyRound, AlertCircle, CornerDownLeft, Clock } from "lucide-react";
 
 export default function LoginPage() {
-  const router = useRouter();
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [isLoading, setIsLoading] = useState(false);
@@ -50,7 +48,15 @@ export default function LoginPage() {
         return;
       }
 
-      router.push("/admin");
+      // Store token in localStorage as backup for non-cookie HTTP transports
+      if (data.token) {
+        try {
+          localStorage.setItem("admin_token", data.token);
+        } catch {}
+      }
+
+      // Hard navigation to ensure full session state is loaded
+      window.location.href = "/admin";
     } catch {
       setErrorMsg("Koneksi gateway terputus.");
       setIsLoading(false);
@@ -77,13 +83,13 @@ export default function LoginPage() {
           <div className="space-y-2 border-b border-white/[0.06] pb-4">
             <div className="inline-flex items-center space-x-1.5 px-2 py-0.5 rounded border border-amber-500/30 bg-amber-500/10 text-amber-400 text-[10px]">
               <Lock className="w-3 h-3 text-amber-400" strokeWidth={1.5} />
-              <span>TERMINAL ACCESS ONLY</span>
+              <span>RESTRICTED ACCESS</span>
             </div>
             <h1 className="text-xl font-bold tracking-tight text-zinc-100">
               Admin & CMS Authentication
             </h1>
             <p className="text-xs text-zinc-500">
-              Kredensial root diperlukan untuk mengelola data produksi, CV, dan konfigurasi sistem.
+              Otorisasi root diperlukan untuk memodifikasi dataset produksi, CV, dan arsitektur sistem.
             </p>
           </div>
 
@@ -111,13 +117,13 @@ export default function LoginPage() {
             <div>
               <label className="text-zinc-400 block mb-1.5 flex items-center space-x-1.5">
                 <Shield className="w-3.5 h-3.5 text-zinc-500" strokeWidth={1.5} />
-                <span>ROOT_IDENTIFIER (USERNAME)</span>
+                <span>ROOT_IDENTIFIER</span>
               </label>
               <input
                 type="text"
                 required
                 autoFocus
-                placeholder="zora"
+                placeholder="Username root..."
                 disabled={lockoutSeconds > 0}
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
@@ -133,7 +139,7 @@ export default function LoginPage() {
               <input
                 type="password"
                 required
-                placeholder="••••••••••••"
+                placeholder="Kata sandi root..."
                 disabled={lockoutSeconds > 0}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
@@ -159,10 +165,10 @@ export default function LoginPage() {
             </button>
           </form>
 
-          {/* Hint */}
+          {/* Bottom Security Telemetry (No Plaintext Credentials) */}
           <div className="pt-3 border-t border-white/[0.04] text-[11px] text-zinc-500 flex justify-between font-mono">
-            <span>CREDENTIALS: zora // zoraadmin</span>
-            <span className="text-emerald-500/80">STANDBY</span>
+            <span>GATEWAY // ENCRYPTED</span>
+            <span className="text-emerald-500/80">ONLINE</span>
           </div>
         </div>
       </div>

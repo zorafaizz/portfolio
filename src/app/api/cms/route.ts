@@ -10,6 +10,21 @@ import {
   runSystemDiagnostics,
 } from "@/lib/cms-server";
 
+function extractToken(req: NextRequest): string | undefined {
+  const cookieToken = req.cookies.get("admin_session")?.value;
+  if (cookieToken) return cookieToken;
+
+  const authHeader = req.headers.get("authorization");
+  if (authHeader && authHeader.startsWith("Bearer ")) {
+    return authHeader.substring(7).trim();
+  }
+
+  const customHeader = req.headers.get("x-admin-token");
+  if (customHeader) return customHeader.trim();
+
+  return undefined;
+}
+
 export async function GET() {
   const store = getCMSStore();
   const snapshots = listSnapshots();
@@ -24,7 +39,7 @@ export async function GET() {
 }
 
 export async function POST(req: NextRequest) {
-  const token = req.cookies.get("admin_session")?.value;
+  const token = extractToken(req);
   if (!verifySessionToken(token)) {
     return NextResponse.json({ error: "Sesi tidak diotorisasi. Silakan login kembali." }, { status: 401 });
   }
