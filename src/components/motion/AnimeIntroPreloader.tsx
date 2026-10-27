@@ -3,7 +3,7 @@
 import React, { useEffect, useState, useRef, useCallback } from "react";
 import * as THREE from "three";
 import gsap from "gsap";
-import { Terminal, Radio, X, Compass } from "lucide-react";
+import { Terminal, Radio, X } from "lucide-react";
 
 export function AnimeIntroPreloader() {
   const [isVisible, setIsVisible] = useState(false);
@@ -13,6 +13,8 @@ export function AnimeIntroPreloader() {
   const canvas3DRef = useRef<HTMLCanvasElement | null>(null);
   const hudCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const containerRef = useRef<HTMLDivElement | null>(null);
+  const topDoorRef = useRef<HTMLDivElement | null>(null);
+  const bottomDoorRef = useRef<HTMLDivElement | null>(null);
   const titleLockupRef = useRef<HTMLDivElement | null>(null);
   const tlRef = useRef<gsap.core.Timeline | null>(null);
 
@@ -20,11 +22,13 @@ export function AnimeIntroPreloader() {
     setIsVisible(true);
     setProgress(0);
 
-    const container = containerRef.current;
+    const topDoor = topDoorRef.current;
+    const bottomDoor = bottomDoorRef.current;
     const titleLockup = titleLockupRef.current;
 
-    if (container) {
-      gsap.set(container, { opacity: 1, scale: 1 });
+    if (topDoor && bottomDoor) {
+      gsap.set(topDoor, { yPercent: 0 });
+      gsap.set(bottomDoor, { yPercent: 0 });
     }
 
     if (tlRef.current) tlRef.current.kill();
@@ -40,13 +44,14 @@ export function AnimeIntroPreloader() {
 
     tlRef.current = tl;
 
+    // Timeline logs
     const logs = [
       "INITIALIZING TKJ-KERNEL 6.8 // x86_64_SMP",
-      "RECONSTRUCTING HIGH-DENSITY 3D PARTICLE CELESTIAL DRAGON",
-      "SYNCHRONIZING CONSTELLATION WIREFRAME & VIOLET OPTICS",
-      "COMPUTING ASCENDING SERPENTINE FLIGHT TRAJECTORY",
-      "WARP SPEED ENGAGED // SYSTEMS NOMINAL",
-      "AUTHENTICATED // SULTAN FAIZ AR RASYID",
+      "CONSTRUCTING 3D PARTICLE CELESTIAL DRAGON POINT CLOUD",
+      "NEURAL MESH INTEGRATION // OPTICAL SENSORS SYNCHRONIZED",
+      "WIREGUARD_TUNNEL: wg0 INTERFACE UP [ChaCha20]",
+      "ASCENDING DRAGON FLIGHT VECTOR: EPSILON-7",
+      "SYSTEM_READY // SULTAN FAIZ AR RASYID",
     ];
 
     logs.forEach((log, i) => {
@@ -55,52 +60,64 @@ export function AnimeIntroPreloader() {
       }, i * 0.35);
     });
 
+    // Percentage counter (0 to 100%) from 1.2s to 3.8s
     const progressObj = { val: 0 };
     tl.to(
       progressObj,
       {
         val: 100,
-        duration: 2.8,
+        duration: 2.6,
         ease: "power2.inOut",
         onUpdate: () => {
           setProgress(Math.round(progressObj.val));
         },
       },
-      1.0
+      1.2
     );
 
+    // Title lockup reveal
     if (titleLockup) {
       tl.fromTo(
         titleLockup,
-        { scale: 0.88, opacity: 0, y: 35 },
-        { scale: 1, opacity: 1, y: 0, duration: 0.7, ease: "power3.out" },
+        { scale: 0.85, opacity: 0, y: 30 },
+        { scale: 1, opacity: 1, y: 0, duration: 0.6, ease: "power3.out" },
         3.2
       );
     }
 
-    if (container) {
+    // 4.8s - 5.6s: Mecha Shutter Doors Open
+    if (topDoor && bottomDoor) {
       tl.to(
-        container,
+        topDoor,
         {
-          opacity: 0,
-          scale: 1.05,
-          duration: 0.65,
-          ease: "power2.inOut",
+          yPercent: -100,
+          duration: 0.8,
+          ease: "expo.inOut",
         },
-        5.0
+        4.8
+      );
+      tl.to(
+        bottomDoor,
+        {
+          yPercent: 100,
+          duration: 0.8,
+          ease: "expo.inOut",
+        },
+        4.8
       );
     }
   }, []);
 
   const skipIntro = useCallback(() => {
     if (tlRef.current) tlRef.current.kill();
-    const container = containerRef.current;
+    const topDoor = topDoorRef.current;
+    const bottomDoor = bottomDoorRef.current;
 
-    if (container) {
-      gsap.to(container, {
-        opacity: 0,
-        duration: 0.35,
-        ease: "power2.inOut",
+    if (topDoor && bottomDoor) {
+      gsap.to([topDoor, bottomDoor], {
+        yPercent: (i) => (i === 0 ? -100 : 100),
+        duration: 0.4,
+        ease: "power3.inOut",
         onComplete: () => {
           setIsVisible(false);
           try {
@@ -141,9 +158,9 @@ export function AnimeIntroPreloader() {
     };
   }, [startIntro, skipIntro]);
 
-  // -----------------------------------------------------------------
-  // THREE.JS HIGH-DENSITY 3D PARTICLE CONSTELLATION DRAGON
-  // -----------------------------------------------------------------
+  // ----------------------------------------------------
+  // THREE.JS SPECTACULAR 3D PARTICLE DRAGON POINT CLOUD
+  // ----------------------------------------------------
   useEffect(() => {
     if (!isVisible) return;
     const canvas = canvas3DRef.current;
@@ -154,41 +171,10 @@ export function AnimeIntroPreloader() {
     let scene: THREE.Scene | null = null;
     let camera: THREE.PerspectiveCamera | null = null;
 
-    // Gyroscope & Mouse Parallax Values
-    let targetGyroX = 0;
-    let targetGyroY = 0;
-    let currentGyroX = 0;
-    let currentGyroY = 0;
-
-    const handleOrientation = (e: DeviceOrientationEvent) => {
-      if (e.gamma !== null && e.beta !== null) {
-        // gamma: left-to-right tilt [-90, 90]
-        // beta: front-to-back tilt [-180, 180] (holding phone upright is ~45-55 deg)
-        const normGamma = THREE.MathUtils.clamp(e.gamma / 30, -1.2, 1.2);
-        const normBeta = THREE.MathUtils.clamp((e.beta - 50) / 30, -1.2, 1.2);
-        targetGyroY = normGamma * 0.65;
-        targetGyroX = normBeta * 0.45;
-      }
-    };
-
-    const handlePointerMove = (e: PointerEvent) => {
-      const nx = (e.clientX / window.innerWidth - 0.5) * 2;
-      const ny = (e.clientY / window.innerHeight - 0.5) * 2;
-      targetGyroY = nx * 0.55;
-      targetGyroX = ny * 0.38;
-    };
-
-    window.addEventListener("deviceorientation", handleOrientation, { passive: true });
-    window.addEventListener("pointermove", handlePointerMove, { passive: true });
-
     try {
       scene = new THREE.Scene();
-      camera = new THREE.PerspectiveCamera(48, window.innerWidth / window.innerHeight, 0.1, 1000);
-
-      // Camera positioned to frame the complete dragon head & antlers perfectly
-      const isMobile = window.innerWidth < 768;
-      const camZ = isMobile ? 22.0 : 17.0;
-      camera.position.set(0, 0, camZ);
+      camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.1, 1000);
+      camera.position.set(0, 0, 16);
 
       const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
       renderer = new THREE.WebGLRenderer({
@@ -203,14 +189,10 @@ export function AnimeIntroPreloader() {
       const dragonGroup = new THREE.Group();
       scene.add(dragonGroup);
 
-      // Scale model proportionally so the whole silhouette fits with breathing room
-      const modelScale = isMobile ? 0.62 : 0.85;
-      dragonGroup.scale.set(modelScale, modelScale, modelScale);
-
+      // Procedural Generation of 4,800 Oriental Particle Dragon Vertices
       const particlePositions: number[] = [];
       const particleColors: number[] = [];
       const particleSizes: number[] = [];
-      const linePositions: number[] = [];
 
       const addPt = (x: number, y: number, z: number, color: THREE.Color, size = 1.0) => {
         particlePositions.push(x, y, z);
@@ -218,179 +200,126 @@ export function AnimeIntroPreloader() {
         particleSizes.push(size);
       };
 
-      const addLine = (p1: [number, number, number], p2: [number, number, number]) => {
-        linePositions.push(p1[0], p1[1], p1[2], p2[0], p2[1], p2[2]);
-      };
-
       const cWhite = new THREE.Color("#ffffff");
       const cSilver = new THREE.Color("#e4e4e7");
-      const cCyan = new THREE.Color("#38bdf8");
       const cViolet = new THREE.Color("#8b5cf6");
-      const cDeepIndigo = new THREE.Color("#6366f1");
+      const cDeepPurple = new THREE.Color("#6366f1");
       const cEmerald = new THREE.Color("#10b981");
 
-      // 1. Long Contoured Snout, Muzzle & Nostrils
-      const snoutNodes: [number, number, number][] = [];
-      for (let i = 0; i < 750; i++) {
+      // 1. Dragon Snout & Upper Muzzle (Forward protruding)
+      for (let i = 0; i < 450; i++) {
         const u = Math.random();
-        const z = 0.4 + u * 3.6;
-        const rad = (1.25 - u * 0.4) * (0.6 + Math.random() * 0.5);
+        const z = 0.5 + u * 3.2;
+        const rad = (1.1 - u * 0.45) * (0.6 + Math.random() * 0.5);
         const theta = Math.random() * Math.PI * 2;
         const x = Math.cos(theta) * rad * 1.35;
-        const y = Math.sin(theta) * rad * 0.85 - 0.25;
-
-        const col = Math.random() > 0.35 ? cSilver : cViolet;
-        addPt(x, y, z, col, 1.4);
-
-        if (i % 25 === 0) snoutNodes.push([x, y, z]);
-      }
-
-      for (let i = 0; i < snoutNodes.length - 1; i++) {
-        addLine(snoutNodes[i], snoutNodes[i + 1]);
+        const y = Math.sin(theta) * rad * 0.85 - 0.2;
+        const col = Math.random() > 0.4 ? cSilver : cViolet;
+        addPt(x, y, z, col, 1.2);
       }
 
       // 2. Cranium & Forehead Dome
-      const craniumNodes: [number, number, number][] = [];
-      for (let i = 0; i < 900; i++) {
+      for (let i = 0; i < 600; i++) {
         const phi = Math.acos(2 * Math.random() - 1);
         const theta = Math.random() * Math.PI * 2;
-        const r = 1.7 + Math.random() * 0.45;
-        const x = r * Math.sin(phi) * Math.cos(theta) * 1.15;
-        const y = r * Math.sin(phi) * Math.sin(theta) * 0.95 + 0.6;
-        const z = r * Math.cos(phi) * 1.25 - 0.35;
-
+        const r = 1.6 + Math.random() * 0.4;
+        const x = r * Math.sin(phi) * Math.cos(theta) * 1.1;
+        const y = r * Math.sin(phi) * Math.sin(theta) * 0.9 + 0.5;
+        const z = r * Math.cos(phi) * 1.2 - 0.3;
         const col = Math.random() > 0.3 ? cWhite : cViolet;
-        addPt(x, y, z, col, 1.6);
-
-        if (i % 30 === 0) craniumNodes.push([x, y, z]);
-      }
-
-      for (let i = 0; i < craniumNodes.length - 1; i++) {
-        addLine(craniumNodes[i], craniumNodes[i + 1]);
+        addPt(x, y, z, col, 1.4);
       }
 
       // 3. Central Forehead Lotus/Flame Crest
-      for (let tier = 0; tier < 5; tier++) {
-        let prevL: [number, number, number] | null = null;
-        let prevR: [number, number, number] | null = null;
-        for (let i = 0; i < 90; i++) {
-          const t = i / 90;
-          const h = tier * 0.5 + t * 0.9;
-          const curveX = Math.sin(t * Math.PI) * (0.35 + tier * 0.18);
-          const z = 1.1 - tier * 0.25 - t * 0.45;
-
-          addPt(curveX, 1.5 + h, z, cWhite, 1.8);
-          addPt(-curveX, 1.5 + h, z, cWhite, 1.8);
-
-          const curL: [number, number, number] = [curveX, 1.5 + h, z];
-          const curR: [number, number, number] = [-curveX, 1.5 + h, z];
-          if (prevL && i % 8 === 0) addLine(prevL, curL);
-          if (prevR && i % 8 === 0) addLine(prevR, curR);
-          prevL = curL;
-          prevR = curR;
+      for (let tier = 0; tier < 4; tier++) {
+        for (let i = 0; i < 80; i++) {
+          const t = i / 80;
+          const h = tier * 0.6 + t * 0.8;
+          const curveX = Math.sin(t * Math.PI) * (0.3 + tier * 0.15);
+          const z = 1.0 - tier * 0.25 - t * 0.4;
+          addPt(curveX, 1.4 + h, z, cWhite, 1.6);
+          addPt(-curveX, 1.4 + h, z, cWhite, 1.6);
         }
       }
 
       // 4. Sweeping Antlers / Horns
-      const hornPointsCount = 350;
+      const hornPointsCount = 280;
       for (const side of [-1, 1]) {
-        let prevHorn: [number, number, number] | null = null;
         for (let i = 0; i < hornPointsCount; i++) {
           const t = i / hornPointsCount;
-          const hx = side * (0.95 + t * 3.2 + Math.sin(t * Math.PI * 2) * 0.35);
-          const hy = 1.8 + t * 3.8 - t * t * 1.3;
-          const hz = -0.5 - t * 3.8;
+          const hx = side * (0.9 + t * 2.8 + Math.sin(t * Math.PI * 2) * 0.3);
+          const hy = 1.6 + t * 3.4 - t * t * 1.2;
+          const hz = -0.4 - t * 3.6;
 
-          const jitterX = (Math.random() - 0.5) * 0.2;
-          const jitterY = (Math.random() - 0.5) * 0.2;
-          const jitterZ = (Math.random() - 0.5) * 0.2;
+          const jitterX = (Math.random() - 0.5) * 0.18;
+          const jitterY = (Math.random() - 0.5) * 0.18;
+          const jitterZ = (Math.random() - 0.5) * 0.18;
 
-          const col = t > 0.65 ? cEmerald : cWhite;
-          addPt(hx + jitterX, hy + jitterY, hz + jitterZ, col, 1.7 + (1 - t) * 0.9);
+          const col = t > 0.7 ? cEmerald : cWhite;
+          addPt(hx + jitterX, hy + jitterY, hz + jitterZ, col, 1.5 + (1 - t) * 0.8);
 
-          const curHorn: [number, number, number] = [hx, hy, hz];
-          if (prevHorn && i % 6 === 0) {
-            addLine(prevHorn, curHorn);
-          }
-          prevHorn = curHorn;
-
-          if (i > 80 && i % 35 === 0) {
-            let prevTine: [number, number, number] = curHorn;
-            for (let b = 0; b < 30; b++) {
-              const bt = b / 30;
-              const bx = hx + side * (bt * 1.1);
-              const by = hy + bt * 0.95;
-              const bz = hz + bt * 0.5;
-              addPt(bx, by, bz, cViolet, 1.3);
-
-              const curTine: [number, number, number] = [bx, by, bz];
-              if (b % 4 === 0) addLine(prevTine, curTine);
-              prevTine = curTine;
+          if (i > 80 && i % 40 === 0) {
+            for (let b = 0; b < 25; b++) {
+              const bt = b / 25;
+              const bx = hx + side * (bt * 0.9);
+              const by = hy + bt * 0.8;
+              const bz = hz + bt * 0.4;
+              addPt(bx, by, bz, cViolet, 1.2);
             }
           }
         }
       }
 
-      // 5. Piercing Almond Eyes (Deep Violet with Cyan Core)
-      const eyeL = { x: -0.9, y: 0.55, z: 1.4 };
-      const eyeR = { x: 0.9, y: 0.55, z: 1.4 };
+      // 5. Piercing Almond Eyes
+      const eyeL = { x: -0.85, y: 0.5, z: 1.3 };
+      const eyeR = { x: 0.85, y: 0.5, z: 1.3 };
       for (const eye of [eyeL, eyeR]) {
-        for (let i = 0; i < 140; i++) {
+        for (let i = 0; i < 90; i++) {
           const ang = Math.random() * Math.PI * 2;
-          const r = Math.random() * 0.32;
-          addPt(eye.x + Math.cos(ang) * r, eye.y + Math.sin(ang) * (r * 0.5), eye.z + 0.1, cCyan, 2.5);
-          addPt(eye.x + Math.cos(ang) * (r * 1.6), eye.y + Math.sin(ang) * (r * 0.8), eye.z, cViolet, 2.0);
+          const r = Math.random() * 0.28;
+          addPt(eye.x + Math.cos(ang) * r, eye.y + Math.sin(ang) * (r * 0.5), eye.z, cEmerald, 2.2);
+          addPt(eye.x + Math.cos(ang) * (r * 1.5), eye.y + Math.sin(ang) * (r * 0.8), eye.z - 0.05, cViolet, 1.8);
         }
       }
 
       // 6. Long Undulating Whiskers / Barbels
-      const barbelSplineCount = 260;
+      const barbelSplineCount = 220;
       for (const side of [-1, 1]) {
-        let prevBarb: [number, number, number] | null = null;
         for (let i = 0; i < barbelSplineCount; i++) {
           const t = i / barbelSplineCount;
-          const wx = side * (0.95 + Math.sin(t * 3.5) * 0.8 + t * 1.6);
-          const wy = -0.35 - t * 3.2 + Math.cos(t * 4.0) * 0.7;
-          const wz = 2.4 - t * 2.8;
+          const wx = side * (0.9 + Math.sin(t * 3.5) * 0.7 + t * 1.4);
+          const wy = -0.3 - t * 2.8 + Math.cos(t * 4.0) * 0.6;
+          const wz = 2.2 - t * 2.5;
 
-          const col = Math.random() > 0.45 ? cWhite : cViolet;
-          addPt(wx, wy, wz, col, 1.5);
-
-          const curBarb: [number, number, number] = [wx, wy, wz];
-          if (prevBarb && i % 5 === 0) addLine(prevBarb, curBarb);
-          prevBarb = curBarb;
+          const col = Math.random() > 0.5 ? cWhite : cViolet;
+          addPt(wx, wy, wz, col, 1.3);
         }
       }
 
-      // 7. Trailing Vertebrae Spine & Rib Rings
-      const spineSegments = 36;
+      // 7. Trailing Vertebrae Spine
+      const spineSegments = 32;
       for (let s = 0; s < spineSegments; s++) {
         const st = s / spineSegments;
-        const sy = -0.6 - s * 0.42;
-        const sz = -1.2 - s * 0.45;
-        const sx = Math.sin(s * 0.42) * 0.4;
+        const sy = -0.5 - s * 0.38;
+        const sz = -1.0 - s * 0.42;
+        const sx = Math.sin(s * 0.4) * 0.35;
 
-        const ringRad = 1.4 * (1 - st * 0.5);
-        let prevRingPt: [number, number, number] | null = null;
-        for (let r = 0; r < 40; r++) {
-          const rang = (r / 40) * Math.PI * 2;
+        const ringRad = 1.3 * (1 - st * 0.5);
+        for (let r = 0; r < 36; r++) {
+          const rang = (r / 36) * Math.PI * 2;
           const rx = sx + Math.cos(rang) * ringRad;
           const ry = sy + Math.sin(rang) * (ringRad * 0.7);
           const rz = sz;
-          addPt(rx, ry, rz, s % 2 === 0 ? cSilver : cDeepIndigo, 1.2);
-
-          const curRingPt: [number, number, number] = [rx, ry, rz];
-          if (prevRingPt && r % 4 === 0) addLine(prevRingPt, curRingPt);
-          prevRingPt = curRingPt;
+          addPt(rx, ry, rz, s % 2 === 0 ? cSilver : cDeepPurple, 1.1);
         }
       }
 
-      // 8. Ambient Stellar Dust
-      for (let i = 0; i < 900; i++) {
-        const ax = (Math.random() - 0.5) * 24;
-        const ay = (Math.random() - 0.5) * 22;
-        const az = (Math.random() - 0.5) * 18;
-        addPt(ax, ay, az, Math.random() > 0.65 ? cEmerald : cViolet, 1.0);
+      // 8. Ambient Rising Dust & Code Glyph Particles
+      for (let i = 0; i < 750; i++) {
+        const ax = (Math.random() - 0.5) * 22;
+        const ay = (Math.random() - 0.5) * 20;
+        const az = (Math.random() - 0.5) * 16;
+        addPt(ax, ay, az, Math.random() > 0.6 ? cEmerald : cViolet, 0.9);
       }
 
       const geometry = new THREE.BufferGeometry();
@@ -406,8 +335,8 @@ export function AnimeIntroPreloader() {
         if (c2d) {
           const grad = c2d.createRadialGradient(32, 32, 0, 32, 32, 32);
           grad.addColorStop(0, "rgba(255,255,255,1)");
-          grad.addColorStop(0.25, "rgba(255,255,255,0.95)");
-          grad.addColorStop(0.5, "rgba(160,180,255,0.5)");
+          grad.addColorStop(0.3, "rgba(255,255,255,0.85)");
+          grad.addColorStop(0.6, "rgba(160,180,255,0.3)");
           grad.addColorStop(1, "rgba(0,0,0,0)");
           c2d.fillStyle = grad;
           c2d.fillRect(0, 0, 64, 64);
@@ -415,8 +344,8 @@ export function AnimeIntroPreloader() {
         return new THREE.CanvasTexture(cv);
       })();
 
-      const pointsMaterial = new THREE.PointsMaterial({
-        size: 0.42,
+      const material = new THREE.PointsMaterial({
+        size: 0.28,
         vertexColors: true,
         map: pointTexture,
         transparent: true,
@@ -424,33 +353,17 @@ export function AnimeIntroPreloader() {
         depthWrite: false,
       });
 
-      const particleSystem = new THREE.Points(geometry, pointsMaterial);
+      const particleSystem = new THREE.Points(geometry, material);
       dragonGroup.add(particleSystem);
 
-      const lineGeom = new THREE.BufferGeometry();
-      lineGeom.setAttribute("position", new THREE.Float32BufferAttribute(linePositions, 3));
-      const lineMat = new THREE.LineBasicMaterial({
-        color: new THREE.Color("#818cf8"),
-        transparent: true,
-        opacity: 0.32,
-        blending: THREE.AdditiveBlending,
-      });
-      const constellationMesh = new THREE.LineSegments(lineGeom, lineMat);
-      dragonGroup.add(constellationMesh);
-
-      // Starting Position: centered in full view, ready to ascend
-      dragonGroup.position.set(0, -2.6, 0);
-      dragonGroup.rotation.set(0.25, 0, 0);
+      // Start position: lower center
+      dragonGroup.position.set(0, -5.2, -1.5);
+      dragonGroup.rotation.set(0.35, 0, 0);
 
       const handleResize = () => {
         if (!renderer || !camera) return;
-        const mobile = window.innerWidth < 768;
         camera.aspect = window.innerWidth / window.innerHeight;
-        camera.position.z = mobile ? 22.0 : 17.0;
         camera.updateProjectionMatrix();
-
-        const newScale = mobile ? 0.62 : 0.85;
-        dragonGroup.scale.set(newScale, newScale, newScale);
         renderer.setSize(window.innerWidth, window.innerHeight);
       };
       window.addEventListener("resize", handleResize);
@@ -463,31 +376,21 @@ export function AnimeIntroPreloader() {
         animId = requestAnimationFrame(render);
         const elapsed = (now - startTime) / 1000;
 
-        // Smooth Gyroscope & Mouse Tracking LERP
-        currentGyroX += (targetGyroX - currentGyroX) * 0.085;
-        currentGyroY += (targetGyroY - currentGyroY) * 0.085;
+        // Autonomous upward flight ascending across the screen
+        const targetAscendY = -5.2 + elapsed * 2.2;
+        dragonGroup.position.y += (targetAscendY - dragonGroup.position.y) * 0.08;
 
-        // Autonomous upward ascending flight: smoothly rises while fully readable
-        const targetAscendY = -2.6 + elapsed * 1.85;
-        dragonGroup.position.y += (targetAscendY - dragonGroup.position.y) * 0.085;
+        // Dynamic 3D Serpentine Undulation
+        dragonGroup.rotation.x = 0.35 - Math.sin(elapsed * 1.2) * 0.12;
+        dragonGroup.rotation.y = Math.sin(elapsed * 0.9) * 0.24;
+        dragonGroup.rotation.z = Math.cos(elapsed * 0.7) * 0.14;
 
-        // Dynamic Serpentine Weaving & Real-Time Gyroscope Tilt
-        dragonGroup.rotation.x = (0.25 - Math.sin(elapsed * 1.3) * 0.08) + currentGyroX;
-        dragonGroup.rotation.y = (Math.sin(elapsed * 0.85) * 0.22) + currentGyroY;
-        dragonGroup.rotation.z = (Math.cos(elapsed * 0.65) * 0.12) + (currentGyroY * 0.25);
-
-        // Camera subtly leans into tilt
-        if (camera) {
-          camera.position.x = currentGyroY * 1.2;
-          camera.position.y = -currentGyroX * 0.8;
-          camera.lookAt(0, dragonGroup.position.y * 0.3, 0);
-        }
-
+        // Whiskers and Horn Breathing Vibration
         const arr = posAttr.array as Float32Array;
         for (let i = 0; i < arr.length; i += 3) {
           const initY = initialPositions[i + 1];
           const initZ = initialPositions[i + 2];
-          arr[i + 1] = initY + Math.sin(elapsed * 3.5 + initZ * 0.9) * 0.035;
+          arr[i + 1] = initY + Math.sin(elapsed * 3.0 + initZ * 0.8) * 0.035;
         }
         posAttr.needsUpdate = true;
 
@@ -501,12 +404,8 @@ export function AnimeIntroPreloader() {
       return () => {
         cancelAnimationFrame(animId);
         window.removeEventListener("resize", handleResize);
-        window.removeEventListener("deviceorientation", handleOrientation);
-        window.removeEventListener("pointermove", handlePointerMove);
         geometry.dispose();
-        lineGeom.dispose();
-        pointsMaterial.dispose();
-        lineMat.dispose();
+        material.dispose();
         pointTexture.dispose();
         if (renderer) renderer.dispose();
       };
@@ -515,9 +414,9 @@ export function AnimeIntroPreloader() {
     }
   }, [isVisible]);
 
-  // -----------------------------------------------------------------
+  // ----------------------------------------------------
   // HUD FREQUENCY SPECTRUM CANVAS
-  // -----------------------------------------------------------------
+  // ----------------------------------------------------
   useEffect(() => {
     if (!isVisible) return;
     const canvas = hudCanvasRef.current;
@@ -533,7 +432,7 @@ export function AnimeIntroPreloader() {
       animId = requestAnimationFrame(renderSpectrum);
       ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-      ctx.strokeStyle = "rgba(16, 185, 129, 0.8)";
+      ctx.strokeStyle = "rgba(16, 185, 129, 0.75)";
       ctx.lineWidth = 1.4;
       ctx.beginPath();
 
@@ -554,7 +453,7 @@ export function AnimeIntroPreloader() {
       }
       ctx.stroke();
 
-      ctx.strokeStyle = "rgba(228, 228, 231, 0.3)";
+      ctx.strokeStyle = "rgba(228, 228, 231, 0.25)";
       ctx.lineWidth = 0.8;
       ctx.beginPath();
       ctx.moveTo(0, centerY);
@@ -571,62 +470,67 @@ export function AnimeIntroPreloader() {
   return (
     <div
       ref={containerRef}
-      className="fixed inset-0 z-50 pointer-events-auto select-none overflow-hidden font-mono bg-[#050508] will-change-transform"
+      className="fixed inset-0 z-50 pointer-events-auto select-none overflow-hidden font-mono bg-[#050507]"
     >
-      {/* 1. Creative Coding Fragments Background */}
-      <div className="absolute inset-0 z-0 pointer-events-none opacity-20 overflow-hidden text-[11px] leading-relaxed text-zinc-500 font-mono p-8 select-none flex justify-between">
-        <div className="space-y-1">
-          <p className="text-purple-400">const DRAGON_VERTEX_DENSITY = 6800;</p>
-          <p>const KERNEL_ARCH = "x86_64_SMP";</p>
-          <p>fn solve_celestial_trajectory() -&gt; Result&lt;Epsilon, Error&gt; &#123;</p>
-          <p>&nbsp;&nbsp;let flight_vector = Vector3::new(0.0, 1.0, 0.45);</p>
-          <p>&nbsp;&nbsp;let harmonic_undulation = (t * 1.3).sin();</p>
-          <p>&nbsp;&nbsp;Ok(flight_vector * harmonic_undulation)</p>
-          <p>&#125;</p>
-          <p className="text-emerald-400">background: linear-gradient(to top, #050508, #0a0a10);</p>
-          <p>color-scheme: dark;</p>
-        </div>
-
-        <div className="text-right space-y-1 hidden md:block">
-          <p className="text-zinc-400">struct NeuralConstellation &#123;</p>
-          <p>&nbsp;&nbsp;antlers: Vec&lt;Branch3D&gt;,</p>
-          <p>&nbsp;&nbsp;optics_core: RGBAColor,</p>
-          <p>&nbsp;&nbsp;barbels_spline: Curve3D,</p>
-          <p>&#125;</p>
-          <p className="text-purple-400">WIREGUARD_INTERFACE: wg0 [ACTIVE]</p>
-          <p>MINECRAFT_TPS_ENGINE: 20.000 / 20.000</p>
-        </div>
-      </div>
-
-      {/* 2. 3D WebGL Particle Dragon Canvas (Unobstructed Front) */}
+      {/* 3D WebGL Particle Dragon Canvas */}
       <canvas
         ref={canvas3DRef}
         className="absolute inset-0 z-10 w-full h-full pointer-events-none"
       />
 
-      {/* 3. Ultra-Sleek Glass HUD Header */}
-      <div className="absolute top-0 left-0 right-0 z-20 px-6 py-4 flex items-center justify-between border-b border-white/[0.08] bg-zinc-950/40 backdrop-blur-sm text-xs text-zinc-400">
-        <div className="flex items-center space-x-3">
-          <span className="inline-flex items-center space-x-1.5 px-2.5 py-0.5 rounded border border-emerald-500/30 bg-emerald-500/10 text-emerald-400">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-            <span>3D_PARTICLE_CELESTIAL_DRAGON // ASCENDING</span>
-          </span>
-          <span className="text-zinc-600">//</span>
-          <span className="text-zinc-200 font-medium">神龍顕現 // 空間起動</span>
+      {/* Top Shutter Door */}
+      <div
+        ref={topDoorRef}
+        className="absolute top-0 left-0 right-0 h-1/2 bg-[#08080a]/90 backdrop-blur-md border-b border-emerald-500/25 z-20 flex flex-col justify-between p-6 will-change-transform shadow-2xl"
+      >
+        <div className="flex items-center justify-between text-xs text-zinc-500">
+          <div className="flex items-center space-x-3">
+            <span className="inline-flex items-center space-x-1.5 px-2.5 py-0.5 rounded border border-emerald-500/30 bg-emerald-500/10 text-emerald-400">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+              <span>3D_PARTICLE_CELESTIAL_DRAGON // ASCENDING</span>
+            </span>
+            <span className="text-zinc-600">//</span>
+            <span className="text-zinc-300 font-medium">神龍顕現 // 空間起動</span>
+          </div>
+
+          <div className="text-[11px] text-zinc-500 hidden sm:flex items-center space-x-2">
+            <Radio className="w-3.5 h-3.5 text-emerald-400" strokeWidth={1.5} />
+            <span>SPECTRAL POINT CLOUD [4,800 VERTICES]</span>
+          </div>
         </div>
 
-        <div className="flex items-center space-x-3 text-[11px] text-zinc-400">
-          <span className="hidden sm:inline-flex items-center space-x-1 text-emerald-400">
-            <Compass className="w-3.5 h-3.5" strokeWidth={1.5} />
-            <span>GYROSCOPE_TILT_ACTIVE</span>
-          </span>
-          <span className="text-zinc-600 hidden sm:inline">|</span>
-          <span>OPTICS: <strong className="text-purple-400">VIOLET-CYAN</strong></span>
+        <div className="text-right text-[11px] text-zinc-500 tracking-widest font-light">
+          軌道上昇シーケンス実行中 // 神経接続確立
         </div>
       </div>
 
-      {/* 4. Center HUD Kinetic Countdown & Title Lockup */}
-      <div className="absolute inset-0 z-20 flex flex-col items-center justify-center pointer-events-none p-6">
+      {/* Bottom Shutter Door */}
+      <div
+        ref={bottomDoorRef}
+        className="absolute bottom-0 left-0 right-0 h-1/2 bg-[#08080a]/90 backdrop-blur-md border-t border-emerald-500/25 z-20 flex flex-col justify-between p-6 will-change-transform shadow-2xl"
+      >
+        <div className="flex justify-center items-center w-full pt-4">
+          <canvas ref={hudCanvasRef} className="w-[340px] h-[60px] opacity-80" />
+        </div>
+
+        <div className="flex items-center justify-between text-xs text-zinc-500">
+          <div className="flex items-center space-x-2 text-[11px]">
+            <Terminal className="w-3.5 h-3.5 text-emerald-400" strokeWidth={1.5} />
+            <span className="text-zinc-200 truncate max-w-xs sm:max-w-md">{bootLog}</span>
+          </div>
+
+          <button
+            onClick={skipIntro}
+            className="flex items-center space-x-1.5 px-3 py-1.5 rounded border border-white/[0.12] bg-zinc-900/90 hover:bg-zinc-800 text-zinc-200 text-xs transition-colors shadow-lg cursor-pointer"
+          >
+            <span>LEWATI INTRO // ESC</span>
+            <X className="w-3.5 h-3.5 text-zinc-400" strokeWidth={1.5} />
+          </button>
+        </div>
+      </div>
+
+      {/* Center Cinematic Overlay Elements & Kinetic Typography */}
+      <div className="absolute inset-0 z-30 flex flex-col items-center justify-center pointer-events-none p-6">
         <div className="font-mono text-7xl sm:text-9xl md:text-[11rem] font-bold tracking-tighter text-zinc-100/90 select-none">
           {progress.toString().padStart(2, "0")}
           <span className="text-emerald-400 text-4xl sm:text-6xl md:text-7xl font-light ml-2">
@@ -648,30 +552,10 @@ export function AnimeIntroPreloader() {
         </div>
 
         <div className="absolute inset-0 pointer-events-none opacity-20 flex items-center justify-center">
-          <div className="w-[540px] h-[540px] border border-white/[0.08] rounded-full flex items-center justify-center">
-            <div className="w-[380px] h-[380px] border border-emerald-500/30 border-dashed rounded-full" />
+          <div className="w-[520px] h-[520px] border border-white/[0.08] rounded-full flex items-center justify-center">
+            <div className="w-[360px] h-[360px] border border-emerald-500/25 border-dashed rounded-full" />
           </div>
         </div>
-      </div>
-
-      {/* 5. Ultra-Sleek Glass HUD Footer */}
-      <div className="absolute bottom-0 left-0 right-0 z-20 px-6 py-3 flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-white/[0.08] bg-zinc-950/40 backdrop-blur-sm text-xs text-zinc-500">
-        <div className="flex items-center space-x-2 text-[11px]">
-          <Terminal className="w-3.5 h-3.5 text-emerald-400" strokeWidth={1.5} />
-          <span className="text-zinc-200 truncate max-w-xs sm:max-w-md">{bootLog}</span>
-        </div>
-
-        <div className="hidden md:flex items-center">
-          <canvas ref={hudCanvasRef} className="w-[280px] h-[36px] opacity-75" />
-        </div>
-
-        <button
-          onClick={skipIntro}
-          className="flex items-center space-x-1.5 px-3 py-1.5 rounded border border-white/[0.12] bg-zinc-900/80 hover:bg-zinc-800 text-zinc-200 text-xs transition-colors shadow-lg cursor-pointer"
-        >
-          <span>LEWATI INTRO // ESC</span>
-          <X className="w-3.5 h-3.5 text-zinc-400" strokeWidth={1.5} />
-        </button>
       </div>
     </div>
   );
