@@ -3,7 +3,7 @@
 import React, { useEffect, useState, useRef, useCallback } from "react";
 import * as THREE from "three";
 import gsap from "gsap";
-import { Terminal, Radio, X } from "lucide-react";
+import { Terminal, Radio, X, Compass } from "lucide-react";
 
 export function AnimeIntroPreloader() {
   const [isVisible, setIsVisible] = useState(false);
@@ -154,10 +154,41 @@ export function AnimeIntroPreloader() {
     let scene: THREE.Scene | null = null;
     let camera: THREE.PerspectiveCamera | null = null;
 
+    // Gyroscope & Mouse Parallax Values
+    let targetGyroX = 0;
+    let targetGyroY = 0;
+    let currentGyroX = 0;
+    let currentGyroY = 0;
+
+    const handleOrientation = (e: DeviceOrientationEvent) => {
+      if (e.gamma !== null && e.beta !== null) {
+        // gamma: left-to-right tilt [-90, 90]
+        // beta: front-to-back tilt [-180, 180] (holding phone upright is ~45-55 deg)
+        const normGamma = THREE.MathUtils.clamp(e.gamma / 30, -1.2, 1.2);
+        const normBeta = THREE.MathUtils.clamp((e.beta - 50) / 30, -1.2, 1.2);
+        targetGyroY = normGamma * 0.65;
+        targetGyroX = normBeta * 0.45;
+      }
+    };
+
+    const handlePointerMove = (e: PointerEvent) => {
+      const nx = (e.clientX / window.innerWidth - 0.5) * 2;
+      const ny = (e.clientY / window.innerHeight - 0.5) * 2;
+      targetGyroY = nx * 0.55;
+      targetGyroX = ny * 0.38;
+    };
+
+    window.addEventListener("deviceorientation", handleOrientation, { passive: true });
+    window.addEventListener("pointermove", handlePointerMove, { passive: true });
+
     try {
       scene = new THREE.Scene();
       camera = new THREE.PerspectiveCamera(48, window.innerWidth / window.innerHeight, 0.1, 1000);
-      camera.position.set(0, 0, 10.5);
+
+      // Camera positioned to frame the complete dragon head & antlers perfectly
+      const isMobile = window.innerWidth < 768;
+      const camZ = isMobile ? 22.0 : 17.0;
+      camera.position.set(0, 0, camZ);
 
       const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
       renderer = new THREE.WebGLRenderer({
@@ -171,6 +202,10 @@ export function AnimeIntroPreloader() {
 
       const dragonGroup = new THREE.Group();
       scene.add(dragonGroup);
+
+      // Scale model proportionally so the whole silhouette fits with breathing room
+      const modelScale = isMobile ? 0.62 : 0.85;
+      dragonGroup.scale.set(modelScale, modelScale, modelScale);
 
       const particlePositions: number[] = [];
       const particleColors: number[] = [];
@@ -404,13 +439,18 @@ export function AnimeIntroPreloader() {
       dragonGroup.add(constellationMesh);
 
       // Starting Position: centered in full view, ready to ascend
-      dragonGroup.position.set(0, -3.2, 0);
-      dragonGroup.rotation.set(0.3, 0, 0);
+      dragonGroup.position.set(0, -2.6, 0);
+      dragonGroup.rotation.set(0.25, 0, 0);
 
       const handleResize = () => {
         if (!renderer || !camera) return;
+        const mobile = window.innerWidth < 768;
         camera.aspect = window.innerWidth / window.innerHeight;
+        camera.position.z = mobile ? 22.0 : 17.0;
         camera.updateProjectionMatrix();
+
+        const newScale = mobile ? 0.62 : 0.85;
+        dragonGroup.scale.set(newScale, newScale, newScale);
         renderer.setSize(window.innerWidth, window.innerHeight);
       };
       window.addEventListener("resize", handleResize);
@@ -423,20 +463,31 @@ export function AnimeIntroPreloader() {
         animId = requestAnimationFrame(render);
         const elapsed = (now - startTime) / 1000;
 
-        // Autonomous upward ascending flight
-        const targetAscendY = -3.2 + elapsed * 2.25;
+        // Smooth Gyroscope & Mouse Tracking LERP
+        currentGyroX += (targetGyroX - currentGyroX) * 0.085;
+        currentGyroY += (targetGyroY - currentGyroY) * 0.085;
+
+        // Autonomous upward ascending flight: smoothly rises while fully readable
+        const targetAscendY = -2.6 + elapsed * 1.85;
         dragonGroup.position.y += (targetAscendY - dragonGroup.position.y) * 0.085;
 
-        // Dynamic Serpentine Weaving & Rotation
-        dragonGroup.rotation.x = 0.3 - Math.sin(elapsed * 1.3) * 0.12;
-        dragonGroup.rotation.y = Math.sin(elapsed * 0.85) * 0.28;
-        dragonGroup.rotation.z = Math.cos(elapsed * 0.65) * 0.16;
+        // Dynamic Serpentine Weaving & Real-Time Gyroscope Tilt
+        dragonGroup.rotation.x = (0.25 - Math.sin(elapsed * 1.3) * 0.08) + currentGyroX;
+        dragonGroup.rotation.y = (Math.sin(elapsed * 0.85) * 0.22) + currentGyroY;
+        dragonGroup.rotation.z = (Math.cos(elapsed * 0.65) * 0.12) + (currentGyroY * 0.25);
+
+        // Camera subtly leans into tilt
+        if (camera) {
+          camera.position.x = currentGyroY * 1.2;
+          camera.position.y = -currentGyroX * 0.8;
+          camera.lookAt(0, dragonGroup.position.y * 0.3, 0);
+        }
 
         const arr = posAttr.array as Float32Array;
         for (let i = 0; i < arr.length; i += 3) {
           const initY = initialPositions[i + 1];
           const initZ = initialPositions[i + 2];
-          arr[i + 1] = initY + Math.sin(elapsed * 3.5 + initZ * 0.9) * 0.04;
+          arr[i + 1] = initY + Math.sin(elapsed * 3.5 + initZ * 0.9) * 0.035;
         }
         posAttr.needsUpdate = true;
 
@@ -450,6 +501,8 @@ export function AnimeIntroPreloader() {
       return () => {
         cancelAnimationFrame(animId);
         window.removeEventListener("resize", handleResize);
+        window.removeEventListener("deviceorientation", handleOrientation);
+        window.removeEventListener("pointermove", handlePointerMove);
         geometry.dispose();
         lineGeom.dispose();
         pointsMaterial.dispose();
@@ -562,10 +615,13 @@ export function AnimeIntroPreloader() {
           <span className="text-zinc-200 font-medium">神龍顕現 // 空間起動</span>
         </div>
 
-        <div className="flex items-center space-x-4 text-[11px] text-zinc-500">
-          <span className="hidden sm:inline">CONSTELLATION NODES: <strong className="text-zinc-200">6,800 VERTICES</strong></span>
+        <div className="flex items-center space-x-3 text-[11px] text-zinc-400">
+          <span className="hidden sm:inline-flex items-center space-x-1 text-emerald-400">
+            <Compass className="w-3.5 h-3.5" strokeWidth={1.5} />
+            <span>GYROSCOPE_TILT_ACTIVE</span>
+          </span>
           <span className="text-zinc-600 hidden sm:inline">|</span>
-          <span>OPTICS: <strong className="text-purple-400">VIOLET-CYAN CORE</strong></span>
+          <span>OPTICS: <strong className="text-purple-400">VIOLET-CYAN</strong></span>
         </div>
       </div>
 
