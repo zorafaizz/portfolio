@@ -110,7 +110,7 @@ const TRANSLATED_DATA: Record<Exclude<Locale, "id">, LocalizedPortfolioOverlay> 
       },
       education: [
         {
-          institution: "SMK Negeri (Computer & Network Engineering)",
+          institution: "SMK Al-Hadiid 01 Cileungsi (Computer & Network Engineering)",
           degree: "Vocational High School — TKJ Major",
           period: "2023 — Present (Grade 12)",
           status: "Active / Senior Year",

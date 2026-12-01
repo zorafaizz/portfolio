@@ -144,13 +144,13 @@ export const PORTFOLIO_DATA: PortfolioData = {
   identity: {
     name: "Sultan Faiz Ar Rasyid",
     shortName: "Faiz",
-    handle: "zorafaiz",
+    handle: "Faizz",
     role: "Systems Builder & Network Engineer",
     education: {
       status: "Kelas 12 SMK",
       major: "Teknik Komputer dan Jaringan (TKJ)",
       fieldCode: "TKJ-SYS-012",
-      institution: "SMK Negeri",
+      institution: "SMK Al-Hadiid 01 Cileungsi",
       track: "Network Architecture, Linux Hardening & Full-Stack Engineering",
     },
     location: "Jakarta, Indonesia (UTC+7)",
@@ -232,18 +232,18 @@ export const PORTFOLIO_DATA: PortfolioData = {
     personal: {
       name: "Sultan Faiz Ar Rasyid",
       title: "Systems Builder & Network Engineer (SMK TKJ)",
-      email: "contact@zorafaiz.dev",
+      email: "zorafaiz12@gmail.com",
       phone: "+62 851-7960-2432",
       location: "Jakarta, Indonesia",
-      github: "https://github.com/zorafaiz",
+      github: "https://github.com/zorafaizz",
       summary:
         "Anak SMK kelas 12 jurusan Teknik Komputer dan Jaringan (TKJ) yang daily-nya ngoprek infrastruktur server high-concurrency, Linux kernel tuning, bikin server Minecraft stay di 20.0 TPS tanpa drama lag, ngerakit autonomous LLM router, plus analisis market finansial berbasis data & risk management ketat.",
     },
     education: [
       {
-        institution: "SMK Negeri (Teknik Komputer dan Jaringan)",
+        institution: "SMK Al-Hadiid 01 Cileungsi",
         degree: "SMK — Jurusan TKJ (Network & Systems)",
-        period: "2023 — Sekarang (Kelas 12)",
+        period: "2024 — Sekarang (Kelas 12)",
         status: "Aktif / Pejuang Uji Level",
         details: [
           "Fokus utama: Administrasi infrastruktur jaringan, static/dynamic routing, dan server Linux.",
@@ -256,7 +256,7 @@ export const PORTFOLIO_DATA: PortfolioData = {
       {
         role: "Lead Systems Architect & Server Engineer",
         organization: "Minecraft Scaled Production Clusters",
-        period: "2023 — Sekarang",
+        period: "2024 — Sekarang",
         location: "Remote / VPS Infrastructure",
         highlights: [
           "Nge-build dan nge-maintain server Minecraft SMP, Vanilla, dan One-Block yang stay solid di 20.0 TPS anti-lag.",
@@ -268,7 +268,7 @@ export const PORTFOLIO_DATA: PortfolioData = {
       {
         role: "Autonomous AI & Backend Developer",
         organization: "Dual-Core Bot Infrastructure (ZoraMD & Luluu AI)",
-        period: "2024 — Sekarang",
+        period: "2025 — Sekarang",
         location: "Production Linux Container",
         highlights: [
           "Bikin gateway router multi-provider LLM (OpenAI, Gemini, Groq, 9Router) lengkap dengan auto-rotation key & failover < 250ms.",
@@ -279,7 +279,7 @@ export const PORTFOLIO_DATA: PortfolioData = {
       {
         role: "Network & Security Administrator (Lab)",
         organization: "TKJ Network Systems Lab",
-        period: "2022 — Sekarang",
+        period: "2025 — Sekarang",
         location: "Jakarta, Indonesia",
         highlights: [
           "Deploy VPN terenkripsi WireGuard langsung di kernel space plus mesh network Tailscale buat akses remote aman.",
@@ -330,7 +330,7 @@ export const PORTFOLIO_DATA: PortfolioData = {
       {
         name: "MikroTik Certified Network Associate (MTCNA Curriculum)",
         issuer: "MikroTik Academy / Lab SMK TKJ",
-        year: "2023",
+        year: "2026",
         status: "Verified Lab Competency",
       },
       {
@@ -344,6 +344,12 @@ export const PORTFOLIO_DATA: PortfolioData = {
         issuer: "PaperMC / Purpur Community Benchmark",
         year: "2024",
         status: "High-Performance Verification",
+      },
+      {
+        name: "Security Engineer Instructor",
+        issuer: "RedHat Community",
+        year: "2025",
+        status: "Verified",
       },
     ],
     skills: [
