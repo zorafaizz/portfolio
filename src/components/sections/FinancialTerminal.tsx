@@ -1,11 +1,10 @@
 "use client";
 
 import React, { useState, useMemo } from "react";
+import { useLanguage } from "@/lib/i18n";
 import {
   TrendingUp,
   Activity,
-  DollarSign,
-  Percent,
   Sliders,
   ShieldCheck,
   CheckCircle2,
@@ -14,6 +13,7 @@ import {
 } from "lucide-react";
 
 export function FinancialTerminal() {
+  const { t } = useLanguage();
   const [activeTab, setActiveTab] = useState<"smc" | "crypto" | "calculator">("smc");
 
   // Interactive Risk Calculator State
@@ -48,14 +48,14 @@ export function FinancialTerminal() {
           <div>
             <div className="flex items-center space-x-2">
               <span className="font-mono text-xs font-semibold tracking-wider text-zinc-200">
-                QUANTITATIVE RISK & SMC ENGINE
+                {t.financial.title}
               </span>
               <span className="font-mono text-[10px] px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-                DISCIPLINE_LOCKED
+                {t.financial.badge}
               </span>
             </div>
             <p className="font-mono text-[11px] text-zinc-500">
-              Institutional Orderflow, Liquidity Sweeps & Strict Position Sizing Matrix
+              {t.financial.subtitle}
             </p>
           </div>
         </div>
@@ -88,7 +88,7 @@ export function FinancialTerminal() {
           }`}
         >
           <TrendingUp className="w-3.5 h-3.5" strokeWidth={1.5} />
-          <span>SMC LIQUIDITY MAPPING</span>
+          <span>{t.financial.tabs.smc}</span>
         </button>
         <button
           onClick={() => setActiveTab("calculator")}
@@ -99,7 +99,7 @@ export function FinancialTerminal() {
           }`}
         >
           <Sliders className="w-3.5 h-3.5" strokeWidth={1.5} />
-          <span>INTERACTIVE RISK SIZING CALCULATOR</span>
+          <span>{t.financial.tabs.calculator}</span>
         </button>
         <button
           onClick={() => setActiveTab("crypto")}
@@ -110,7 +110,7 @@ export function FinancialTerminal() {
           }`}
         >
           <BarChart3 className="w-3.5 h-3.5" strokeWidth={1.5} />
-          <span>CRYPTO ON-CHAIN METRICS</span>
+          <span>{t.financial.tabs.crypto}</span>
         </button>
       </div>
 
@@ -176,7 +176,7 @@ export function FinancialTerminal() {
               <div className="space-y-4 font-mono text-xs">
                 <div>
                   <label className="text-zinc-400 block mb-1.5 flex items-center justify-between">
-                    <span>ACCOUNT BALANCE (USD)</span>
+                    <span>{t.financial.calcBalance}</span>
                     <span className="text-zinc-200 font-semibold">${accountBalance.toLocaleString()}</span>
                   </label>
                   <input
@@ -192,7 +192,7 @@ export function FinancialTerminal() {
 
                 <div>
                   <label className="text-zinc-400 block mb-1.5 flex items-center justify-between">
-                    <span>RISK PERCENTAGE PER TRADE</span>
+                    <span>{t.financial.calcRiskPct}</span>
                     <span className="text-emerald-400 font-semibold">{riskPercent.toFixed(1)}%</span>
                   </label>
                   <input
@@ -204,12 +204,12 @@ export function FinancialTerminal() {
                     onChange={(e) => setRiskPercent(Number(e.target.value))}
                     className="w-full accent-emerald-500 h-1.5 bg-zinc-800 rounded-lg cursor-pointer"
                   />
-                  <span className="text-[10px] text-zinc-500">Maksimum batas disiplin aman: 1.0%</span>
+                  <span className="text-[10px] text-zinc-500">{t.financial.calcRiskHint}</span>
                 </div>
 
                 <div className="grid grid-cols-2 gap-3 pt-2">
                   <div>
-                    <label className="text-zinc-400 block mb-1">STOP LOSS (PIPS)</label>
+                    <label className="text-zinc-400 block mb-1">{t.financial.calcSl}</label>
                     <input
                       type="number"
                       min="5"
@@ -220,7 +220,7 @@ export function FinancialTerminal() {
                     />
                   </div>
                   <div>
-                    <label className="text-zinc-400 block mb-1">TAKE PROFIT (PIPS)</label>
+                    <label className="text-zinc-400 block mb-1">{t.financial.calcTp}</label>
                     <input
                       type="number"
                       min="10"
@@ -237,42 +237,42 @@ export function FinancialTerminal() {
               <div className="p-5 rounded-lg border border-white/[0.08] bg-zinc-950 font-mono text-xs flex flex-col justify-between">
                 <div>
                   <div className="flex items-center justify-between pb-3 border-b border-white/[0.06] mb-4">
-                    <span className="text-zinc-400">TELEMETRI EKSEKUSI POSISI</span>
+                    <span className="text-zinc-400">{t.financial.calcTelemetryTitle}</span>
                     {riskAnalysis.isApproved ? (
                       <span className="inline-flex items-center space-x-1 text-emerald-400 text-[10px] px-2 py-0.5 rounded bg-emerald-500/10 border border-emerald-500/20">
                         <CheckCircle2 className="w-3 h-3" strokeWidth={1.5} />
-                        <span>RR VALID (&gt;= 1:2.5)</span>
+                        <span>{t.financial.calcApproved}</span>
                       </span>
                     ) : (
                       <span className="inline-flex items-center space-x-1 text-amber-400 text-[10px] px-2 py-0.5 rounded bg-amber-500/10 border border-amber-500/20">
                         <AlertCircle className="w-3 h-3" strokeWidth={1.5} />
-                        <span>RR DI BAWAH STANDAR</span>
+                        <span>{t.financial.calcRejected}</span>
                       </span>
                     )}
                   </div>
 
                   <div className="grid grid-cols-2 gap-4 text-xs">
                     <div>
-                      <span className="text-zinc-500 block">TOTAL RISK AT STAKE:</span>
+                      <span className="text-zinc-500 block">{t.financial.calcRiskStake}</span>
                       <span className="text-lg font-semibold text-zinc-100">${riskAnalysis.riskAmount}</span>
                     </div>
                     <div>
-                      <span className="text-zinc-500 block">POTENTIAL REWARD:</span>
+                      <span className="text-zinc-500 block">{t.financial.calcReward}</span>
                       <span className="text-lg font-semibold text-emerald-400">${riskAnalysis.rewardAmount}</span>
                     </div>
                     <div>
-                      <span className="text-zinc-500 block">RISK-TO-REWARD RATIO:</span>
+                      <span className="text-zinc-500 block">{t.financial.calcRR}</span>
                       <span className="text-lg font-semibold text-zinc-200">1 : {riskAnalysis.rrRatio}</span>
                     </div>
                     <div>
-                      <span className="text-zinc-500 block">CALCULATED LOT SIZE:</span>
+                      <span className="text-zinc-500 block">{t.financial.calcLotSize}</span>
                       <span className="text-lg font-semibold text-zinc-200">{riskAnalysis.lotSize} Lots</span>
                     </div>
                   </div>
                 </div>
 
                 <div className="mt-4 pt-3 border-t border-white/[0.06] text-[10px] text-zinc-500">
-                  Perhitungan posisi lot standar EURUSD (10 USD/pip per 1.0 lot). Sizing otomatis mencegah overleveraging.
+                  {t.financial.calcNote}
                 </div>
               </div>
             </div>

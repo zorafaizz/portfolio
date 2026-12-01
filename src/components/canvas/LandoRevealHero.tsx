@@ -3,8 +3,9 @@
 import React, { useEffect, useRef, useState, useCallback } from "react";
 import Image from "next/image";
 import { ScrambleText } from "@/components/motion/ScrambleText";
-import { PORTFOLIO_DATA } from "@/lib/portfolio-data";
-import { Terminal, Shield, Cpu, Activity, ArrowDownRight } from "lucide-react";
+import { PORTFOLIO_DATA, PortfolioData } from "@/lib/portfolio-data";
+import { useLanguage } from "@/lib/i18n";
+import { Terminal, Activity, ArrowDownRight } from "lucide-react";
 
 interface TrailPoint {
   x: number;
@@ -14,11 +15,27 @@ interface TrailPoint {
   maxAlpha: number;
 }
 
-export function LandoRevealHero() {
+interface LandoRevealHeroProps {
+  identity?: PortfolioData["identity"];
+  assets?: {
+    heroBg: string;
+    xRayPortrait: string;
+  };
+}
+
+export function LandoRevealHero({ identity: customIdentity, assets }: LandoRevealHeroProps) {
+  const { t } = useLanguage();
+  const identity = customIdentity || PORTFOLIO_DATA.identity;
+  const heroBgSrc = assets?.heroBg || "/bg.jpg";
+  const xRayPortraitSrc = assets?.xRayPortrait || "/tp.png";
+  const nameParts = identity.name.trim().split(/\s+/);
+  const firstLineName = nameParts.slice(0, 2).join(" ").toUpperCase();
+  const secondLineName = nameParts.slice(2).join(" ").toUpperCase();
+
   const containerRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const headlineRef = useRef<HTMLHeadingElement | null>(null);
-  const [imagesLoaded, setImagesLoaded] = useState(false);
+  const [, setImagesLoaded] = useState(false);
 
   // References for fluid trail points and pointer
   const pointsRef = useRef<TrailPoint[]>([]);
@@ -43,17 +60,17 @@ export function LandoRevealHero() {
     };
 
     const bgImg = new window.Image();
-    bgImg.src = "/bg.jpg";
+    bgImg.src = heroBgSrc;
     bgImg.onload = checkAllLoaded;
     bgImg.onerror = checkAllLoaded;
     bgImgRef.current = bgImg;
 
     const tpImg = new window.Image();
-    tpImg.src = "/tp.png";
+    tpImg.src = xRayPortraitSrc;
     tpImg.onload = checkAllLoaded;
     tpImg.onerror = checkAllLoaded;
     tpImgRef.current = tpImg;
-  }, []);
+  }, [heroBgSrc, xRayPortraitSrc]);
 
   const addPoint = useCallback((x: number, y: number, velocity: number) => {
     const baseRadius = window.innerWidth < 768 ? 55 : 85;
@@ -146,6 +163,21 @@ export function LandoRevealHero() {
       }
     };
 
+    const handleTouchStart = (e: TouchEvent) => {
+      if (e.touches.length > 0) {
+        const rect = container.getBoundingClientRect();
+        const clientX = e.touches[0].clientX - rect.left;
+        const clientY = e.touches[0].clientY - rect.top;
+        const p = pointerRef.current;
+        p.prevX = clientX;
+        p.prevY = clientY;
+        p.x = clientX;
+        p.y = clientY;
+        p.active = true;
+        addPoint(clientX, clientY, 24);
+      }
+    };
+
     const handleTouchMove = (e: TouchEvent) => {
       if (e.touches.length > 0) {
         const rect = container.getBoundingClientRect();
@@ -168,7 +200,9 @@ export function LandoRevealHero() {
     };
 
     container.addEventListener("pointermove", handlePointerMove, { passive: true });
+    container.addEventListener("pointerdown", handlePointerMove, { passive: true });
     container.addEventListener("pointerleave", handlePointerLeave, { passive: true });
+    container.addEventListener("touchstart", handleTouchStart, { passive: true });
     container.addEventListener("touchmove", handleTouchMove, { passive: true });
 
     let ambientAngle = 0;
@@ -176,12 +210,18 @@ export function LandoRevealHero() {
 
     const render = (time: number) => {
       animFrame = requestAnimationFrame(render);
+      if (document.hidden) return;
 
-      if (!pointerRef.current.active && time - startTime < 4000) {
+      if (!pointerRef.current.active && time - startTime < 3000) {
         ambientAngle += 0.04;
         const ambX = width * 0.5 + Math.cos(ambientAngle) * (width * 0.22);
         const ambY = height * 0.45 + Math.sin(ambientAngle * 1.5) * (height * 0.15);
         addPoint(ambX, ambY, 15);
+      }
+
+      if (pointsRef.current.length === 0) {
+        ctx.clearRect(0, 0, width, height);
+        return;
       }
 
       maskCtx.clearRect(0, 0, width, height);
@@ -259,18 +299,6 @@ export function LandoRevealHero() {
         ctx.restore();
       }
 
-      ctx.font = "10px JetBrains Mono, monospace";
-      ctx.fillStyle = "rgba(16, 185, 129, 0.8)";
-      ctx.fillText("X-RAY // SCHEMATIC TOPOLOGY OVERLAY", 24, 60);
-      ctx.fillText("MEM_ADDR: 0x7FFEED42A000 [OK]", 24, 76);
-      ctx.fillText("WIREGUARD_INTERFACE: wg0 [ESTABLISHED]", 24, 92);
-      ctx.fillText("MINECRAFT_CORE_TICK: 20.000 TPS", 24, 108);
-
-      ctx.fillStyle = "rgba(245, 158, 11, 0.8)";
-      ctx.fillText("AI_ROUTER: 9ROUTER_ROUNDROBIN_READY", width - 260, 60);
-      ctx.fillText("SMC_ALGO: LIQUIDITY_SWEEP_TRACKER", width - 260, 76);
-      ctx.fillText("KERNEL: 6.8.0-GENERIC HARDENED", width - 260, 92);
-
       ctx.globalCompositeOperation = "destination-in";
       ctx.drawImage(maskCanvas, 0, 0, width, height);
       ctx.globalCompositeOperation = "source-over";
@@ -283,7 +311,9 @@ export function LandoRevealHero() {
       cancelAnimationFrame(animFrame);
       window.removeEventListener("resize", resize);
       container.removeEventListener("pointermove", handlePointerMove);
+      container.removeEventListener("pointerdown", handlePointerMove);
       container.removeEventListener("pointerleave", handlePointerLeave);
+      container.removeEventListener("touchstart", handleTouchStart);
       container.removeEventListener("touchmove", handleTouchMove);
     };
   }, [addPoint]);
@@ -291,12 +321,12 @@ export function LandoRevealHero() {
   return (
     <div
       ref={containerRef}
-      className="relative w-full min-h-[92vh] flex flex-col justify-between overflow-hidden border-b border-white/[0.08] bg-[#09090b] select-none touch-none"
+      className="relative w-full min-h-[92vh] flex flex-col justify-between overflow-hidden border-b border-white/[0.08] bg-[#09090b] select-none touch-pan-y"
     >
       <div className="absolute inset-0 z-0 pointer-events-none flex items-center justify-center overflow-hidden">
         <div className="absolute inset-0 opacity-20 filter grayscale contrast-125 mix-blend-luminosity">
           <Image
-            src="/bg.jpg"
+            src={heroBgSrc}
             alt="Hardware and Architecture Silhouette"
             fill
             priority
@@ -312,43 +342,40 @@ export function LandoRevealHero() {
         </div>
       </div>
 
-      {/* Hero Header Telemetry Bar */}
-      <div className="relative z-10 w-full px-6 pt-24 pb-4 max-w-7xl mx-auto flex flex-col md:flex-row md:items-center justify-between gap-4 font-mono text-xs text-zinc-400">
-        <div className="flex items-center space-x-3">
+      {/* Hero Top Status Strip */}
+      <div className="relative z-10 w-full px-6 pt-24 pb-2 max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3 font-mono text-xs text-zinc-400">
+        <div className="flex items-center space-x-2.5">
           <span className="inline-flex items-center px-2 py-0.5 rounded border border-emerald-500/30 bg-emerald-500/10 text-emerald-400">
             <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 mr-2 animate-pulse" />
-            {PORTFOLIO_DATA.identity.telemetry.status}
+            ONLINE
           </span>
-          <span className="text-zinc-600">//</span>
-          <span className="text-zinc-300">
-            <ScrambleText text={PORTFOLIO_DATA.identity.education.fieldCode} />
+          <span className="text-zinc-400">
+            <ScrambleText text={identity.education.fieldCode} />
           </span>
         </div>
 
-        <div className="flex items-center space-x-6 text-[11px] text-zinc-500">
-          <div className="flex items-center space-x-2">
-            <Activity className="w-3.5 h-3.5 text-zinc-400" strokeWidth={1.5} />
-            <span>TPS: <strong className="text-zinc-200">{PORTFOLIO_DATA.identity.telemetry.currentTPS}</strong></span>
-          </div>
-          <div className="flex items-center space-x-2">
-            <Shield className="w-3.5 h-3.5 text-zinc-400" strokeWidth={1.5} />
-            <span>CLEARANCE: <strong className="text-zinc-200">LVL-4 ROOT</strong></span>
-          </div>
-          <div className="flex items-center space-x-2">
-            <Cpu className="w-3.5 h-3.5 text-zinc-400" strokeWidth={1.5} />
-            <span>UPTIME: <strong className="text-zinc-200">{PORTFOLIO_DATA.identity.telemetry.uptime}</strong></span>
+        <div className="flex items-center gap-4 text-[11px] text-zinc-400">
+          <div className="flex items-center space-x-1.5">
+            <Activity className="w-3.5 h-3.5 text-emerald-400" strokeWidth={1.5} />
+            <span>TPS <strong className="text-zinc-200">{identity.telemetry.currentTPS}</strong></span>
           </div>
         </div>
       </div>
 
-      {/* Main Kinetic Typography Display with 3D Parallax Tracking */}
-      <div className="relative z-10 w-full max-w-7xl mx-auto px-6 py-12 flex flex-col justify-center flex-grow">
-        <div className="max-w-4xl space-y-4">
-          <div className="inline-flex items-center space-x-2 text-xs font-mono tracking-wider uppercase text-zinc-400 border border-white/[0.08] px-3 py-1 rounded bg-zinc-900/60 backdrop-blur-sm">
+      {/* Main Kinetic Typography Display */}
+      <div className="relative z-10 w-full max-w-7xl mx-auto px-6 py-10 flex flex-col justify-center flex-grow">
+        <div className="max-w-4xl space-y-5">
+          <div className="inline-flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-mono tracking-wider uppercase text-zinc-400 border border-white/[0.08] px-3 py-1 rounded bg-zinc-900/60 backdrop-blur-sm">
             <Terminal className="w-3.5 h-3.5 text-emerald-400" strokeWidth={1.5} />
-            <span>{PORTFOLIO_DATA.identity.education.status}</span>
+            <span>{identity.education.status}</span>
             <span className="text-zinc-600">/</span>
-            <span className="text-zinc-200 font-medium">TKJ (TEKNIK KOMPUTER & JARINGAN)</span>
+            <span className="text-zinc-200 font-medium">{identity.education.major}</span>
+            {identity.education.institution && (
+              <>
+                <span className="text-zinc-600">@</span>
+                <span className="text-emerald-400 font-medium">{identity.education.institution}</span>
+              </>
+            )}
           </div>
 
           <h1
@@ -359,31 +386,30 @@ export function LandoRevealHero() {
             }}
             className="text-5xl sm:text-7xl md:text-8xl lg:text-9xl font-semibold tracking-tighter text-zinc-100 leading-[0.92] select-none will-change-transform"
           >
-            SULTAN FAIZ
-            <br />
-            <span className="text-zinc-400 font-normal">AR RASYID</span>
+            {firstLineName || "SULTAN FAIZ"}
+            {secondLineName && (
+              <>
+                <br />
+                <span className="text-zinc-400 font-normal">{secondLineName}</span>
+              </>
+            )}
           </h1>
 
-          <p className="text-base sm:text-lg md:text-xl text-zinc-400 max-w-2xl leading-relaxed pt-2 font-normal">
-            {PORTFOLIO_DATA.identity.positioningStatement}
+          <p className="text-sm sm:text-base md:text-lg text-zinc-400 max-w-xl leading-relaxed font-normal">
+            {identity.positioningStatement}
           </p>
         </div>
       </div>
 
-      {/* Bottom Telemetry & Fluid Reveal Prompt */}
-      <div className="relative z-10 w-full border-t border-white/[0.08] bg-zinc-950/60 backdrop-blur-sm px-6 py-4 max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-xs font-mono text-zinc-500">
+      {/* Bottom Bar */}
+      <div className="relative z-10 w-full border-t border-white/[0.08] bg-zinc-950/60 backdrop-blur-sm px-6 py-3.5 max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-xs font-mono text-zinc-500">
         <div className="flex items-center space-x-2 text-zinc-400">
           <ArrowDownRight className="w-4 h-4 text-emerald-400" strokeWidth={1.5} />
-          <span className="text-zinc-200 font-medium">INTERACTIVE X-RAY TELEMETRY //</span>
-          <span className="text-zinc-400 hidden md:inline">
-            GERAKKAN KURSOR ATAU SENTUH LAYAR UNTUK MENGUNGKAP CETAK BIRU SISTEM
-          </span>
+          <span className="text-zinc-400">{t.hero.xrayHint}</span>
         </div>
 
-        <div className="flex items-center space-x-4 text-zinc-400 text-[11px]">
-          <span>HOST: <span className="text-zinc-200">LINUX x86_64</span></span>
-          <span className="text-zinc-600">|</span>
-          <span>LOCATION: <span className="text-zinc-200">JAKARTA, ID</span></span>
+        <div className="flex items-center space-x-3 text-zinc-400 text-[11px]">
+          <span>{identity.location}</span>
         </div>
       </div>
 

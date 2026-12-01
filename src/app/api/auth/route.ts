@@ -56,7 +56,6 @@ export async function POST(req: NextRequest) {
         {
           success: true,
           message: "Akses root diotorisasi.",
-          token: res.token,
         },
         { status: 200 }
       );

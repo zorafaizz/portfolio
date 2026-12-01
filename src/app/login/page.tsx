@@ -35,6 +35,7 @@ export default function LoginPage() {
       const res = await fetch("/api/auth", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
+        credentials: "same-origin",
         body: JSON.stringify({ action: "login", username, password }),
       });
 
@@ -48,14 +49,7 @@ export default function LoginPage() {
         return;
       }
 
-      // Store token in localStorage as backup for non-cookie HTTP transports
-      if (data.token) {
-        try {
-          localStorage.setItem("admin_token", data.token);
-        } catch {}
-      }
-
-      // Hard navigation to ensure full session state is loaded
+      // Hard navigation to ensure full httpOnly cookie session state is loaded
       window.location.href = "/admin";
     } catch {
       setErrorMsg("Koneksi gateway terputus.");

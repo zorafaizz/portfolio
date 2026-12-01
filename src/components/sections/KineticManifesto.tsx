@@ -4,40 +4,61 @@ import React, { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { PORTFOLIO_DATA } from "@/lib/portfolio-data";
-import { Terminal, Code, Cpu } from "lucide-react";
+import { useLanguage } from "@/lib/i18n";
+import { Terminal } from "lucide-react";
 
-export function KineticManifesto() {
+interface KineticManifestoProps {
+  paragraphs?: string[];
+  highlightKeywords?: string[];
+}
+
+export function KineticManifesto({
+  paragraphs: customParagraphs,
+  highlightKeywords,
+}: KineticManifestoProps) {
+  const { t } = useLanguage();
   const sectionRef = useRef<HTMLDivElement | null>(null);
   const containerRef = useRef<HTMLDivElement | null>(null);
   const wordRefs = useRef<(HTMLSpanElement | null)[]>([]);
 
+  const paragraphs =
+    customParagraphs && customParagraphs.length > 0
+      ? customParagraphs
+      : PORTFOLIO_DATA.manifestoParagraphs;
+  const paragraphsKey = paragraphs.join("|");
+
   const isKeyword = (word: string) => {
-    const clean = word.replace(/[.,/#!$%^&*;:{}=\-_`~()]/g, "").trim().toLowerCase();
-    const keywords = [
+    const clean = word.replace(/[,/#!$%^&*;:{}=\-_`~()]/g, "").trim().toLowerCase();
+    const cleanNoDots = clean.replace(/\./g, "");
+    const cmsKeywords = (highlightKeywords || PORTFOLIO_DATA.highlightKeywords || []).map((k) =>
+      k.toLowerCase()
+    );
+    const defaultKeywords = [
       "tkj",
-      "teknik",
-      "komputer",
-      "jaringan",
       "wireguard",
       "dns",
       "resolver",
       "linux",
       "javascript",
       "nodejs",
+      "node.js",
       "rust",
       "java",
       "python",
       "minecraft",
+      "20.0",
       "200",
       "tps",
       "aikar",
       "flags",
-      "matematika",
-      "presisi",
-      "finansial",
-      "asinkron",
+      "math",
+      "sat-set",
     ];
-    return keywords.includes(clean);
+    return (
+      defaultKeywords.includes(clean) ||
+      defaultKeywords.includes(cleanNoDots) ||
+      cmsKeywords.some((k) => k === clean || k === cleanNoDots)
+    );
   };
 
   useEffect(() => {
@@ -48,6 +69,22 @@ export function KineticManifesto() {
     const validWords = wordRefs.current.filter(Boolean) as HTMLSpanElement[];
 
     if (!section || !container || validWords.length === 0) return;
+
+    const prefersReduced =
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    if (prefersReduced) {
+      gsap.set(validWords, {
+        opacity: 1,
+        yPercent: 0,
+        rotateX: 0,
+        filter: "blur(0px)",
+        color: (_i: number, target: HTMLSpanElement) =>
+          target.getAttribute("data-keyword") === "true" ? "#10b981" : "#f4f4f5",
+      });
+      return;
+    }
 
     const ctx = gsap.context(() => {
       // Depth-of-Field Blur + 3D Rotation starting state
@@ -61,14 +98,13 @@ export function KineticManifesto() {
         transformPerspective: 1000,
       });
 
-      // Pinned scrub timeline with progressive snap
       const tl = gsap.timeline({
         scrollTrigger: {
           trigger: section,
           start: "top top",
-          end: "+=220%",
+          end: "+=140%",
           pin: true,
-          scrub: 0.6,
+          scrub: 0.5,
           anticipatePin: 1,
         },
       });
@@ -78,18 +114,19 @@ export function KineticManifesto() {
         rotateX: 0,
         yPercent: 0,
         filter: "blur(0px)",
-        color: (index, target) => {
+        color: (_index: number, target: HTMLSpanElement) => {
           const isKey = target.getAttribute("data-keyword") === "true";
           return isKey ? "#10b981" : "#f4f4f5";
         },
-        stagger: 0.032,
+        stagger: 0.035,
         ease: "power2.out",
       });
     }, section);
 
     return () => ctx.revert();
-  }, []);
+  }, [paragraphsKey]);
 
+  wordRefs.current = [];
   let wordGlobalIndex = 0;
 
   return (
@@ -98,23 +135,15 @@ export function KineticManifesto() {
       ref={sectionRef}
       className="relative w-full min-h-screen flex flex-col justify-between py-20 px-6 max-w-7xl mx-auto border-b border-white/[0.08] select-none"
     >
-      {/* Telemetry Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-8 border-b border-white/[0.06] gap-4 font-mono text-xs text-zinc-500">
-        <div className="flex items-center space-x-3">
-          <span className="text-zinc-200 font-medium">00 // OPERATING MANIFESTO</span>
-          <span className="text-zinc-600">/</span>
-          <span className="text-emerald-400">DEPTH-OF-FIELD KINETIC WAVE</span>
-        </div>
-        <div className="flex items-center space-x-6 text-[11px]">
-          <span className="flex items-center space-x-1.5">
-            <Terminal className="w-3.5 h-3.5 text-zinc-400" strokeWidth={1.5} />
-            <span className="text-zinc-300">TKJ VOCATIONAL FOUNDATION</span>
-          </span>
-          <span className="flex items-center space-x-1.5">
-            <Cpu className="w-3.5 h-3.5 text-zinc-400" strokeWidth={1.5} />
-            <span className="text-zinc-300">FULL-STACK SYSTEMS</span>
-          </span>
-        </div>
+      {/* Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-6 border-b border-white/[0.06] gap-3 font-mono text-xs text-zinc-500">
+        <span className="flex items-center space-x-2 text-zinc-200 font-medium">
+          <Terminal className="w-3.5 h-3.5 text-emerald-400" strokeWidth={1.5} />
+          <span>{t.manifesto.headerTag}</span>
+        </span>
+        <span className="text-[11px] text-zinc-400">
+          {t.manifesto.headerRightA} // {t.manifesto.headerRightB}
+        </span>
       </div>
 
       {/* Pinned Scrollytelling 3D Large Text Display */}
@@ -123,7 +152,7 @@ export function KineticManifesto() {
         className="my-auto py-10 space-y-8 max-w-5xl"
         style={{ perspective: "1000px" }}
       >
-        {PORTFOLIO_DATA.manifestoParagraphs.map((paragraph, pIdx) => {
+        {paragraphs.map((paragraph, pIdx) => {
           const words = paragraph.split(" ");
           return (
             <p
@@ -153,17 +182,12 @@ export function KineticManifesto() {
         })}
       </div>
 
-      {/* Bottom Technical Footnote */}
-      <div className="pt-6 border-t border-white/[0.06] flex flex-wrap items-center justify-between gap-4 font-mono text-xs text-zinc-500">
-        <div className="flex items-center space-x-2">
-          <Code className="w-4 h-4 text-emerald-400" strokeWidth={1.5} />
-          <span className="text-zinc-300">DEPTH-OF-FIELD FOCUS:</span>
-          <span>Transisi optik blur-to-sharp dengan penyorotan kata kunci emerald bereaksi terhadap scroll.</span>
-        </div>
-        <div className="flex items-center space-x-2 text-emerald-400 text-[11px]">
+      <div className="pt-4 border-t border-white/[0.06] flex items-center justify-between font-mono text-[11px] text-zinc-500">
+        <span>{t.manifesto.footerText}</span>
+        <span className="flex items-center space-x-1.5 text-emerald-400">
           <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-          <span>GSAP PINNED SCROLLTRIGGER</span>
-        </div>
+          <span>SCROLL</span>
+        </span>
       </div>
     </section>
   );

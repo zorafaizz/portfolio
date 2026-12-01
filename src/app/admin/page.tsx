@@ -2,32 +2,28 @@
 
 import React, { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { PortfolioData, PORTFOLIO_DATA, TechItem, DomainItem, TimelineMilestone } from "@/lib/portfolio-data";
+import { PortfolioData, PORTFOLIO_DATA } from "@/lib/portfolio-data";
+import { AdminProfileTab } from "@/components/admin/AdminProfileTab";
+import { AdminArsenalTab } from "@/components/admin/AdminArsenalTab";
+import { AdminDomainsTab } from "@/components/admin/AdminDomainsTab";
+import { AdminTimelineTab } from "@/components/admin/AdminTimelineTab";
+import { AdminCVTab } from "@/components/admin/AdminCVTab";
 import {
   Terminal,
-  Shield,
   Layers,
   Image as ImageIcon,
   FileText,
   KeyRound,
   Save,
   LogOut,
-  Upload,
+  ExternalLink,
   CheckCircle2,
   AlertCircle,
-  ExternalLink,
-  Printer,
-  Clock,
-  Trash2,
-  Plus,
   RefreshCw,
   RotateCcw,
-  Sliders,
   Database,
   Activity,
-  Cpu,
   GitCommit,
-  Check,
   Zap,
 } from "lucide-react";
 
@@ -94,16 +90,10 @@ export default function AdminPage() {
   const [newUsername, setNewUsername] = useState("zora");
   const [newPassword, setNewPassword] = useState("");
 
-  const getAuthHeaders = (): Record<string, string> => {
-    if (typeof window === "undefined") return {};
-    const token = localStorage.getItem("admin_token");
-    return token ? { Authorization: `Bearer ${token}` } : {};
-  };
-
   const fetchCMSData = async () => {
     try {
       const res = await fetch("/api/cms", {
-        headers: getAuthHeaders(),
+        credentials: "same-origin",
       });
       if (res.ok) {
         const payload = await res.json();
@@ -121,12 +111,9 @@ export default function AdminPage() {
     const checkAuthAndLoad = async () => {
       try {
         const authRes = await fetch("/api/auth", {
-          headers: getAuthHeaders(),
+          credentials: "same-origin",
         });
         if (!authRes.ok) {
-          try {
-            localStorage.removeItem("admin_token");
-          } catch {}
           window.location.href = "/login";
           return;
         }
@@ -148,7 +135,8 @@ export default function AdminPage() {
     try {
       const res = await fetch("/api/cms", {
         method: "POST",
-        headers: { "Content-Type": "application/json", ...getAuthHeaders() },
+        credentials: "same-origin",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ type: "data", data }),
       });
       const resData = await res.json();
@@ -176,7 +164,8 @@ export default function AdminPage() {
     try {
       const res = await fetch("/api/cms", {
         method: "POST",
-        headers: { "Content-Type": "application/json", ...getAuthHeaders() },
+        credentials: "same-origin",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ type: "assets", assets }),
       });
       const resData = await res.json();
@@ -208,7 +197,7 @@ export default function AdminPage() {
     try {
       const res = await fetch("/api/upload", {
         method: "POST",
-        headers: getAuthHeaders(),
+        credentials: "same-origin",
         body: formData,
       });
       const resData = await res.json();
@@ -239,7 +228,8 @@ export default function AdminPage() {
     try {
       const res = await fetch("/api/cms", {
         method: "POST",
-        headers: { "Content-Type": "application/json", ...getAuthHeaders() },
+        credentials: "same-origin",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ action: "run-diagnostics" }),
       });
       const resData = await res.json();
@@ -267,7 +257,8 @@ export default function AdminPage() {
     try {
       const res = await fetch("/api/cms", {
         method: "POST",
-        headers: { "Content-Type": "application/json", ...getAuthHeaders() },
+        credentials: "same-origin",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ action: "restore-snapshot", filename }),
       });
       const resData = await res.json();
@@ -294,7 +285,8 @@ export default function AdminPage() {
     try {
       const res = await fetch("/api/cms", {
         method: "POST",
-        headers: { "Content-Type": "application/json", ...getAuthHeaders() },
+        credentials: "same-origin",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ action: "reset-default" }),
       });
       const resData = await res.json();
@@ -320,7 +312,8 @@ export default function AdminPage() {
     try {
       const res = await fetch("/api/auth", {
         method: "POST",
-        headers: { "Content-Type": "application/json", ...getAuthHeaders() },
+        credentials: "same-origin",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           action: "update-credentials",
           currentPassword,
@@ -336,9 +329,6 @@ export default function AdminPage() {
         setNotice({ type: "success", text: "Kredensial root berhasil dirotasi. Silakan login kembali." });
         setCurrentPassword("");
         setNewPassword("");
-        try {
-          localStorage.removeItem("admin_token");
-        } catch {}
         setTimeout(() => {
           window.location.href = "/login";
         }, 1500);
@@ -356,7 +346,8 @@ export default function AdminPage() {
     try {
       const res = await fetch("/api/auth", {
         method: "POST",
-        headers: { "Content-Type": "application/json", ...getAuthHeaders() },
+        credentials: "same-origin",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ action: "revoke-other-sessions" }),
       });
       const resData = await res.json();
@@ -375,13 +366,11 @@ export default function AdminPage() {
     try {
       await fetch("/api/auth", {
         method: "POST",
-        headers: { "Content-Type": "application/json", ...getAuthHeaders() },
+        credentials: "same-origin",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ action: "logout" }),
       });
     } finally {
-      try {
-        localStorage.removeItem("admin_token");
-      } catch {}
       window.location.href = "/login";
     }
   };
@@ -680,555 +669,54 @@ export default function AdminPage() {
           </div>
         )}
 
-        {/* ==================================================== */}
-        {/* TAB 01: PROFILE & NARRATIVE STUDIO                   */}
-        {/* ==================================================== */}
+        {/* TAB 01: PROFILE, SEKOLAH & NARRATIVE STUDIO */}
         {activeTab === "profile" && (
-          <div className="rounded-xl border border-white/[0.08] bg-[#0d0d10] p-6 space-y-6">
-            <div className="flex items-center justify-between pb-4 border-b border-white/[0.06]">
-              <div>
-                <h3 className="text-sm font-semibold text-zinc-100">Identity & Positioning Studio</h3>
-                <p className="text-zinc-500 text-[11px]">Kelola identitas publik, status SMK TKJ, dan narasi scrollytelling.</p>
-              </div>
-
-              <button
-                onClick={handleSavePortfolioData}
-                disabled={isSaving}
-                className="flex items-center space-x-1.5 px-4 py-2 rounded-lg border border-emerald-500/30 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 font-semibold transition-colors disabled:opacity-50 cursor-pointer"
-              >
-                <Save className="w-3.5 h-3.5" />
-                <span>{isSaving ? "MENYIMPAN..." : "SIMPAN PROFIL"}</span>
-              </button>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div>
-                <label className="text-zinc-400 block mb-1">NAMA LENGKAP</label>
-                <input
-                  type="text"
-                  value={data.identity.name}
-                  onChange={(e) =>
-                    setData({ ...data, identity: { ...data.identity, name: e.target.value } })
-                  }
-                  className="w-full bg-zinc-950 border border-white/[0.08] rounded p-2 text-zinc-100"
-                />
-              </div>
-
-              <div>
-                <label className="text-zinc-400 block mb-1">ROLE / POSITIONING STATEMENT</label>
-                <input
-                  type="text"
-                  value={data.identity.role}
-                  onChange={(e) =>
-                    setData({ ...data, identity: { ...data.identity, role: e.target.value } })
-                  }
-                  className="w-full bg-zinc-950 border border-white/[0.08] rounded p-2 text-zinc-100"
-                />
-              </div>
-
-              <div>
-                <label className="text-zinc-400 block mb-1">STATUS AKADEMIK</label>
-                <input
-                  type="text"
-                  value={data.identity.education.status}
-                  onChange={(e) =>
-                    setData({
-                      ...data,
-                      identity: {
-                        ...data.identity,
-                        education: { ...data.identity.education, status: e.target.value },
-                      },
-                    })
-                  }
-                  className="w-full bg-zinc-950 border border-white/[0.08] rounded p-2 text-zinc-100"
-                />
-              </div>
-
-              <div>
-                <label className="text-zinc-400 block mb-1">JURUSAN (TKJ TRACK)</label>
-                <input
-                  type="text"
-                  value={data.identity.education.major}
-                  onChange={(e) =>
-                    setData({
-                      ...data,
-                      identity: {
-                        ...data.identity,
-                        education: { ...data.identity.education, major: e.target.value },
-                      },
-                    })
-                  }
-                  className="w-full bg-zinc-950 border border-white/[0.08] rounded p-2 text-zinc-100"
-                />
-              </div>
-            </div>
-
-            <div>
-              <label className="text-zinc-400 block mb-1">POSITIONING STATEMENT NARATIF</label>
-              <textarea
-                rows={3}
-                value={data.identity.positioningStatement}
-                onChange={(e) =>
-                  setData({
-                    ...data,
-                    identity: { ...data.identity, positioningStatement: e.target.value },
-                  })
-                }
-                className="w-full bg-zinc-950 border border-white/[0.08] rounded p-2.5 text-zinc-100 focus:outline-none"
-              />
-            </div>
-
-            {/* Manifesto Paragraphs CRUD */}
-            <div className="space-y-3 pt-2">
-              <div className="flex items-center justify-between">
-                <span className="text-zinc-300 font-semibold">Paragraf Manifesto Kinetik (Scrollytelling)</span>
-                <button
-                  onClick={() =>
-                    setData({
-                      ...data,
-                      manifestoParagraphs: [...data.manifestoParagraphs, "Paragraf baru rekayasa sistem."],
-                    })
-                  }
-                  className="flex items-center space-x-1 px-2.5 py-1 rounded border border-white/[0.08] bg-zinc-900 text-zinc-300 hover:text-white"
-                >
-                  <Plus className="w-3 h-3" />
-                  <span>TAMBAH PARAGRAF</span>
-                </button>
-              </div>
-
-              <div className="space-y-3">
-                {data.manifestoParagraphs.map((para, pIdx) => (
-                  <div key={pIdx} className="flex items-start space-x-2">
-                    <span className="text-zinc-600 font-mono pt-2">0{pIdx + 1}.</span>
-                    <textarea
-                      rows={2}
-                      value={para}
-                      onChange={(e) => {
-                        const copy = [...data.manifestoParagraphs];
-                        copy[pIdx] = e.target.value;
-                        setData({ ...data, manifestoParagraphs: copy });
-                      }}
-                      className="w-full bg-zinc-950 border border-white/[0.08] rounded p-2 text-zinc-200 text-xs leading-relaxed"
-                    />
-                    <button
-                      onClick={() => {
-                        if (data.manifestoParagraphs.length <= 1) return;
-                        const copy = data.manifestoParagraphs.filter((_, idx) => idx !== pIdx);
-                        setData({ ...data, manifestoParagraphs: copy });
-                      }}
-                      className="p-2 text-zinc-500 hover:text-rose-400 cursor-pointer"
-                      title="Hapus paragraf"
-                    >
-                      <Trash2 className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
+          <AdminProfileTab
+            data={data}
+            setData={setData}
+            isSaving={isSaving}
+            onSave={handleSavePortfolioData}
+          />
         )}
 
-        {/* ==================================================== */}
-        {/* TAB 02: TECH ARSENAL (FULL CRUD)                     */}
-        {/* ==================================================== */}
+        {/* TAB 02: TECH ARSENAL (FULL CRUD) */}
         {activeTab === "arsenal" && (
-          <div className="rounded-xl border border-white/[0.08] bg-[#0d0d10] p-6 space-y-6">
-            <div className="flex items-center justify-between pb-4 border-b border-white/[0.06]">
-              <div>
-                <h3 className="text-sm font-semibold text-zinc-100">Tech Arsenal & Runtimes Manager</h3>
-                <p className="text-zinc-500 text-[11px]">Tambah, modifikasi, dan ubah persentase kemahiran kartu 3D WebGL.</p>
-              </div>
-
-              <div className="flex items-center space-x-2">
-                <button
-                  onClick={() => {
-                    const newTech: TechItem = {
-                      id: `tech-${Date.now()}`,
-                      name: "New Technology",
-                      category: "Specialty",
-                      proficiency: 85,
-                      spec: "Enterprise Architecture",
-                      color: "#10b981",
-                      details: ["Optimasi performa tingkat tinggi.", "Konkurensi terstruktur."],
-                      metrics: [{ label: "Standard", value: "Verified" }],
-                    };
-                    setData({ ...data, technologies: [...data.technologies, newTech] });
-                  }}
-                  className="flex items-center space-x-1.5 px-3 py-1.5 rounded border border-white/[0.08] bg-zinc-900 text-zinc-300 hover:text-white"
-                >
-                  <Plus className="w-3.5 h-3.5 text-emerald-400" />
-                  <span>TAMBAH KARTU 3D</span>
-                </button>
-
-                <button
-                  onClick={handleSavePortfolioData}
-                  disabled={isSaving}
-                  className="flex items-center space-x-1.5 px-4 py-2 rounded-lg border border-emerald-500/30 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 font-semibold transition-colors disabled:opacity-50 cursor-pointer"
-                >
-                  <Save className="w-3.5 h-3.5" />
-                  <span>SIMPAN ARSENAL</span>
-                </button>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {data.technologies.map((tech, tIdx) => (
-                <div key={tech.id} className="p-4 rounded-lg border border-white/[0.06] bg-zinc-950 space-y-3">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center space-x-2">
-                      <input
-                        type="text"
-                        value={tech.name}
-                        onChange={(e) => {
-                          const copy = [...data.technologies];
-                          copy[tIdx].name = e.target.value;
-                          setData({ ...data, technologies: copy });
-                        }}
-                        className="bg-zinc-900 border border-white/[0.06] rounded px-2 py-1 text-zinc-100 font-semibold"
-                      />
-                      <select
-                        value={tech.category}
-                        onChange={(e) => {
-                          const copy = [...data.technologies];
-                          copy[tIdx].category = e.target.value as any;
-                          setData({ ...data, technologies: copy });
-                        }}
-                        className="bg-zinc-900 border border-white/[0.06] rounded px-2 py-1 text-zinc-400 text-[11px]"
-                      >
-                        <option value="Language">Language</option>
-                        <option value="Runtime">Runtime</option>
-                        <option value="System">System</option>
-                        <option value="Specialty">Specialty</option>
-                      </select>
-                    </div>
-
-                    <button
-                      onClick={() => {
-                        if (data.technologies.length <= 1) return;
-                        setData({
-                          ...data,
-                          technologies: data.technologies.filter((_, idx) => idx !== tIdx),
-                        });
-                      }}
-                      className="text-zinc-500 hover:text-rose-400 cursor-pointer"
-                    >
-                      <Trash2 className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
-
-                  <div>
-                    <label className="text-zinc-500 text-[10px] block mb-1">SPECIFICATION TAG</label>
-                    <input
-                      type="text"
-                      value={tech.spec}
-                      onChange={(e) => {
-                        const copy = [...data.technologies];
-                        copy[tIdx].spec = e.target.value;
-                        setData({ ...data, technologies: copy });
-                      }}
-                      className="w-full bg-zinc-900 border border-white/[0.06] rounded p-1.5 text-zinc-200 text-xs"
-                    />
-                  </div>
-
-                  <div>
-                    <div className="flex justify-between text-[11px] mb-1">
-                      <span className="text-zinc-400">PROFICIENCY SLIDER</span>
-                      <span className="text-emerald-400 font-bold">{tech.proficiency}%</span>
-                    </div>
-                    <input
-                      type="range"
-                      min="0"
-                      max="100"
-                      value={tech.proficiency}
-                      onChange={(e) => {
-                        const copy = [...data.technologies];
-                        copy[tIdx].proficiency = Number(e.target.value);
-                        setData({ ...data, technologies: copy });
-                      }}
-                      className="w-full accent-emerald-500"
-                    />
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
+          <AdminArsenalTab
+            data={data}
+            setData={setData}
+            isSaving={isSaving}
+            onSave={handleSavePortfolioData}
+          />
         )}
 
-        {/* ==================================================== */}
-        {/* TAB 03: SPECIALIZED DOMAINS                          */}
-        {/* ==================================================== */}
+        {/* TAB 03: SPECIALIZED DOMAINS (FULL EDITOR) */}
         {activeTab === "domains" && (
-          <div className="rounded-xl border border-white/[0.08] bg-[#0d0d10] p-6 space-y-6">
-            <div className="flex items-center justify-between pb-4 border-b border-white/[0.06]">
-              <div>
-                <h3 className="text-sm font-semibold text-zinc-100">Specialized Domains Inspector</h3>
-                <p className="text-zinc-500 text-[11px]">Edit 4 pilar rekayasa (Minecraft, AI/LLM, TKJ Network, Quantitative Telemetry).</p>
-              </div>
-
-              <button
-                onClick={handleSavePortfolioData}
-                disabled={isSaving}
-                className="flex items-center space-x-1.5 px-4 py-2 rounded-lg border border-emerald-500/30 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 font-semibold transition-colors disabled:opacity-50 cursor-pointer"
-              >
-                <Save className="w-3.5 h-3.5" />
-                <span>SIMPAN DOMAINS</span>
-              </button>
-            </div>
-
-            <div className="space-y-6">
-              {data.domains.map((dom, dIdx) => (
-                <div key={dom.id} className="p-5 rounded-lg border border-white/[0.06] bg-zinc-950 space-y-4">
-                  <div className="flex items-center justify-between">
-                    <span className="text-emerald-400 font-bold">DOMAIN {dom.number} // {dom.id}</span>
-                  </div>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div>
-                      <label className="text-zinc-500 text-[10px] block mb-1">DOMAIN TITLE</label>
-                      <input
-                        type="text"
-                        value={dom.title}
-                        onChange={(e) => {
-                          const copy = [...data.domains];
-                          copy[dIdx].title = e.target.value;
-                          setData({ ...data, domains: copy });
-                        }}
-                        className="w-full bg-zinc-900 border border-white/[0.06] rounded p-1.5 text-zinc-100 font-medium"
-                      />
-                    </div>
-                    <div>
-                      <label className="text-zinc-500 text-[10px] block mb-1">SUBTITLE</label>
-                      <input
-                        type="text"
-                        value={dom.subtitle}
-                        onChange={(e) => {
-                          const copy = [...data.domains];
-                          copy[dIdx].subtitle = e.target.value;
-                          setData({ ...data, domains: copy });
-                        }}
-                        className="w-full bg-zinc-900 border border-white/[0.06] rounded p-1.5 text-zinc-300"
-                      />
-                    </div>
-                  </div>
-
-                  <div>
-                    <label className="text-zinc-500 text-[10px] block mb-1">OVERVIEW</label>
-                    <textarea
-                      rows={2}
-                      value={dom.overview}
-                      onChange={(e) => {
-                        const copy = [...data.domains];
-                        copy[dIdx].overview = e.target.value;
-                        setData({ ...data, domains: copy });
-                      }}
-                      className="w-full bg-zinc-900 border border-white/[0.06] rounded p-2 text-zinc-300 text-xs"
-                    />
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
+          <AdminDomainsTab
+            data={data}
+            setData={setData}
+            isSaving={isSaving}
+            onSave={handleSavePortfolioData}
+          />
         )}
 
-        {/* ==================================================== */}
-        {/* TAB 04: TIMELINE (CHRONOLOGY LAB)                    */}
-        {/* ==================================================== */}
+        {/* TAB 04: TIMELINE (CHRONOLOGY LAB) */}
         {activeTab === "timeline" && (
-          <div className="rounded-xl border border-white/[0.08] bg-[#0d0d10] p-6 space-y-6">
-            <div className="flex items-center justify-between pb-4 border-b border-white/[0.06]">
-              <div>
-                <h3 className="text-sm font-semibold text-zinc-100">Engineering Chronology & Lab Milestones</h3>
-                <p className="text-zinc-500 text-[11px]">Kelola lini masa riset sistem dari SMK TKJ hingga sekarang.</p>
-              </div>
-
-              <div className="flex items-center space-x-2">
-                <button
-                  onClick={() => {
-                    const newEpoch: TimelineMilestone = {
-                      id: `epoch-${Date.now()}`,
-                      year: "2026+",
-                      period: "Q1 - Q4",
-                      epoch: `EPOCH 0${data.timeline.length + 1}`,
-                      title: "New Architectural Milestone",
-                      subtitle: "System Research",
-                      category: "Networking & Kernel",
-                      description: "Implementasi teknologi terdistribusi.",
-                      achievements: ["Inovasi infrastruktur mandiri."],
-                      stack: ["Linux", "Rust"],
-                      telemetry: [{ label: "Status", value: "Verified" }],
-                    };
-                    setData({ ...data, timeline: [...data.timeline, newEpoch] });
-                  }}
-                  className="flex items-center space-x-1.5 px-3 py-1.5 rounded border border-white/[0.08] bg-zinc-900 text-zinc-300 hover:text-white"
-                >
-                  <Plus className="w-3.5 h-3.5 text-emerald-400" />
-                  <span>TAMBAH EPOCH</span>
-                </button>
-
-                <button
-                  onClick={handleSavePortfolioData}
-                  disabled={isSaving}
-                  className="flex items-center space-x-1.5 px-4 py-2 rounded-lg border border-emerald-500/30 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 font-semibold transition-colors disabled:opacity-50 cursor-pointer"
-                >
-                  <Save className="w-3.5 h-3.5" />
-                  <span>SIMPAN TIMELINE</span>
-                </button>
-              </div>
-            </div>
-
-            <div className="space-y-4">
-              {data.timeline.map((item, idx) => (
-                <div key={item.id} className="p-4 rounded-lg border border-white/[0.06] bg-zinc-950 space-y-3">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center space-x-3">
-                      <span className="text-emerald-400 font-bold">{item.year}</span>
-                      <span className="text-zinc-600">//</span>
-                      <input
-                        type="text"
-                        value={item.epoch}
-                        onChange={(e) => {
-                          const copy = [...data.timeline];
-                          copy[idx].epoch = e.target.value;
-                          setData({ ...data, timeline: copy });
-                        }}
-                        className="bg-zinc-900 border border-white/[0.06] rounded px-2 py-0.5 text-zinc-300 font-mono text-[11px]"
-                      />
-                    </div>
-
-                    <button
-                      onClick={() => {
-                        if (data.timeline.length <= 1) return;
-                        setData({
-                          ...data,
-                          timeline: data.timeline.filter((_, tIdx) => tIdx !== idx),
-                        });
-                      }}
-                      className="text-zinc-500 hover:text-rose-400 cursor-pointer"
-                    >
-                      <Trash2 className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
-
-                  <input
-                    type="text"
-                    value={item.title}
-                    onChange={(e) => {
-                      const copy = [...data.timeline];
-                      copy[idx].title = e.target.value;
-                      setData({ ...data, timeline: copy });
-                    }}
-                    className="w-full bg-zinc-900 border border-white/[0.06] rounded p-1.5 text-zinc-100 font-semibold"
-                  />
-
-                  <textarea
-                    rows={2}
-                    value={item.description}
-                    onChange={(e) => {
-                      const copy = [...data.timeline];
-                      copy[idx].description = e.target.value;
-                      setData({ ...data, timeline: copy });
-                    }}
-                    className="w-full bg-zinc-900 border border-white/[0.06] rounded p-2 text-zinc-300 text-xs"
-                  />
-                </div>
-              ))}
-            </div>
-          </div>
+          <AdminTimelineTab
+            data={data}
+            setData={setData}
+            isSaving={isSaving}
+            onSave={handleSavePortfolioData}
+          />
         )}
 
-        {/* ==================================================== */}
-        {/* TAB 05: ADVANCED CV STUDIO                           */}
-        {/* ==================================================== */}
+        {/* TAB 05: ADVANCED CV STUDIO (FULL CRUD) */}
         {activeTab === "cv" && (
-          <div className="rounded-xl border border-white/[0.08] bg-[#0d0d10] p-6 space-y-6">
-            <div className="flex items-center justify-between pb-4 border-b border-white/[0.06]">
-              <div>
-                <h3 className="text-sm font-semibold text-zinc-100">Live Curriculum Vitae Studio</h3>
-                <p className="text-zinc-500 text-[11px]">Edit resume resmi internasional dengan opsi ekspor PDF A4 instan.</p>
-              </div>
-
-              <div className="flex items-center space-x-2">
-                <button
-                  onClick={() => window.print()}
-                  className="flex items-center space-x-1 px-3 py-1.5 rounded border border-white/[0.08] bg-zinc-900 text-zinc-300 hover:text-white"
-                >
-                  <Printer className="w-3.5 h-3.5" />
-                  <span>PRINT PDF A4</span>
-                </button>
-
-                <button
-                  onClick={handleSavePortfolioData}
-                  disabled={isSaving}
-                  className="flex items-center space-x-1.5 px-4 py-2 rounded-lg border border-emerald-500/30 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 font-semibold transition-colors disabled:opacity-50 cursor-pointer"
-                >
-                  <Save className="w-3.5 h-3.5" />
-                  <span>SIMPAN CV</span>
-                </button>
-              </div>
-            </div>
-
-            <div className="space-y-4">
-              <div>
-                <label className="text-zinc-400 block mb-1">RINGKASAN CV (PROFESSIONAL SUMMARY)</label>
-                <textarea
-                  rows={4}
-                  value={data.cv.personal.summary}
-                  onChange={(e) =>
-                    setData({
-                      ...data,
-                      cv: { ...data.cv, personal: { ...data.cv.personal, summary: e.target.value } },
-                    })
-                  }
-                  className="w-full bg-zinc-950 border border-white/[0.08] rounded p-2.5 text-zinc-100 text-xs leading-relaxed"
-                />
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <div>
-                  <label className="text-zinc-500 text-[10px] block mb-1">EMAIL KONTAK</label>
-                  <input
-                    type="text"
-                    value={data.cv.personal.email}
-                    onChange={(e) =>
-                      setData({
-                        ...data,
-                        cv: { ...data.cv, personal: { ...data.cv.personal, email: e.target.value } },
-                      })
-                    }
-                    className="w-full bg-zinc-950 border border-white/[0.08] rounded p-2 text-zinc-200"
-                  />
-                </div>
-                <div>
-                  <label className="text-zinc-500 text-[10px] block mb-1">TELEPON / WA</label>
-                  <input
-                    type="text"
-                    value={data.cv.personal.phone}
-                    onChange={(e) =>
-                      setData({
-                        ...data,
-                        cv: { ...data.cv, personal: { ...data.cv.personal, phone: e.target.value } },
-                      })
-                    }
-                    className="w-full bg-zinc-950 border border-white/[0.08] rounded p-2 text-zinc-200"
-                  />
-                </div>
-                <div>
-                  <label className="text-zinc-500 text-[10px] block mb-1">URL GITHUB</label>
-                  <input
-                    type="text"
-                    value={data.cv.personal.github}
-                    onChange={(e) =>
-                      setData({
-                        ...data,
-                        cv: { ...data.cv, personal: { ...data.cv.personal, github: e.target.value } },
-                      })
-                    }
-                    className="w-full bg-zinc-950 border border-white/[0.08] rounded p-2 text-zinc-200"
-                  />
-                </div>
-              </div>
-            </div>
-          </div>
+          <AdminCVTab
+            data={data}
+            setData={setData}
+            isSaving={isSaving}
+            onSave={handleSavePortfolioData}
+          />
         )}
 
         {/* ==================================================== */}
@@ -1308,7 +796,7 @@ export default function AdminPage() {
                   <KeyRound className="w-4 h-4 text-amber-400" />
                   <span>Rotate Root Credentials</span>
                 </h3>
-                <p className="text-zinc-500 text-[11px]">Kredensial bawaan: zora / zoraadmin.</p>
+                <p className="text-zinc-500 text-[11px]">Rotasikan username & password root secara berkala demi keamanan.</p>
               </div>
 
               <form onSubmit={handleUpdateSecurity} className="space-y-3.5">

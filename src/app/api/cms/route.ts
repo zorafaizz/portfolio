@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import {
   getCMSStore,
   verifySessionToken,
@@ -25,7 +26,15 @@ function extractToken(req: NextRequest): string | undefined {
   return undefined;
 }
 
-export async function GET() {
+export async function GET(req: NextRequest) {
+  const token = extractToken(req);
+  if (!verifySessionToken(token)) {
+    return NextResponse.json(
+      { error: "Sesi tidak diotorisasi." },
+      { status: 401 }
+    );
+  }
+
   const store = getCMSStore();
   const snapshots = listSnapshots();
   const diagnostics = runSystemDiagnostics();
@@ -57,6 +66,7 @@ export async function POST(req: NextRequest) {
         return NextResponse.json({ error: res.message }, { status: 400 });
       }
       const store = getCMSStore();
+      revalidatePath("/");
       return NextResponse.json({
         success: true,
         message: res.message,
@@ -71,6 +81,7 @@ export async function POST(req: NextRequest) {
         return NextResponse.json({ error: res.message }, { status: 500 });
       }
       const store = getCMSStore();
+      revalidatePath("/");
       return NextResponse.json({
         success: true,
         message: res.message,
@@ -90,6 +101,7 @@ export async function POST(req: NextRequest) {
       }
       const ok = updateCMSAssets(body.assets);
       if (!ok) return NextResponse.json({ error: "Gagal menyimpan aset ke penyimpanan lokal." }, { status: 500 });
+      revalidatePath("/");
       return NextResponse.json({ success: true, message: "Aset visual berhasil diperbarui." });
     }
 
@@ -100,6 +112,7 @@ export async function POST(req: NextRequest) {
         return NextResponse.json({ error: "Gagal menyimpan data portofolio." }, { status: 500 });
       }
 
+      revalidatePath("/");
       return NextResponse.json({
         success: true,
         message: updateResult.fixes.length > 0

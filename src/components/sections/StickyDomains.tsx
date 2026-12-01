@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import { PORTFOLIO_DATA, DomainItem } from "@/lib/portfolio-data";
+import { useLanguage } from "@/lib/i18n";
 import { MinecraftSpecModal } from "@/components/sections/MinecraftSpecModal";
 import { FinancialTerminal } from "@/components/sections/FinancialTerminal";
 import {
@@ -16,12 +17,20 @@ import {
   ArrowRight,
 } from "lucide-react";
 
-export function StickyDomains() {
+interface StickyDomainsProps {
+  domains?: DomainItem[];
+}
+
+export function StickyDomains({ domains: customDomains }: StickyDomainsProps) {
+  const { t } = useLanguage();
   const [activeDomainIndex, setActiveDomainIndex] = useState<number>(0);
   const [isMinecraftModalOpen, setIsMinecraftModalOpen] = useState<boolean>(false);
   const domainRefs = useRef<(HTMLDivElement | null)[]>([]);
 
-  const domains = PORTFOLIO_DATA.domains;
+  const domains =
+    customDomains && customDomains.length > 0
+      ? customDomains
+      : PORTFOLIO_DATA.domains;
 
   useEffect(() => {
     const observer = new IntersectionObserver(
@@ -66,21 +75,19 @@ export function StickyDomains() {
   };
 
   return (
-    <section id="domains" className="relative w-full py-28 px-6 max-w-7xl mx-auto border-b border-white/[0.08]">
+    <section id="domains" className="relative w-full py-20 px-6 max-w-7xl mx-auto border-b border-white/[0.08]">
       {/* Section Header */}
-      <div className="pb-12 border-b border-white/[0.06] mb-16">
-        <div className="inline-flex items-center space-x-2 font-mono text-xs text-zinc-500 mb-3">
+      <div className="pb-8 border-b border-white/[0.06] mb-12">
+        <div className="inline-flex items-center space-x-2 font-mono text-xs text-zinc-500 mb-2">
           <span className="text-zinc-300 font-semibold">02</span>
           <span className="text-zinc-600">//</span>
-          <span className="text-emerald-400">SPECIALIZED DOMAINS</span>
-          <span className="text-zinc-600">//</span>
-          <span>PINNED SCROLL ARCHITECTURE</span>
+          <span className="text-emerald-400">{t.domains.eyebrow}</span>
         </div>
-        <h2 className="text-3xl sm:text-4xl md:text-5xl font-semibold tracking-tight text-zinc-100">
-          Four Pillars of Engineering
+        <h2 className="text-3xl sm:text-4xl font-semibold tracking-tight text-zinc-100">
+          {t.domains.title}
         </h2>
-        <p className="text-zinc-400 text-sm sm:text-base max-w-2xl mt-3 leading-relaxed">
-          Eksplorasi mendalam empat bidang spesialisasi: Arsitektur Game Server Minecraft berkapasitas tinggi, Router AI & Agen Otonom, Infrastruktur Jaringan TKJ (WireGuard & DNS), serta Telemetri Kuantitatif Finansial.
+        <p className="text-zinc-400 text-sm max-w-xl mt-2 leading-relaxed">
+          {t.domains.description}
         </p>
       </div>
 
@@ -92,8 +99,8 @@ export function StickyDomains() {
             {/* Domain Telemetry Badge */}
             <div className="rounded-xl border border-white/[0.08] bg-[#0c0c0e] p-6 shadow-xl space-y-6">
               <div className="flex items-center justify-between pb-4 border-b border-white/[0.06] font-mono text-xs">
-                <span className="text-zinc-500">ACTIVE TELEMETRY FOCUS</span>
-                <span className="text-emerald-400 font-medium">DOMAIN {currentDomain.number} // 04</span>
+                <span className="text-zinc-500">{t.domains.activeFocus}</span>
+                <span className="text-emerald-400 font-medium">{t.domains.domainCounter} {currentDomain.number} // 04</span>
               </div>
 
               {/* Huge Number & Title */}
@@ -115,7 +122,7 @@ export function StickyDomains() {
               {/* Architecture Layer Stack */}
               <div>
                 <span className="font-mono text-[11px] text-zinc-500 uppercase tracking-wider block mb-3">
-                  SYSTEM LAYER TOPOLOGY:
+                  {t.domains.topologyLabel}
                 </span>
                 <div className="space-y-2">
                   {currentDomain.architecture.map((layer, lIdx) => (
@@ -142,7 +149,7 @@ export function StickyDomains() {
                   className="w-full py-3 px-4 rounded-lg border border-emerald-500/30 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 font-mono text-xs font-medium flex items-center justify-center space-x-2 transition-all duration-150"
                 >
                   <Server className="w-4 h-4" strokeWidth={1.5} />
-                  <span>BUKA MINECRAFT FULL-CONFIG INSPECTOR</span>
+                  <span>{t.domains.openMinecraftModal}</span>
                   <ExternalLink className="w-3.5 h-3.5" strokeWidth={1.5} />
                 </button>
               )}
@@ -150,7 +157,7 @@ export function StickyDomains() {
 
             {/* Quick Navigation Indicators */}
             <div className="flex justify-between items-center px-4 py-3 rounded-lg border border-white/[0.06] bg-zinc-950/60 font-mono text-xs text-zinc-500">
-              <span>PROGRESSION:</span>
+              <span>{t.domains.progression}</span>
               <div className="flex space-x-2">
                 {domains.map((_, idx) => (
                   <button
@@ -173,7 +180,7 @@ export function StickyDomains() {
         </div>
 
         {/* RIGHT COLUMN: SCROLLING IN-DEPTH DOMAIN DETAILS */}
-        <div className="lg:col-span-7 space-y-24">
+        <div className="lg:col-span-7 space-y-16">
           {domains.map((domain, dIdx) => (
             <div
               key={domain.id}
@@ -189,9 +196,9 @@ export function StickyDomains() {
                   <div className="flex items-center space-x-2">
                     <span className="text-zinc-300 font-semibold">{domain.number}</span>
                     <span>/</span>
-                    <span className="text-zinc-400">DOMAIN SPECIFICATION</span>
+                    <span className="text-zinc-400">{t.domains.specTag}</span>
                   </div>
-                  <span className="text-emerald-400 text-[11px]">VERIFIED IN PRODUCTION</span>
+                  <span className="text-emerald-400 text-[11px]">{t.domains.verifiedBadge}</span>
                 </div>
 
                 <div className="flex items-start space-x-3">
@@ -216,7 +223,7 @@ export function StickyDomains() {
                       className="w-full py-2.5 px-4 rounded-lg border border-emerald-500/30 bg-emerald-500/10 text-emerald-400 font-mono text-xs flex items-center justify-center space-x-2"
                     >
                       <Server className="w-4 h-4" strokeWidth={1.5} />
-                      <span>INSPEKSI FULL-CONFIG MINECRAFT</span>
+                      <span>{t.domains.openMinecraftModalMobile}</span>
                     </button>
                   </div>
                 )}

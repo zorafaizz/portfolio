@@ -40,6 +40,16 @@ export function CreatureFollower() {
   }, [mode]);
 
   useEffect(() => {
+    if (typeof window !== "undefined") {
+      const isTouch = window.matchMedia("(pointer: coarse)").matches;
+      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (isTouch || reduced) {
+        setMode("off");
+      }
+    }
+  }, []);
+
+  useEffect(() => {
     const handleModeChange = (e: Event) => {
       const customEvent = e as CustomEvent<CreatureMode>;
       if (customEvent.detail) {

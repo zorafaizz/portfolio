@@ -145,23 +145,23 @@ export const PORTFOLIO_DATA: PortfolioData = {
     name: "Sultan Faiz Ar Rasyid",
     shortName: "Faiz",
     handle: "zorafaiz",
-    role: "Multidisciplinary Systems Builder & Network Engineer",
+    role: "Systems Builder & Network Engineer",
     education: {
-      status: "Grade 12 Senior Vocational High School (SMK)",
-      major: "Computer and Network Engineering (Teknik Komputer dan Jaringan)",
+      status: "Kelas 12 SMK",
+      major: "Teknik Komputer dan Jaringan (TKJ)",
       fieldCode: "TKJ-SYS-012",
       institution: "SMK Negeri",
-      track: "Network Architecture, System Administration & Software Engineering",
+      track: "Network Architecture, Linux Hardening & Full-Stack Engineering",
     },
     location: "Jakarta, Indonesia (UTC+7)",
     positioningStatement:
-      "Bridging low-level network topology (TKJ), modern reactive software engineering, production-grade LLM orchestration, high-concurrency game server architecture, and quantitative financial telemetry.",
+      "Nge-bridge low-level networking anak TKJ, full-stack systems yang sat-set, autonomous LLM router, Minecraft 20.0 TPS, sampe quant market telemetry.",
     telemetry: {
-      status: "SYSTEMS_NOMINAL",
+      status: "ONLINE",
       uptime: "99.98%",
       currentTPS: "20.0 / 20.0",
       kernel: "Linux 6.8.0-generic (x86_64)",
-      securityClearance: "LEVEL_4_ROOT",
+      securityClearance: "ROOT",
     },
   },
 
@@ -178,10 +178,11 @@ export const PORTFOLIO_DATA: PortfolioData = {
     "Minecraft",
     "20.0 TPS",
     "Aikar flags",
-    "presisi matematika",
+    "math",
     "Smart Money Concepts (SMC)",
     "zero latency",
-    "toleransi nol",
+    "anti-lemot",
+    "sat-set",
   ],
 
   chapters: {
@@ -190,7 +191,7 @@ export const PORTFOLIO_DATA: PortfolioData = {
       tag: "CORE_ARSENAL",
       titleLeft: "SYSTEM",
       titleRight: "RUNTIMES",
-      subtitle: "Low-level system runtimes, reactive frontends & JVM engineering",
+      subtitle: "Senjata utama ngoding: dari sistem low-level sampe runtime JVM anti-lemot",
       kanji: "基盤兵装 // 実行系",
     },
     domains: {
@@ -198,7 +199,7 @@ export const PORTFOLIO_DATA: PortfolioData = {
       tag: "SPECIALIZED_DOMAINS",
       titleLeft: "ENGINEERING",
       titleRight: "PILLARS",
-      subtitle: "Four operational domains deployed in production environments",
+      subtitle: "Empat pilar utama yang literally udah jalan di environment production",
       kanji: "四柱領域 // 実装解析",
     },
     timeline: {
@@ -206,7 +207,7 @@ export const PORTFOLIO_DATA: PortfolioData = {
       tag: "CHRONOLOGY_LAB",
       titleLeft: "ARCHITECTURAL",
       titleRight: "TIMELINE",
-      subtitle: "Evolution of network topology, server clusters & quantitative research",
+      subtitle: "Track record ngoprek dari kabel LAN lab TKJ sampe server & quant research",
       kanji: "開発履歴 // 実験室",
     },
     cv: {
@@ -214,7 +215,7 @@ export const PORTFOLIO_DATA: PortfolioData = {
       tag: "CURRICULUM_VITAE",
       titleLeft: "VERIFIED",
       titleRight: "CREDENTIALS",
-      subtitle: "Scrollytelling interactive resume & multi-template generator",
+      subtitle: "CV interaktif siap print A4—tinggal pilih vibe template lo",
       kanji: "経歴証明 // 公式履歴",
     },
     specs: {
@@ -222,7 +223,7 @@ export const PORTFOLIO_DATA: PortfolioData = {
       tag: "TELEMETRY_SHEET",
       titleLeft: "CURRICULUM",
       titleRight: "TELEMETRY",
-      subtitle: "Hardware specs, routing protocols & cryptographic integrity",
+      subtitle: "Spec sheet lengkap: stack, protokol routing & security baseline",
       kanji: "仕様諸元 // 遠隔計測",
     },
   },
@@ -236,18 +237,18 @@ export const PORTFOLIO_DATA: PortfolioData = {
       location: "Jakarta, Indonesia",
       github: "https://github.com/zorafaiz",
       summary:
-        "Siswa Kelas 12 SMK Jurusan Teknik Komputer dan Jaringan (TKJ) yang memiliki rekam jejak mendalam dalam arsitektur server berkapasitas tinggi, optimasi Linux kernel, rekayasa game server Minecraft 20.0 TPS konstan, pembuatan autonomous LLM router, serta analisis telemetri kuantitatif pasar finansial.",
+        "Anak SMK kelas 12 jurusan Teknik Komputer dan Jaringan (TKJ) yang daily-nya ngoprek infrastruktur server high-concurrency, Linux kernel tuning, bikin server Minecraft stay di 20.0 TPS tanpa drama lag, ngerakit autonomous LLM router, plus analisis market finansial berbasis data & risk management ketat.",
     },
     education: [
       {
         institution: "SMK Negeri (Teknik Komputer dan Jaringan)",
-        degree: "Sekolah Menengah Kejuruan — Jurusan TKJ",
+        degree: "SMK — Jurusan TKJ (Network & Systems)",
         period: "2023 — Sekarang (Kelas 12)",
-        status: "Aktif / Semester Akhir",
+        status: "Aktif / Pejuang Uji Level",
         details: [
-          "Fokus Kejuruan: Administrasi Infrastruktur Jaringan, Routing Statis & Dinamis, Server Linux.",
-          "Praktikum Intensif: Konfigurasi MikroTik RouterOS, Cisco Switching, Hardening VPS Ubuntu/Debian.",
-          "Prestasi Akademik: Konsisten mempertahankan nilai tertinggi di modul rancang bangun jaringan dan pemrograman sistem.",
+          "Fokus utama: Administrasi infrastruktur jaringan, static/dynamic routing, dan server Linux.",
+          "Hands-on lab: Ngulik MikroTik RouterOS, Cisco Switching, sampe hardening VPS Ubuntu/Debian.",
+          "Track record kelas: Konsisten jadi top scorer di modul rancang bangun jaringan & pemrograman sistem.",
         ],
       },
     ],
@@ -258,10 +259,10 @@ export const PORTFOLIO_DATA: PortfolioData = {
         period: "2023 — Sekarang",
         location: "Remote / VPS Infrastructure",
         highlights: [
-          "Merancang dan memelihara server Minecraft SMP, Vanilla, dan One-Block dengan stabilitas 20.0 TPS konstan tanpa MSPT drop.",
-          "Mengonfigurasi penalaan JVM Aikar Flags (RAM 12GB G1GC), asynchronous chunk loading, dan mitigasi lag redstone via Alternate Current.",
-          "Mengintegrasikan database pool MariaDB dan Redis untuk sinkronisasi inventori dan izin ribuan pemain secara real-time.",
-          "Menerapkan sistem proteksi ketat: GrimAC heuristic packet predictive engine dan LuckPerms inheritance hierarchy.",
+          "Nge-build dan nge-maintain server Minecraft SMP, Vanilla, dan One-Block yang stay solid di 20.0 TPS anti-lag.",
+          "Tuning JVM Aikar Flags (12GB G1GC), async chunk loading, dan pangkas lag redstone pakai Alternate Current.",
+          "Integrasi MariaDB pool & Redis biar sinkronisasi inventory sama permission ribuan player jalan real-time.",
+          "Setup security berlapis: GrimAC predictive anti-cheat & struktur permission LuckPerms yang clean.",
         ],
       },
       {
@@ -270,9 +271,9 @@ export const PORTFOLIO_DATA: PortfolioData = {
         period: "2024 — Sekarang",
         location: "Production Linux Container",
         highlights: [
-          "Membangun gateway router multi-provider LLM (OpenAI, Gemini, Groq, 9Router) dengan rotasi API key dan failover otomatis < 250ms.",
-          "Mengembangkan supervisi bot ganda (Telegram grammY worker & WhatsApp Baileys socket) dalam satu runtime terpadu dengan fail-safe autorestart.",
-          "Mengelola SQLite enterprise storage dalam WAL mode untuk context memory dan percakapan pengguna.",
+          "Bikin gateway router multi-provider LLM (OpenAI, Gemini, Groq, 9Router) lengkap dengan auto-rotation key & failover < 250ms.",
+          "Ngebangun supervisor dual-bot (Telegram grammY & WhatsApp Baileys) dalam satu runtime dengan auto-restart anti-crash.",
+          "Manajemen database SQLite WAL mode buat memory context & chat history yang super ngebut.",
         ],
       },
       {
@@ -281,9 +282,9 @@ export const PORTFOLIO_DATA: PortfolioData = {
         period: "2022 — Sekarang",
         location: "Jakarta, Indonesia",
         highlights: [
-          "Mendeploy jaringan privat terenkripsi WireGuard kernel module dan mesh overlay network Tailscale.",
-          "Membangun Unbound root recursive DNS resolver dengan protokol DNS-over-HTTPS (DoH) untuk privasi maksimal.",
-          "Mengonfigurasi stateful packet firewall iptables/UFW, fail2ban, dan reverse proxy Nginx/Caddy.",
+          "Deploy VPN terenkripsi WireGuard langsung di kernel space plus mesh network Tailscale buat akses remote aman.",
+          "Bikin recursive DNS resolver Unbound sendiri dengan DNS-over-HTTPS (DoH) biar query DNS zero-intip.",
+          "Hardening firewall iptables/UFW, fail2ban, dan reverse proxy Nginx/Caddy buat production deployment.",
         ],
       },
     ],
@@ -294,8 +295,8 @@ export const PORTFOLIO_DATA: PortfolioData = {
         period: "2023 - 2024",
         stack: ["Java 21", "Purpur / Folia", "Redis", "MariaDB", "Aikar Flags"],
         summary:
-          "Kluster game server skala besar dengan tuning memori JVM teroptimasi, pipeline One-Block 12 epoch, dan ekonomi terpusat Vault.",
-        metrics: "20.00 TPS konstan, GC pause < 8.5ms, zero data corruption",
+          "Cluster server Minecraft skala gede dengan tuning memori JVM yang dialed-in, pipeline One-Block 12 fase, dan sistem ekonomi anti-inflasi.",
+        metrics: "20.00 TPS konstan, GC pause < 8.5ms, zero data loss",
       },
       {
         title: "Multi-Provider LLM Gateway & Autonomous Supervisor",
@@ -303,8 +304,8 @@ export const PORTFOLIO_DATA: PortfolioData = {
         period: "2024",
         stack: ["Node.js 22", "TypeScript", "Python", "Docker", "SQLite WAL"],
         summary:
-          "Sistem router cerdas yang mengabstraksi berbagai model AI dengan failover otomatis, streaming latency scoring, dan daemon supervisor.",
-        metrics: "< 250ms failover switch, 99.98% availability",
+          "Router pintar yang nge-handle banyak model AI sekaligus dengan auto-failover, latency scoring, dan bot supervisor 24/7.",
+        metrics: "< 250ms failover switch, 99.98% uptime",
       },
       {
         title: "Zero-Trust WireGuard Mesh & DoH Privacy Shield",
@@ -312,8 +313,8 @@ export const PORTFOLIO_DATA: PortfolioData = {
         period: "2024 - 2025",
         stack: ["WireGuard Kernel", "Unbound DoH", "Pi-hole", "Linux Networking"],
         summary:
-          "Infrastruktur jaringan privat terenkripsi menghubungkan multi-node VPS dan workstation pengembang tanpa port publik terbuka.",
-        metrics: "ChaCha20-Poly1305 encryption, 450,000+ domain sinkholed",
+          "Infrastruktur jaringan privat terenkripsi yang nyambungin multi-node VPS & laptop dev tanpa buka port sembarangan.",
+        metrics: "Enkripsi ChaCha20-Poly1305, 450,000+ domain tracker keblokir",
       },
       {
         title: "Quantitative SMC Financial Telemetry Engine",
@@ -321,8 +322,8 @@ export const PORTFOLIO_DATA: PortfolioData = {
         period: "2025 - 2026",
         stack: ["Python", "TradingView Hooks", "SQLite Ledger", "Orderflow Delta"],
         summary:
-          "Mesin analisis likuiditas pasar institusional berbasis Smart Money Concepts (SMC) untuk XAUUSD dan aset kripto dengan risk engine terintegrasi.",
-        metrics: "Minimum 1:2.5 RR strictly enforced, 0.5% max risk per trade",
+          "Engine pembacaan likuiditas institusional berbasis Smart Money Concepts (SMC) buat XAUUSD & crypto dengan aturan risk ketat.",
+        metrics: "Minimal 1:2.5 RR strictly enforced, max risk 0.5% per trade",
       },
     ],
     certifications: [
@@ -330,7 +331,7 @@ export const PORTFOLIO_DATA: PortfolioData = {
         name: "MikroTik Certified Network Associate (MTCNA Curriculum)",
         issuer: "MikroTik Academy / Lab SMK TKJ",
         year: "2023",
-        status: "Verified Laboratory Competency",
+        status: "Verified Lab Competency",
       },
       {
         name: "Linux Professional Server Administration (Ubuntu/Debian)",
@@ -370,11 +371,9 @@ export const PORTFOLIO_DATA: PortfolioData = {
   },
 
   manifestoParagraphs: [
-    "Saya adalah pembangun sistem multidisiplin yang memandang rekayasa perangkat lunak dan infrastruktur jaringan sebagai satu kesatuan arsitektur yang tidak dapat dipisahkan.",
-    "Berasal dari fondasi Teknik Komputer dan Jaringan (TKJ), saya menguasai routing paket tingkat kernel, konfigurasi tunnel terenkripsi WireGuard, isolasi DNS resolver, dan hardening Linux server.",
-    "Di ranah komputasi aplikasi, saya menulis kode berkecepatan tinggi dengan JavaScript, Node.js, Rust, Java, dan Python, merancang API asinkron serta agen otonom AI dengan pipeline terstruktur.",
-    "Dalam ekosistem game server, saya mengoperasikan infrastruktur Minecraft skala produksi dengan penalaan JVM Aikar flags, arsitektur database terdistribusi, dan stabilitas 20.0 TPS konstan.",
-    "Setiap baris kode, topologi jaringan, dan alokasi portofolio pasar finansial didasarkan pada presisi matematika, efisiensi eksekusi, dan toleransi nol terhadap kegagalan sistem.",
+    "Gue ngebangun software dan infrastruktur jaringan sebagai satu kesatuan—dari Linux kernel, WireGuard VPN, sampe Unbound DoH resolver.",
+    "Di application layer, gue nulis kode sat-set pakai JavaScript, Node.js, Rust, Java, dan Python buat API, AI agent, serta cluster Minecraft 20.0 TPS.",
+    "Setiap baris kode, topologi jaringan, dan eksekusi market selalu diukur by math—rapi, cepat, dan reliable.",
   ],
 
   marqueeItems: [
@@ -382,14 +381,13 @@ export const PORTFOLIO_DATA: PortfolioData = {
     "LINUX KERNEL ROUTING",
     "WIREGUARD VPN MESH",
     "UNBOUND DOH RESOLVER",
-    "MINECRAFT 20.0 TPS ENGINE",
-    "PURPUR / PAPER / FOLIA",
+    "MINECRAFT 20.0 TPS",
+    "PURPUR / FOLIA",
     "JVM AIKAR TUNING",
-    "RUST CONCURRENT SYSTEMS",
-    "NODE.JS ASYNC RUNTIMES",
-    "AUTONOMOUS LLM AGENTS",
-    "QUANTITATIVE MARKET FLOW",
-    "ZERO LATENCY TOLERANCE",
+    "RUST SYSTEMS",
+    "NODE.JS ASYNC",
+    "LLM ROUTER & AGENTS",
+    "QUANT MARKET FLOW",
   ],
 
   timeline: [
@@ -398,16 +396,16 @@ export const PORTFOLIO_DATA: PortfolioData = {
       year: "2022",
       period: "Q1 - Q4 2022",
       epoch: "EPOCH 01 // GENESIS",
-      title: "TKJ Network Infrastructure & Linux Kernel Foundation",
-      subtitle: "Low-level packet routing, physical lab topologies & headless Linux servers",
+      title: "Pondasi Jaringan TKJ & Linux Kernel",
+      subtitle: "Ngoprek routing paket, topologi fisik lab & headless Linux servers",
       category: "Networking & Kernel",
       description:
-        "Memulai eksplorasi intensif di jurusan Teknik Komputer dan Jaringan (TKJ). Menguasai penyusunan kabel terstruktur (Cat6 UTP/STP), konfigurasi router MikroTik RouterOS & switch Cisco, hingga instalasi server bare-metal Linux Ubuntu/Debian.",
+        "Awal mula nyemplung serius di Teknik Komputer dan Jaringan (TKJ). Dari crimping kabel Cat6 sampe setting router MikroTik RouterOS, switch Cisco, dan setup bare-metal server Ubuntu/Debian tanpa GUI.",
       achievements: [
-        "Merancang topologi VLAN multi-segmen dan static/dynamic routing OSPF pada switch Cisco & MikroTik.",
-        "Implementasi stateful firewall iptables dengan kebijakan default DROP untuk keamanan server.",
-        "Hardening protokol SSH dengan isolasi autentikasi kunci Ed25519 dan port knock mechanism.",
-        "Memahami arsitektur protokol TCP/IP, model OSI 7-layer, dan penganalisis paket Wireshark.",
+        "Ngerancang topologi VLAN multi-segmen dan routing OSPF di Cisco & MikroTik.",
+        "Pasang stateful firewall iptables dengan default DROP policy biar server nggak gampang dijebol.",
+        "Hardening SSH pakai key Ed25519 dan proteksi port biar anti-bruteforce.",
+        "Bedah traffic TCP/IP, model OSI 7-layer, dan inspect paket langsung via Wireshark.",
       ],
       stack: ["MikroTik RouterOS", "Cisco IOS", "Ubuntu Server", "iptables", "Wireshark", "Bash"],
       telemetry: [
@@ -421,16 +419,16 @@ export const PORTFOLIO_DATA: PortfolioData = {
       year: "2023",
       period: "Q1 - Q4 2023",
       epoch: "EPOCH 02 // SCALE",
-      title: "High-Concurrency Game Server Architecture (Minecraft 20 TPS)",
-      subtitle: "JVM garbage collection tuning, multi-threaded forks & distributed persistence",
+      title: "Arsitektur Game Server High-Concurrency (20 TPS)",
+      subtitle: "JVM GC tuning, multi-threaded forks & database terdistribusi",
       category: "Game Server Architecture",
       description:
-        "Melakukan rekayasa infrastruktur server Minecraft berkapasitas besar. Mengatasi bottleneck single-threaded game loop Java melalui fork modern (Paper, Purpur, Folia), tuning JVM Aikar Flags, dan integrasi database terdistribusi MariaDB & Redis.",
+        "Fokus nge-solve masalah classic server Minecraft yang gampang lag pas rame. Pakai fork modern (Paper, Purpur, Folia), tuning JVM Aikar Flags, dan konekin ke MariaDB & Redis biar datanya aman dan ngebut.",
       achievements: [
-        "Mempertahankan stabilitas 20.0 TPS konstan dengan MSPT di bawah 15ms pada server padat pemain.",
-        "Konfigurasi penuh puluhan plugin inti (LuckPerms permission matrix, Vault, WorldGuard, GrimAC).",
-        "Penyusunan alur progresi 12 fase One-Block dan arsitektur ekonomi anti-inflasi terpusat.",
-        "Otomatisasi snapshot backup off-site terjadwal menggunakan custom systemd units dan rclone.",
+        "Jaga stabilitas 20.0 TPS konstan dengan MSPT di bawah 15ms walau player lagi padet.",
+        "Full-config puluhan plugin inti (LuckPerms, Vault, WorldGuard, GrimAC anti-cheat).",
+        "Bikin progression pipeline 12 fase One-Block dan sistem ekonomi yang anti-inflasi.",
+        "Otomatisasi off-site snapshot backup terjadwal pakai systemd units & rclone.",
       ],
       stack: ["Java 21 LTS", "Purpur / Folia", "Aikar Flags", "LuckPerms", "Redis", "MariaDB"],
       telemetry: [
@@ -444,16 +442,16 @@ export const PORTFOLIO_DATA: PortfolioData = {
       year: "2024",
       period: "Q1 - Q4 2024",
       epoch: "EPOCH 03 // AUTONOMY",
-      title: "Distributed AI Multi-Model Routers & Autonomous Bot Supervisors",
-      subtitle: "Low-latency API gateways, key rotation failovers & multi-platform daemons",
+      title: "AI Multi-Model Router & Autonomous Bot Supervisor",
+      subtitle: "API gateway super cepet, auto-failover & daemon multi-platform",
       category: "AI & Autonomous Systems",
       description:
-        "Membangun infrastruktur asisten AI otonom dan router multi-provider terintegrasi. Menghubungkan berbagai penyedia LLM (OpenAI, Gemini, Groq, 9Router) dengan rotasi kuota otomatis serta mengawasi siklus hidup bot perpesanan multi-platform.",
+        "Ngebangun infrastruktur AI router yang nge-gabungin banyak provider LLM (OpenAI, Gemini, Groq, 9Router) dengan auto-rotation kuota dan supervisor bot Telegram + WhatsApp yang jalan non-stop 24/7.",
       achievements: [
-        "Merancang router proksi cerdas dengan failover berjenjang otomatis berlatensi di bawah 250ms.",
-        "Mengembangkan bot supervisor ganda (grammY Telegram worker & Baileys WhatsApp worker) dalam satu runtime terpadu.",
-        "Implementasi restart backoff independen untuk menjaga ketersediaan layanan 24/7.",
-        "Isolasi konteks memori terenkripsi dan pipeline eksekusi tool-calling otonom.",
+        "Rakit proxy router pintar dengan multi-tier failover di bawah 250ms pas satu API kena limit.",
+        "Jalanin dual-bot worker (grammY Telegram & Baileys WhatsApp) dalam satu runtime terpadu.",
+        "Mekanisme auto-restart backoff biar service nggak pernah mati total.",
+        "Memory context terisolasi + pipeline tool-calling otonom yang clean.",
       ],
       stack: ["Node.js 22 LTS", "Python 3.12", "grammY", "Baileys", "SQLite WAL", "Docker"],
       telemetry: [
@@ -467,16 +465,16 @@ export const PORTFOLIO_DATA: PortfolioData = {
       year: "2025 - 2026",
       period: "2025 - 2026+",
       epoch: "EPOCH 04 // CONVERGENCE",
-      title: "Quantitative SMC Market Telemetry & Zero-Trust Mesh Networking",
-      subtitle: "Institutional liquidity mapping, cryptographic tunnels & full-stack synthesis",
+      title: "Quantitative SMC Telemetry & Zero-Trust Mesh",
+      subtitle: "Mapping likuiditas market, tunnel kriptografi & full-stack synthesis",
       category: "Quant Finance & Mesh",
       description:
-        "Sintesis menyeluruh antara telemetri finansial kuantitatif dan jaringan privat zero-trust. Menerapkan model Smart Money Concepts (SMC) untuk XAUUSD dan aset kripto, serta membangun infrastruktur VPN mesh WireGuard dan Unbound DoH resolver.",
+        "Gabungin skill telemetri market kuantitatif dengan jaringan zero-trust. Pakai framework Smart Money Concepts (SMC) buat XAUUSD & crypto, sambil jalanin mesh VPN WireGuard dan Unbound DoH resolver pribadi.",
       achievements: [
-        "Peta likuiditas sesi pasar London & New York dengan aturan invalidasi risiko ketat (RR minimal 1:2.5).",
-        "Pemantauan siklus aset digital berbasis metrik on-chain, exchange netflow, dan funding rate delta.",
-        "Deployment jaringan mesh WireGuard berbasis modul kernel untuk koneksi antar-node server privat berkecepatan gigabit.",
-        "Pembangunan custom DNS resolver recursive Unbound dengan enkripsi DNS-over-HTTPS (DoH).",
+        "Mapping likuiditas sesi London & New York dengan disiplin Risk-to-Reward minimal 1:2.5.",
+        "Tracking siklus market crypto lewat data on-chain, exchange netflow, dan funding rate.",
+        "Deploy WireGuard mesh di level kernel buat koneksi antar-node VPS kecepatan gigabit.",
+        "Bikin DNS resolver recursive Unbound dengan enkripsi DNS-over-HTTPS (DoH).",
       ],
       stack: ["WireGuard Kernel", "Unbound DoH", "Python SMC Engine", "Rust CLI", "TradingView Hooks"],
       telemetry: [
@@ -493,12 +491,12 @@ export const PORTFOLIO_DATA: PortfolioData = {
       name: "JavaScript (ES6+)",
       category: "Language",
       proficiency: 95,
-      spec: "ECMA-262 / Modern Reactive UI & WebGL Shaders",
+      spec: "ECMA-262 / Reactive UI & WebGL Shaders",
       color: "#f59e0b",
       details: [
-        "Manipulasi Canvas 2D dan WebGL tingkat lanjut untuk rendering partikel serta inverse kinematics.",
-        "Arsitektur state terdistribusi, event-driven pattern, dan optimasi siklus re-render.",
-        "Implementasi micro-interactions presisi menggunakan GSAP Timeline dan Lenis inertial scroll.",
+        "Ngulik Canvas 2D dan WebGL buat bikin partikel interaktif & animasi inverse kinematics.",
+        "Arsitektur state yang rapi, event-driven pattern, dan tuning render biar anti-jank.",
+        "Micro-interactions mulus pakai GSAP Timeline + Lenis smooth scroll.",
       ],
       metrics: [
         { label: "Standard", value: "ES2024" },
@@ -511,12 +509,12 @@ export const PORTFOLIO_DATA: PortfolioData = {
       name: "Node.js",
       category: "Runtime",
       proficiency: 92,
-      spec: "V8 Engine / Asynchronous I/O Microservices",
+      spec: "V8 Engine / Async I/O Microservices",
       color: "#10b981",
       details: [
-        "Pengembangan service backend non-blocking untuk API gateway berlatensi rendah.",
-        "Sistem pipeline WebSocket dua arah untuk telemetri live dan sinkronisasi bot multi-platform.",
-        "Integrasi connection pooling untuk PostgreSQL, SQLite, dan Redis caching layer.",
+        "Bikin backend service non-blocking buat API gateway yang super responsif.",
+        "Pipeline WebSocket dua arah untuk live telemetry dan sinkronisasi bot multi-platform.",
+        "Connection pooling rapi ke PostgreSQL, SQLite WAL, dan Redis cache.",
       ],
       metrics: [
         { label: "Runtime", value: "Node 22 LTS" },
@@ -529,12 +527,12 @@ export const PORTFOLIO_DATA: PortfolioData = {
       name: "Rust",
       category: "Language",
       proficiency: 84,
-      spec: "Zero-Cost Abstractions / Memory Safety Systems",
+      spec: "Zero-Cost Abstractions / Memory-Safe Systems",
       color: "#e4e4e7",
       details: [
-        "Pembuatan utilitas CLI performa tinggi tanpa garbage collection overhead.",
-        "Pemrosesan aliran data konkurensi tinggi dengan jaminan bebas race condition.",
-        "Eksplorasi modul sistem jaringan tingkat rendah dan parsing biner kecepatan tinggi.",
+        "Nulis CLI tools super kenceng tanpa beban garbage collector sama sekali.",
+        "Data processing konkuren yang aman dari race condition berkat borrow checker.",
+        "Eksplorasi network tooling low-level dan parsing biner berkecepatan tinggi.",
       ],
       metrics: [
         { label: "Edition", value: "2021" },
@@ -550,9 +548,9 @@ export const PORTFOLIO_DATA: PortfolioData = {
       spec: "JVM Ecosystem / High-Concurrency Server Engines",
       color: "#f59e0b",
       details: [
-        "Pengembangan dan kustomisasi plugin Minecraft berbasis Spigot/Paper/Purpur API.",
-        "Analisis profiling memori menggunakan Spark profiler dan heap dump inspection.",
-        "Penalaan garbage collection tingkat lanjut (G1GC, ZGC, GraalVM CE, Aikar Flags).",
+        "Bikin & custom plugin Minecraft di atas Spigot / Paper / Purpur API.",
+        "Bedah bottleneck memori pakai Spark profiler dan analisis heap dump.",
+        "Tuning garbage collector level lanjut (G1GC, ZGC, GraalVM CE, Aikar Flags).",
       ],
       metrics: [
         { label: "Target JDK", value: "OpenJDK 21 LTS" },
@@ -568,9 +566,9 @@ export const PORTFOLIO_DATA: PortfolioData = {
       spec: "Data Orchestration / LLM Pipelines & Automation",
       color: "#10b981",
       details: [
-        "Orkestrasi multi-model AI (OpenRouter, Gemini, Groq) dengan failover otomatis.",
-        "Sistem otomasi scraping data dinamis, pembersihan dataset, dan ETL pipelines.",
-        "Backtesting strategi kuantitatif pasar finansial berbasis orderflow dan SMC logic.",
+        "Orkestrasi multi-model AI (OpenRouter, Gemini, Groq) lengkap dengan auto-failover.",
+        "Otomasi scraping data dinamis, dataset cleaning, dan ETL pipeline.",
+        "Backtesting strategi market kuantitatif berbasis orderflow & SMC logic.",
       ],
       metrics: [
         { label: "Interpreter", value: "Python 3.12+" },
@@ -585,19 +583,19 @@ export const PORTFOLIO_DATA: PortfolioData = {
       id: "minecraft-architecture",
       number: "01",
       title: "Game Server Architecture",
-      subtitle: "Production Minecraft Full-Config & 20.0 TPS Optimization",
+      subtitle: "Production Minecraft Full-Config & 20.0 TPS Tuning",
       overview:
-        "Merancang, mengonfigurasi penuh, dan memelihara server Minecraft berkapasitas tinggi dengan stabilitas 20.0 TPS konstan, proteksi komprehensif, dan ekosistem ekonomi seimbang.",
+        "Ngerancang, full-config, dan nge-handle server Minecraft skala gede biar stay solid di 20.0 TPS tanpa drop, proteksi rapih, plus sistem ekonomi yang balance.",
       subfields: [
         {
           title: "SMP (Survival Multiplayer) High-End",
           description:
-            "Sistem server survival modern dengan proteksi wilayah multi-layer, jobs/skills progression, pasar pemain dinamis, dan jembatan chat Discord dua arah.",
+            "Server survival modern dengan klaim territory aman, sistem jobs/skills, player market yang hidup, dan sinkronisasi chat dua arah ke Discord.",
           features: [
-            "Integrasi Towny / Lands untuk klaim territory bebas konflik.",
-            "Dynamic balanced economy dengan sistem bank terpusat dan pajak inflasi terkontrol.",
-            "DiscordSRV synchronizer dengan role verification dan audit log komando console.",
-            "Grim AntiCheat dengan verifikasi prediksi paket pergerakan client-side.",
+            "Integrasi Towny / Lands biar klaim wilayah player bebas drama griefing.",
+            "Ekonomi dinamis yang balance dengan bank terpusat dan kontrol inflasi.",
+            "DiscordSRV sync real-time lengkap dengan role verification & audit log console.",
+            "Grim AntiCheat berbasis packet prediction biar cheater auto ke-detect tanpa false-positive.",
           ],
           specs: [
             { label: "Target TPS", value: "20.0 / 20.0 Constant" },
@@ -608,12 +606,12 @@ export const PORTFOLIO_DATA: PortfolioData = {
         {
           title: "Vanilla High-Performance (Paper/Purpur/Folia)",
           description:
-            "Arsitektur server vanilla tanpa mod yang dituning khusus untuk menampung pemain padat tanpa menurunkan tick-rate gameplay mekanis redstone.",
+            "Server rasa vanilla tanpa mod yang di-tune maksimal buat nampung banyak player bareng tanpa ngerusak mekanik redstone.",
           features: [
-            "Penalaan Entity Activation Range dan despawn radius dinamis.",
-            "Asynchronous chunk loading dan off-thread saving pipeline.",
-            "Optimasi Aikar JVM garbage collection flags untuk memangkas stop-the-world pause.",
-            "Spark telemetry audit berkala untuk melacak per-tick millisecond latency.",
+            "Tuning Entity Activation Range dan despawn radius yang presisi.",
+            "Async chunk loading dan off-thread world saving biar main thread nggak nge-freeze.",
+            "JVM Aikar Flags biar jeda Garbage Collection tetep di bawah 8.5ms.",
+            "Audit Spark telemetry rutin buat mantau MSPT per tick secara akurat.",
           ],
           specs: [
             { label: "Server Fork", value: "Purpur / Folia Multi-Threaded" },
@@ -624,12 +622,12 @@ export const PORTFOLIO_DATA: PortfolioData = {
         {
           title: "One-Block Skyblock Custom Pipeline",
           description:
-            "Mode permainan progresif dengan blok bertahap yang berevolusi berdasarkan fase penambangan, generator pulau otomatis, minion mekanis, dan custom crates.",
+            "Gameplay progresif di mana satu blok berevolusi per fase mining, lengkap dengan auto island generator, minion, dan custom crates.",
           features: [
-            "Fase progresi blok presisi (10+ level generasi material unik).",
-            "Sistem DeluxeMenus interaktif dengan validasi permission dan currency.",
-            "Custom crate animations dengan probabilitas loot berbasis pseudorandom.",
-            "Sinkronisasi ranking pulau real-time ke database terdistribusi.",
+            "12 fase progresi blok yang terstruktur dengan loot & mob unik tiap tier.",
+            "GUI interaktif DeluxeMenus dengan cek permission & saldo secara real-time.",
+            "Animasi crate custom dengan kalkulasi drop-rate yang adil.",
+            "Sync leaderboard & level island langsung ke database terdistribusi.",
           ],
           specs: [
             { label: "Progression Phases", value: "12 Tiered Epochs" },
@@ -652,17 +650,17 @@ export const PORTFOLIO_DATA: PortfolioData = {
       title: "AI, LLM & Workflow Automation",
       subtitle: "Multi-Model Orchestration & Autonomous Agents",
       overview:
-        "Membangun infrastruktur asisten cerdas, router multi-model dengan sistem failover otomatis, dan pipeline otomasi terdistribusi untuk operasional tanpa jeda.",
+        "Ngerakit infrastruktur AI assistant, router multi-model dengan auto-failover sat-set, dan workflow otomasi yang kerja non-stop di background.",
       subfields: [
         {
           title: "Multi-Provider LLM Router & Gateway",
           description:
-            "Arsitektur router proksi yang menghubungkan OpenAI, Google Gemini, Groq, OpenRouter, dan 9Router dengan rotasi API key dinamis dan penanganan quota error.",
+            "Proxy router yang nyambungin OpenAI, Gemini, Groq, OpenRouter, dan 9Router lengkap dengan rotasi API key otomatis pas kena rate-limit.",
           features: [
-            "Health-check otomatis per endpoint dengan latency scoring.",
-            "Fallback berjenjang: saat provider utama rate-limited, request otomatis dialihkan dalam < 200ms.",
-            "Token usage analytics dan streaming token parser untuk respons real-time.",
-            "Enkripsi credential lokal menggunakan environment isolation.",
+            "Health-check & latency scoring otomatis buat tiap endpoint model AI.",
+            "Fallback berjenjang: kalau provider utama limit, trafik pindah otomatis < 250ms.",
+            "Tracking pemakaian token & streaming parser SSE untuk respons super cepat.",
+            "Isolasi kredensial API key lewat environment security yang aman.",
           ],
           specs: [
             { label: "Supported Providers", value: "OpenAI, Gemini, Groq, 9Router" },
@@ -673,12 +671,12 @@ export const PORTFOLIO_DATA: PortfolioData = {
         {
           title: "Autonomous Developer Agents & Bot Workers",
           description:
-            "Agen otonom dan bot pengawas yang mengotomasi tugas-tugas administratif, pemantauan log server, dan interaksi pengguna via platform pesan instan.",
+            "AI agent & bot worker yang otomatis handle tugas admin, monitoring log server, dan interaksi user langsung dari Telegram & WhatsApp.",
           features: [
-            "Supervisi bot ganda (Telegram grammY worker & WhatsApp Baileys worker) dalam satu runtime terpadu.",
-            "Independent backoff restart mechanism untuk menjaga uptime 24/7.",
-            "Structured tool-calling pipeline dengan eksekusi aman dan verifikasi hasil.",
-            "Vault terenkripsi untuk media dan token otentikasi.",
+            "Dual-bot supervisor (Telegram grammY & WhatsApp Baileys) jalan bareng dalam satu runtime.",
+            "Auto-restart backoff independen biar bot tetep hidup 24/7 anti-down.",
+            "Tool-calling pipeline terstruktur dengan eksekusi command yang terverifikasi.",
+            "Penyimpanan context & token terenkripsi rapi di SQLite WAL mode.",
           ],
           specs: [
             { label: "Telegram Worker", value: "grammY Framework" },
@@ -698,19 +696,19 @@ export const PORTFOLIO_DATA: PortfolioData = {
       id: "network-infrastructure-tkj",
       number: "03",
       title: "Network Infrastructure & Security",
-      subtitle: "TKJ Core: WireGuard VPN, DoH DNS & Linux Server Hardening",
+      subtitle: "TKJ Core: WireGuard VPN, DoH DNS & Linux Hardening",
       overview:
-        "Keahlian inti dari kejuruan Teknik Komputer dan Jaringan (TKJ) dalam mengonfigurasi jaringan privat terenkripsi, resolusi DNS independen, dan hardening server Linux produksi.",
+        "Skill core anak Teknik Komputer dan Jaringan (TKJ): bangun jaringan privat terenkripsi, DNS resolver bebas intip, dan server Linux yang susah ditembus.",
       subfields: [
         {
           title: "VPN Mesh & Zero-Trust Tunneling",
           description:
-            "Implementasi jaringan privat terisolasi untuk menghubungkan node server, mesin pengembang, dan infrastruktur remote tanpa mengekspos port publik secara sembarangan.",
+            "Bikin jaringan privat antar-server & laptop dev tanpa buka port admin sembarangan ke internet publik.",
           features: [
-            "Deploy WireGuard VPN berbasis kernel space untuk performa throughput mendekati gigabit.",
-            "Konfigurasi Tailscale / ZeroTier mesh overlay network untuk akses remote peer-to-peer terenkripsi.",
-            "Routing split-tunneling untuk memisahkan lalu lintas kontrol dan data berkapasitas besar.",
-            "Rotasi kunci kriptografi publik-privat secara berkala.",
+            "Deploy WireGuard VPN di level kernel buat kecepatan hampir setara gigabit native.",
+            "Setup Tailscale / ZeroTier mesh overlay biar akses remote antar-node super praktis.",
+            "Split-tunneling routing buat pisahin trafik kontrol dan data berat.",
+            "Rotasi keypair kriptografi secara berkala biar tetep aman.",
           ],
           specs: [
             { label: "Protocol", value: "WireGuard (ChaCha20-Poly1305)" },
@@ -721,12 +719,12 @@ export const PORTFOLIO_DATA: PortfolioData = {
         {
           title: "DNS Filtering & Privacy Infrastructure",
           description:
-            "Pengelolaan sistem resolusi domain tingkat tinggi dengan perlindungan privasi, enkripsi query, dan eliminasi pelacak berbahaya di tingkat gateway.",
+            "Resolusi DNS pribadi yang terenkripsi penuh dan ngeblokir domain tracker/malware langsung di level gateway.",
           features: [
-            "Deployment Unbound root recursive resolver untuk bypass total dari DNS ISP.",
-            "Implementasi DNS-over-HTTPS (DoH) dan DNS-over-TLS (DoT) dengan sertifikat TLS valid.",
-            "Sinkhole terpusat berbasis Pi-hole dan AdGuard Home untuk memblokir domain telemetri berbahaya.",
-            "Cloudflare edge proxy integration dengan custom cache rules dan firewalls.",
+            "Jalankan Unbound root recursive resolver buat lepas total dari DNS bawaan ISP.",
+            "Enkripsi query via DNS-over-HTTPS (DoH) & DNS-over-TLS (DoT) pakai SSL valid.",
+            "Blokir iklan & domain berbahaya lewat Pi-hole / AdGuard Home.",
+            "Integrasi Cloudflare proxy, tunnel, dan custom firewall rules.",
           ],
           specs: [
             { label: "Resolver", value: "Unbound Root Recursive" },
@@ -737,12 +735,12 @@ export const PORTFOLIO_DATA: PortfolioData = {
         {
           title: "Production Linux Hardening",
           description:
-            "Konfigurasi lingkungan VPS Ubuntu/Debian produksi dengan kebijakan keamanan ketat, minim surface area serangan, dan pemantauan metrik sistem konstan.",
+            "Setup VPS Ubuntu/Debian siap production dengan attack surface seminim mungkin dan monitoring resource yang rapih.",
           features: [
-            "Konfigurasi UFW dan iptables stateful packet inspection dengan drop default.",
-            "Reverse proxy Caddy dan Nginx dengan HTTP/2 & HTTP/3 (QUIC) serta otomatisasi Let's Encrypt TLS.",
-            "Isolasi container via Docker rootless dan monitoring performa proses.",
-            "Audit fail2ban untuk mitigasi brute force attack pada SSH port kustom.",
+            "Firewall iptables / UFW ketat dengan default policy DROP untuk trafik tak dikenal.",
+            "Reverse proxy Nginx & Caddy dengan TLS otomatis dan HTTP/2 + HTTP/3.",
+            "Isolasi workload via Docker rootless dan manajemen proses PM2/systemd.",
+            "Proteksi fail2ban & Ed25519 key auth buat cegah serangan brute-force SSH.",
           ],
           specs: [
             { label: "Operating System", value: "Ubuntu Server LTS / Debian Hardened" },
@@ -764,17 +762,17 @@ export const PORTFOLIO_DATA: PortfolioData = {
       title: "Financial Quantitative Telemetry",
       subtitle: "Forex Major/Gold, Crypto Cycles & Institutional SMC Logic",
       overview:
-        "Pendekatan kuantitatif dan berbasis aturan disiplin dalam membedah pergerakan harga pasar finansial global dengan fokus pada likuiditas kelembagaan dan manajemen risiko asimetris.",
+        "Pendekatan kuantitatif dan rule-based buat baca pergerakan market global—fokus di liquidity sweep institusional dan risk management ketat, no FOMO.",
       subfields: [
         {
           title: "Forex & Commodity (XAUUSD / Gold)",
           description:
-            "Analisis struktur pasar mata uang utama (EURUSD, GBPUSD) dan komoditas emas (XAUUSD) dengan membedah rotasi likuiditas sesi London dan New York.",
+            "Analisis struktur market pair major (EURUSD, GBPUSD) dan XAUUSD (Gold) dengan mantau rotasi likuiditas sesi London & New York.",
           features: [
-            "Peta likuiditas sesi London Open (07:00-10:00 UTC) dan New York Open (12:00-15:00 UTC).",
-            "Identifikasi institutional liquidity sweep pada Asian Session highs & lows.",
-            "Analisis dampak data makroekonomi AS (CPI, Non-Farm Payrolls, suku bunga Federal Reserve).",
-            "Manajemen risiko asimetris dengan rasio Risk-to-Reward minimal 1:2.5 hingga 1:4.",
+            "Mapping likuiditas London Open (07:00-10:00 UTC) dan New York Open (12:00-15:00 UTC).",
+            "Deteksi institutional liquidity sweep di atas Asian High atau di bawah Asian Low.",
+            "Membaca efek rilis makroekonomi AS (CPI, NFP, FOMC rate decision) terhadap volatilitas.",
+            "Eksekusi strictly asimetris dengan Risk-to-Reward minimal 1:2.5 hingga 1:4.",
           ],
           specs: [
             { label: "Primary Assets", value: "XAUUSD, EURUSD, GBPUSD" },
@@ -785,11 +783,11 @@ export const PORTFOLIO_DATA: PortfolioData = {
         {
           title: "Cryptocurrency Market Cycles & On-Chain Flow",
           description:
-            "Pemantauan siklus pasar aset digital melalui metrik on-chain, pergerakan cadangan bursa, dan orderbook footprint untuk mengidentifikasi akumulasi institusional.",
+            "Mantau siklus market crypto lewat metrik on-chain, arus keluar-masuk exchange, dan orderbook footprint buat baca akumulasi big money.",
           features: [
-            "Analisis siklus 4 tahunan Bitcoin (Halving epochs, Stock-to-Flow dynamics).",
-            "Pelacakan arus masuk/keluar stablecoin (USDT/USDC) di bursa spot dan derivatif.",
-            "Orderflow delta dan funding rate telemetry untuk mengukur sentimen pasar overleveraged.",
+            "Analisis siklus 4 tahunan Bitcoin (Halving epoch & rotasi likuiditas global).",
+            "Tracking inflow/outflow stablecoin (USDT/USDC) di market spot & derivatif.",
+            "Pantau orderflow delta & funding rate buat hindari market yang overleveraged.",
             "Identifikasi zona akumulasi jangka panjang berbasis volume profile.",
           ],
           specs: [
@@ -801,12 +799,12 @@ export const PORTFOLIO_DATA: PortfolioData = {
         {
           title: "Systematic Risk Management & Rules",
           description:
-            "Protokol disiplin matematis yang mengatur setiap keputusan pasar untuk melindungi modal dan memastikan pertumbuhan kurva ekuitas yang stabil.",
+            "Aturan main matematis yang ngunci risiko per posisi supaya equity curve tetep sehat dalam jangka panjang.",
           features: [
-            "Batas risiko per transaksi maksimal 0.5% - 1.0% dari total ekuitas portofolio.",
-            "Penetapan titik invalidasi struktur sebelum membuka posisi.",
-            "Pencatatan jurnal berbasis data dengan parameter win-rate, profit factor, dan max drawdown.",
-            "Webhook alert otomatis terhubung ke Telegram untuk notifikasi level krusial.",
+            "Maksimal risk per trade dibatasi 0.5% - 1.0% dari total modal—no all-in drama.",
+            "Titik invalidasi / hard Stop Loss wajib jelas sebelum entry posisi.",
+            "Jurnal trading berbasis data lengkap (win-rate, profit factor, max drawdown).",
+            "Alert webhook TradingView otomatis nyambung ke Telegram untuk level krusial.",
           ],
           specs: [
             { label: "Risk Per Trade", value: "0.5% - 1.0% Fixed" },
@@ -826,12 +824,12 @@ export const PORTFOLIO_DATA: PortfolioData = {
 
   systemSpecs: [
     {
-      category: "Academic & Professional Track",
+      category: "Academic & Track",
       items: [
-        { key: "Student Status", value: "Class of 2025 / Grade 12" },
-        { key: "Specialization", value: "Teknik Komputer dan Jaringan (TKJ)" },
-        { key: "Focus Areas", value: "Routing, System Hardening, Backend Architecture, AI" },
-        { key: "Engineering Ethos", value: "Reliability over novelty, zero latency tolerance" },
+        { key: "Status", value: "Kelas 12 SMK" },
+        { key: "Jurusan", value: "Teknik Komputer dan Jaringan (TKJ)" },
+        { key: "Fokus", value: "Routing, Linux Hardening, Backend, AI" },
+        { key: "Prinsip", value: "Reliable, low-latency, clean architecture" },
       ],
     },
     {

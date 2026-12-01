@@ -4,23 +4,25 @@ import React, { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { PORTFOLIO_DATA, TimelineMilestone } from "@/lib/portfolio-data";
+import { useLanguage } from "@/lib/i18n";
 import {
   GitCommit,
   CheckCircle2,
-  Terminal,
   Activity,
-  Layers,
-  ArrowUpRight,
-  Shield,
-  Cpu,
 } from "lucide-react";
 
-export function EngineeringTimeline() {
+interface EngineeringTimelineProps {
+  timeline?: TimelineMilestone[];
+}
+
+export function EngineeringTimeline({ timeline }: EngineeringTimelineProps) {
+  const { t } = useLanguage();
   const containerRef = useRef<HTMLDivElement | null>(null);
   const lineProgressRef = useRef<HTMLDivElement | null>(null);
   const itemRefs = useRef<(HTMLDivElement | null)[]>([]);
 
-  const timelineItems = PORTFOLIO_DATA.timeline;
+  const timelineItems =
+    timeline && timeline.length > 0 ? timeline : PORTFOLIO_DATA.timeline;
 
   useEffect(() => {
     gsap.registerPlugin(ScrollTrigger);
@@ -76,30 +78,28 @@ export function EngineeringTimeline() {
     <section
       id="timeline"
       ref={containerRef}
-      className="relative w-full py-28 px-6 max-w-7xl mx-auto border-b border-white/[0.08]"
+      className="relative w-full py-20 px-6 max-w-7xl mx-auto border-b border-white/[0.08]"
     >
       {/* Section Header */}
-      <div className="flex flex-col md:flex-row md:items-end justify-between pb-10 border-b border-white/[0.06] mb-16 gap-6">
+      <div className="flex flex-col md:flex-row md:items-end justify-between pb-8 border-b border-white/[0.06] mb-12 gap-4">
         <div>
-          <div className="inline-flex items-center space-x-2 font-mono text-xs text-zinc-500 mb-3">
+          <div className="inline-flex items-center space-x-2 font-mono text-xs text-zinc-500 mb-2">
             <span className="text-zinc-300 font-semibold">03</span>
             <span className="text-zinc-600">//</span>
-            <span className="text-emerald-400">ARCHITECTURAL CHRONOLOGY</span>
-            <span className="text-zinc-600">//</span>
-            <span>SYSTEM EVOLUTION & LAB RESEARCH</span>
+            <span className="text-emerald-400">{t.timeline.eyebrow}</span>
           </div>
-          <h2 className="text-3xl sm:text-4xl md:text-5xl font-semibold tracking-tight text-zinc-100">
-            Engineering Milestones
+          <h2 className="text-3xl sm:text-4xl font-semibold tracking-tight text-zinc-100">
+            {t.timeline.title}
           </h2>
-          <p className="text-zinc-400 text-sm sm:text-base max-w-2xl mt-3 leading-relaxed">
-            Perjalanan rekayasa sistem, riset mandiri, dan penerapan infrastruktur nyata: dari perakitan jaringan kabel & kernel Linux di SMK TKJ, tuning JVM 20 TPS Minecraft, bot supervisor otonom, hingga analisis kuantitatif pasar finansial.
+          <p className="text-zinc-400 text-sm max-w-xl mt-2 leading-relaxed">
+            {t.timeline.description}
           </p>
         </div>
 
         {/* Telemetry Stat Pill */}
-        <div className="font-mono text-xs text-zinc-400 flex items-center space-x-3 border border-white/[0.06] p-3 rounded-lg bg-zinc-900/40">
+        <div className="font-mono text-xs text-zinc-400 flex items-center space-x-2.5 border border-white/[0.06] px-3 py-2 rounded-lg bg-zinc-900/40 shrink-0">
           <GitCommit className="w-4 h-4 text-emerald-400" strokeWidth={1.5} />
-          <span>4 PRODUCTION EPOCHS DOCUMENTED</span>
+          <span>{t.timeline.pill}</span>
         </div>
       </div>
 
@@ -158,7 +158,7 @@ export function EngineeringTimeline() {
                 {/* Key Achievements List */}
                 <div className="space-y-2 pt-2">
                   <span className="font-mono text-[11px] text-zinc-500 uppercase tracking-wider block">
-                    KEY EXPERIMENTAL FINDINGS & IMPLEMENTATIONS:
+                    {t.timeline.findingsLabel}
                   </span>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
                     {milestone.achievements.map((ach, aIdx) => (
@@ -180,7 +180,7 @@ export function EngineeringTimeline() {
                 <div className="pt-4 border-t border-white/[0.06] flex flex-col lg:flex-row lg:items-center justify-between gap-4 font-mono text-xs">
                   {/* Stack Pills */}
                   <div className="flex flex-wrap gap-1.5 items-center">
-                    <span className="text-[10px] text-zinc-500 mr-1">STACK:</span>
+                    <span className="text-[10px] text-zinc-500 mr-1">{t.timeline.stackLabel}</span>
                     {milestone.stack.map((tech, tIdx) => (
                       <span
                         key={tIdx}

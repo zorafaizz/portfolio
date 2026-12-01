@@ -4,19 +4,12 @@ import React, { useState, useEffect, useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { PORTFOLIO_DATA, CVData } from "@/lib/portfolio-data";
+import { useLanguage } from "@/lib/i18n";
 import {
-  FileText,
   Printer,
-  Sparkles,
   CheckCircle2,
-  Terminal,
   Layers,
-  Shield,
-  Download,
-  ExternalLink,
   Code2,
-  Server,
-  Network,
 } from "lucide-react";
 
 type CVTemplate = "ats" | "silicon" | "tkj";
@@ -26,6 +19,7 @@ interface InteractiveCVSectionProps {
 }
 
 export function InteractiveCVSection({ customCv }: InteractiveCVSectionProps) {
+  const { t } = useLanguage();
   const cv: CVData = customCv || PORTFOLIO_DATA.cv;
   const [template, setTemplate] = useState<CVTemplate>("ats");
 
@@ -38,6 +32,11 @@ export function InteractiveCVSection({ customCv }: InteractiveCVSectionProps) {
     const section = sectionRef.current;
     const sheet = docSheetRef.current;
     if (!section || !sheet) return;
+
+    const prefersReduced =
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (prefersReduced) return;
 
     const ctx = gsap.context(() => {
       gsap.fromTo(
@@ -75,23 +74,21 @@ export function InteractiveCVSection({ customCv }: InteractiveCVSectionProps) {
     <section
       id="cv"
       ref={sectionRef}
-      className="relative w-full py-28 px-4 sm:px-6 max-w-7xl mx-auto border-b border-white/[0.08]"
+      className="relative w-full py-20 px-4 sm:px-6 max-w-7xl mx-auto border-b border-white/[0.08]"
     >
       {/* Section Header & Scrollytelling Intro */}
-      <div className="flex flex-col md:flex-row md:items-end justify-between pb-10 border-b border-white/[0.06] mb-12 gap-6">
+      <div className="flex flex-col md:flex-row md:items-end justify-between pb-8 border-b border-white/[0.06] mb-10 gap-4">
         <div>
-          <div className="inline-flex items-center space-x-2 font-mono text-xs text-zinc-500 mb-3">
+          <div className="inline-flex items-center space-x-2 font-mono text-xs text-zinc-500 mb-2">
             <span className="text-zinc-300 font-semibold">04</span>
             <span className="text-zinc-600">//</span>
-            <span className="text-emerald-400">CURRICULUM VITAE</span>
-            <span className="text-zinc-600">//</span>
-            <span>VERIFIED CREDENTIALS</span>
+            <span className="text-emerald-400">{t.cv.eyebrow}</span>
           </div>
-          <h2 className="text-3xl sm:text-4xl md:text-5xl font-semibold tracking-tight text-zinc-100">
-            Curriculum Vitae & Credentials
+          <h2 className="text-3xl sm:text-4xl font-semibold tracking-tight text-zinc-100">
+            {t.cv.title}
           </h2>
-          <p className="text-zinc-400 text-sm sm:text-base max-w-2xl mt-3 leading-relaxed">
-            Dokumen resmi riwayat keahlian, pengalaman infrastruktur, proyek skala produksi, dan sertifikasi kejuruan TKJ Sultan Faiz Ar Rasyid.
+          <p className="text-zinc-400 text-sm max-w-xl mt-2 leading-relaxed">
+            {t.cv.description}
           </p>
         </div>
 
@@ -107,7 +104,7 @@ export function InteractiveCVSection({ customCv }: InteractiveCVSectionProps) {
                   : "text-zinc-400 hover:text-zinc-200"
               }`}
             >
-              ATS CLEAN
+              {t.cv.templates.ats}
             </button>
             <button
               onClick={() => setTemplate("silicon")}
@@ -117,7 +114,7 @@ export function InteractiveCVSection({ customCv }: InteractiveCVSectionProps) {
                   : "text-zinc-400 hover:text-zinc-200"
               }`}
             >
-              SILICON DARK
+              {t.cv.templates.silicon}
             </button>
             <button
               onClick={() => setTemplate("tkj")}
@@ -127,7 +124,7 @@ export function InteractiveCVSection({ customCv }: InteractiveCVSectionProps) {
                   : "text-zinc-400 hover:text-zinc-200"
               }`}
             >
-              TKJ SPEC-SHEET
+              {t.cv.templates.tkj}
             </button>
           </div>
 
@@ -137,7 +134,7 @@ export function InteractiveCVSection({ customCv }: InteractiveCVSectionProps) {
             className="flex items-center justify-center space-x-2 px-4 py-2 rounded-lg border border-emerald-500/30 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 font-mono text-xs font-semibold transition-all duration-150 shadow-lg"
           >
             <Printer className="w-3.5 h-3.5" strokeWidth={1.5} />
-            <span>DOWNLOAD / PRINT PDF</span>
+            <span>{t.cv.printBtn}</span>
           </button>
         </div>
       </div>
@@ -182,7 +179,7 @@ export function InteractiveCVSection({ customCv }: InteractiveCVSectionProps) {
               {/* Summary */}
               <div>
                 <h2 className="text-xs font-bold tracking-widest text-zinc-950 uppercase border-b border-zinc-300 pb-1 mb-2.5">
-                  Professional Summary
+                  {t.cv.atsSummary}
                 </h2>
                 <p className="text-zinc-700 text-xs sm:text-sm text-justify leading-relaxed">
                   {cv.personal.summary}
@@ -192,7 +189,7 @@ export function InteractiveCVSection({ customCv }: InteractiveCVSectionProps) {
               {/* Work Experience */}
               <div>
                 <h2 className="text-xs font-bold tracking-widest text-zinc-950 uppercase border-b border-zinc-300 pb-1 mb-4">
-                  Engineering & Technical Experience
+                  {t.cv.atsExperience}
                 </h2>
                 <div className="space-y-5">
                   {cv.experience.map((exp, idx) => (
@@ -218,7 +215,7 @@ export function InteractiveCVSection({ customCv }: InteractiveCVSectionProps) {
               {/* Key Projects */}
               <div>
                 <h2 className="text-xs font-bold tracking-widest text-zinc-950 uppercase border-b border-zinc-300 pb-1 mb-4">
-                  Production Systems & Projects
+                  {t.cv.atsProjects}
                 </h2>
                 <div className="space-y-4">
                   {cv.projects.map((proj, idx) => (
@@ -245,7 +242,7 @@ export function InteractiveCVSection({ customCv }: InteractiveCVSectionProps) {
               {/* Education */}
               <div>
                 <h2 className="text-xs font-bold tracking-widest text-zinc-950 uppercase border-b border-zinc-300 pb-1 mb-3">
-                  Formal Education
+                  {t.cv.atsEducation}
                 </h2>
                 {cv.education.map((edu, idx) => (
                   <div key={idx} className="space-y-1">
@@ -266,7 +263,7 @@ export function InteractiveCVSection({ customCv }: InteractiveCVSectionProps) {
               {/* Technical Skills */}
               <div>
                 <h2 className="text-xs font-bold tracking-widest text-zinc-950 uppercase border-b border-zinc-300 pb-1 mb-3">
-                  Core Skills & Technical Arsenal
+                  {t.cv.atsSkills}
                 </h2>
                 <div className="space-y-1.5 text-xs text-zinc-800">
                   {cv.skills.map((skillGroup, idx) => (
@@ -281,7 +278,7 @@ export function InteractiveCVSection({ customCv }: InteractiveCVSectionProps) {
               {/* Certifications */}
               <div>
                 <h2 className="text-xs font-bold tracking-widest text-zinc-950 uppercase border-b border-zinc-300 pb-1 mb-2">
-                  Certifications & Laboratory Verifications
+                  {t.cv.atsCerts}
                 </h2>
                 <div className="space-y-1 text-xs text-zinc-700">
                   {cv.certifications.map((cert, idx) => (
@@ -330,7 +327,7 @@ export function InteractiveCVSection({ customCv }: InteractiveCVSectionProps) {
               <div className="space-y-4">
                 <div className="flex items-center space-x-2 font-mono text-xs text-zinc-400 pb-2 border-b border-white/[0.06]">
                   <Layers className="w-3.5 h-3.5 text-emerald-400" strokeWidth={1.5} />
-                  <span className="uppercase font-semibold text-zinc-200">PRODUCTION EXPERIENCE</span>
+                  <span className="uppercase font-semibold text-zinc-200">{t.cv.siliconExperience}</span>
                 </div>
                 <div className="space-y-6">
                   {cv.experience.map((exp, idx) => (
@@ -357,7 +354,7 @@ export function InteractiveCVSection({ customCv }: InteractiveCVSectionProps) {
               <div className="space-y-4">
                 <div className="flex items-center space-x-2 font-mono text-xs text-zinc-400 pb-2 border-b border-white/[0.06]">
                   <Code2 className="w-3.5 h-3.5 text-emerald-400" strokeWidth={1.5} />
-                  <span className="uppercase font-semibold text-zinc-200">FEATURED SYSTEMS</span>
+                  <span className="uppercase font-semibold text-zinc-200">{t.cv.siliconProjects}</span>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   {cv.projects.map((proj, idx) => (
@@ -377,7 +374,7 @@ export function InteractiveCVSection({ customCv }: InteractiveCVSectionProps) {
 
               {/* Skills Badges */}
               <div className="space-y-3">
-                <span className="font-mono text-xs text-zinc-400 block uppercase font-semibold">SKILL ARSENAL</span>
+                <span className="font-mono text-xs text-zinc-400 block uppercase font-semibold">{t.cv.siliconSkills}</span>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                   {cv.skills.map((sg, idx) => (
                     <div key={idx} className="p-3 rounded border border-white/[0.04] bg-zinc-950/60 font-mono">
@@ -419,14 +416,14 @@ export function InteractiveCVSection({ customCv }: InteractiveCVSectionProps) {
 
               {/* Summary Spec */}
               <div className="border border-white/[0.08] p-4 rounded bg-zinc-950">
-                <span className="text-zinc-500 block text-[10px] mb-1">01 // ABSTRACT_AND_SUMMARY:</span>
+                <span className="text-zinc-500 block text-[10px] mb-1">{t.cv.tkjAbstract}</span>
                 <p className="text-zinc-300 text-xs">{cv.personal.summary}</p>
               </div>
 
               {/* Operational Experience Table */}
               <div className="border border-white/[0.08] rounded overflow-hidden">
                 <div className="bg-zinc-900 px-4 py-2 border-b border-white/[0.08] text-zinc-400 font-semibold text-[11px]">
-                  02 // DEPLOYED_PRODUCTION_INFRASTRUCTURE
+                  {t.cv.tkjExperience}
                 </div>
                 <div className="divide-y divide-white/[0.06]">
                   {cv.experience.map((exp, idx) => (
@@ -449,14 +446,14 @@ export function InteractiveCVSection({ customCv }: InteractiveCVSectionProps) {
               {/* Network & Infrastructure Protocols */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="p-4 border border-white/[0.08] rounded bg-zinc-950">
-                  <span className="text-amber-400 font-semibold block mb-2">03 // CORE_NETWORK_TOPOLOGY:</span>
+                  <span className="text-amber-400 font-semibold block mb-2">{t.cv.tkjNetwork}</span>
                   <p>• WireGuard kernel-accelerated VPN mesh</p>
                   <p>• Unbound recursive DNS-over-HTTPS</p>
                   <p>• MikroTik RouterOS & Cisco VLAN switching</p>
                   <p>• Stateful firewalling: iptables + UFW</p>
                 </div>
                 <div className="p-4 border border-white/[0.08] rounded bg-zinc-950">
-                  <span className="text-emerald-400 font-semibold block mb-2">04 // GAME_SERVER_TUNING:</span>
+                  <span className="text-emerald-400 font-semibold block mb-2">{t.cv.tkjGame}</span>
                   <p>• Purpur / Folia 20.00 TPS constant</p>
                   <p>• JVM Aikar G1GC garbage collection flags</p>
                   <p>• MariaDB async connection pooling</p>
@@ -466,9 +463,16 @@ export function InteractiveCVSection({ customCv }: InteractiveCVSectionProps) {
 
               {/* Education & Certifications */}
               <div className="p-4 border border-white/[0.08] rounded bg-zinc-950 space-y-2">
-                <span className="text-zinc-500 block text-[10px]">05 // ACADEMIC_TRACK_&_CERTS:</span>
-                <p><strong className="text-zinc-200">SMK Negeri:</strong> Grade 12 Teknik Komputer dan Jaringan (TKJ)</p>
-                <p><strong className="text-zinc-200">Certifications:</strong> MTCNA Curriculum, Linux Admin Competency, Purpur High-Performance Tuning.</p>
+                <span className="text-zinc-500 block text-[10px]">{t.cv.tkjAcademic}</span>
+                {cv.education.map((edu, idx) => (
+                  <p key={idx}>
+                    <strong className="text-zinc-200">{edu.institution}:</strong> {edu.degree} ({edu.period})
+                  </p>
+                ))}
+                <p>
+                  <strong className="text-zinc-200">Certifications:</strong>{" "}
+                  {cv.certifications.map((c) => `${c.name} (${c.year})`).join(", ")}.
+                </p>
               </div>
             </div>
           )}

@@ -250,6 +250,39 @@ export function validateAndRepairPortfolioData(input: unknown): ValidationReport
       : base.cv.skills,
   };
 
+  // 8. Sanitize Chapters
+  const chapters: Record<string, PortfolioData["chapters"][string]> = { ...base.chapters };
+  if (raw.chapters && typeof raw.chapters === "object") {
+    for (const key of Object.keys(base.chapters)) {
+      const ch = (raw.chapters as Record<string, any>)[key];
+      if (ch && typeof ch === "object") {
+        chapters[key] = {
+          number: sanitizeString(ch.number, base.chapters[key].number),
+          tag: sanitizeString(ch.tag, base.chapters[key].tag),
+          titleLeft: sanitizeString(ch.titleLeft, base.chapters[key].titleLeft),
+          titleRight: sanitizeString(ch.titleRight, base.chapters[key].titleRight),
+          subtitle: sanitizeString(ch.subtitle, base.chapters[key].subtitle),
+          kanji: sanitizeString(ch.kanji, base.chapters[key].kanji),
+        };
+      }
+    }
+  }
+
+  // 9. Sanitize System Specs
+  const systemSpecs =
+    Array.isArray(raw.systemSpecs) && raw.systemSpecs.length > 0
+      ? raw.systemSpecs.map((cat: any, idx: number) => ({
+          category: sanitizeString(cat?.category, `System Category ${idx + 1}`),
+          items: Array.isArray(cat?.items)
+            ? cat.items.map((item: any) => ({
+                key: sanitizeString(item?.key, "Parameter"),
+                value: sanitizeString(item?.value, "Nominal"),
+                ...(item?.badge ? { badge: sanitizeString(item.badge) } : {}),
+              }))
+            : [],
+        }))
+      : base.systemSpecs;
+
   const sanitizedData: PortfolioData = {
     identity,
     manifestoParagraphs,
@@ -257,14 +290,12 @@ export function validateAndRepairPortfolioData(input: unknown): ValidationReport
     technologies,
     domains,
     timeline,
-    chapters: raw.chapters || base.chapters,
+    chapters,
     cv,
     highlightKeywords: Array.isArray(raw.highlightKeywords)
       ? raw.highlightKeywords.map((k: unknown) => sanitizeString(k)).filter(Boolean)
       : base.highlightKeywords,
-    systemSpecs: Array.isArray(raw.systemSpecs) && raw.systemSpecs.length > 0
-      ? raw.systemSpecs
-      : base.systemSpecs,
+    systemSpecs,
   };
 
   return {

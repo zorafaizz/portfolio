@@ -54,16 +54,46 @@ function ensureDirectories() {
   }
 }
 
+function getDefaultAdminCredentials() {
+  return {
+    username: process.env.ADMIN_DEFAULT_USER?.trim() || "zora",
+    password: process.env.ADMIN_DEFAULT_PASS || "zoraadmin",
+  };
+}
+
+function timingSafeEqualsString(a: string, b: string): boolean {
+  const hashA = crypto.createHash("sha256").update(a).digest();
+  const hashB = crypto.createHash("sha256").update(b).digest();
+  return crypto.timingSafeEqual(hashA, hashB);
+}
+
+function sanitizeAssetPath(value: unknown, fallback: string): string {
+  if (typeof value !== "string") return fallback;
+  const trimmed = value.trim();
+  if (!trimmed) return fallback;
+  // Allow only relative public paths or https/http URLs
+  if (trimmed.startsWith("/") || /^https?:\/\//i.test(trimmed)) {
+    return trimmed;
+  }
+  return fallback;
+}
+
+function sanitizeHexColor(value: unknown, fallback: string): string {
+  if (typeof value !== "string") return fallback;
+  const trimmed = value.trim();
+  return /^#[0-9a-fA-F]{3,8}$/.test(trimmed) ? trimmed : fallback;
+}
+
 export function initializeStore(): CMSStoreData {
   ensureDirectories();
 
+  const defaults = getDefaultAdminCredentials();
   const salt = crypto.randomBytes(16).toString("hex");
-  // Default credentials: zora / zoraadmin
-  const passwordHash = hashPassword("zoraadmin", salt);
+  const passwordHash = hashPassword(defaults.password, salt);
 
   const initialData: CMSStoreData = {
     auth: {
-      username: "zora",
+      username: defaults.username,
       passwordHash,
       salt,
       sessions: [],
@@ -126,7 +156,10 @@ export function getCMSStore(): CMSStoreData {
 
 export function saveCMSStore(store: CMSStoreData, snapshotLabel?: string): boolean {
   ensureDirectories();
-  const tmpPath = path.join(DATA_DIR, `cms-store-${Date.now()}.tmp`);
+  const tmpPath = path.join(
+    DATA_DIR,
+    `cms-store-${Date.now()}-${crypto.randomBytes(4).toString("hex")}.tmp`
+  );
 
   try {
     const serialized = JSON.stringify(store, null, 2);
@@ -240,12 +273,13 @@ export function resetToDefaults(): { success: boolean; message: string } {
     // Create a snapshot of current state before wiping
     saveCMSStore(currentStore, "Pre-Reset Baseline Snapshot");
 
+    const defaults = getDefaultAdminCredentials();
     const salt = crypto.randomBytes(16).toString("hex");
-    const passwordHash = hashPassword("zoraadmin", salt);
+    const passwordHash = hashPassword(defaults.password, salt);
 
     const freshStore: CMSStoreData = {
       auth: {
-        username: "zora",
+        username: defaults.username,
         passwordHash,
         salt,
         sessions: [],
@@ -312,30 +346,38 @@ export function verifyCredentials(
   pass: string,
   clientKey = "default"
 ): { success: boolean; token?: string; error?: string; remainingSeconds?: number } {
-  const rateLimit = checkRateLimit(clientKey);
-  if (rateLimit.isLocked) {
+  const cleanUser = username.trim();
+  const ipKey = `ip:${clientKey}`;
+  const userKey = `user:${cleanUser.toLowerCase() || "empty"}`;
+
+  const ipLimit = checkRateLimit(ipKey);
+  if (ipLimit.isLocked) {
     return {
       success: false,
-      error: `Akun terkunci sementara karena percobaan berulang. Coba lagi dalam ${rateLimit.remainingSeconds} detik.`,
-      remainingSeconds: rateLimit.remainingSeconds,
+      error: `Akun terkunci sementara karena percobaan berulang. Coba lagi dalam ${ipLimit.remainingSeconds} detik.`,
+      remainingSeconds: ipLimit.remainingSeconds,
+    };
+  }
+
+  const userLimit = checkRateLimit(userKey);
+  if (userLimit.isLocked) {
+    return {
+      success: false,
+      error: `Akun terkunci sementara karena percobaan berulang. Coba lagi dalam ${userLimit.remainingSeconds} detik.`,
+      remainingSeconds: userLimit.remainingSeconds,
     };
   }
 
   const store = getCMSStore();
-  const cleanUser = username.trim();
 
-  // Timing-safe comparison using fixed 32-byte sha256 digests to prevent buffer length mismatch crashes
-  const userHashA = crypto.createHash("sha256").update(cleanUser).digest();
-  const userHashB = crypto.createHash("sha256").update(store.auth.username).digest();
-  const isUserMatch = crypto.timingSafeEqual(userHashA, userHashB);
-
+  const isUserMatch = timingSafeEqualsString(cleanUser, store.auth.username);
   const computedHash = hashPassword(pass, store.auth.salt);
-  const passHashA = crypto.createHash("sha256").update(computedHash).digest();
-  const passHashB = crypto.createHash("sha256").update(store.auth.passwordHash).digest();
-  const isPassMatch = crypto.timingSafeEqual(passHashA, passHashB);
+  const isPassMatch = timingSafeEqualsString(computedHash, store.auth.passwordHash);
 
   if (!isUserMatch || !isPassMatch) {
-    const fails = recordFailedAttempt(clientKey);
+    const ipFails = recordFailedAttempt(ipKey);
+    const userFails = recordFailedAttempt(userKey);
+    const fails = Math.max(ipFails, userFails);
     const attemptsLeft = Math.max(0, 5 - fails);
     return {
       success: false,
@@ -346,7 +388,8 @@ export function verifyCredentials(
   }
 
   // Clear failures on success
-  clearRateLimit(clientKey);
+  clearRateLimit(ipKey);
+  clearRateLimit(userKey);
 
   const token = crypto.randomBytes(32).toString("hex");
   store.auth.sessions.push(token);
@@ -362,7 +405,7 @@ export function verifyCredentials(
 export function verifySessionToken(token: string | undefined): boolean {
   if (!token) return false;
   const store = getCMSStore();
-  return store.auth.sessions.includes(token);
+  return store.auth.sessions.some((t) => timingSafeEqualsString(t, token));
 }
 
 export function revokeSessionToken(token: string | undefined): void {
@@ -380,7 +423,7 @@ export function updateCredentials(
   const store = getCMSStore();
   const currentHash = hashPassword(currentPass, store.auth.salt);
 
-  if (currentHash !== store.auth.passwordHash) {
+  if (!timingSafeEqualsString(currentHash, store.auth.passwordHash)) {
     return { success: false, message: "Password saat ini tidak cocok." };
   }
 
@@ -418,8 +461,21 @@ export function updateCMSPortfolioData(
 
 export function updateCMSAssets(newAssets: Partial<CMSStoreData["assets"]>): boolean {
   const store = getCMSStore();
-  store.assets = { ...store.assets, ...newAssets };
+  store.assets = {
+    heroBg: sanitizeAssetPath(newAssets.heroBg, store.assets.heroBg),
+    xRayPortrait: sanitizeAssetPath(newAssets.xRayPortrait, store.assets.xRayPortrait),
+    cvPhoto: sanitizeAssetPath(newAssets.cvPhoto, store.assets.cvPhoto),
+    accentColor: sanitizeHexColor(newAssets.accentColor, store.assets.accentColor),
+  };
   return saveCMSStore(store, "Theme Assets Updated");
+}
+
+export function getPublicCMSContent(): { data: PortfolioData; assets: CMSStoreData["assets"] } {
+  const store = getCMSStore();
+  return {
+    data: store.data,
+    assets: store.assets,
+  };
 }
 
 // -----------------------------------------------------------------

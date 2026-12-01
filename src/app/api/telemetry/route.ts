@@ -1,34 +1,38 @@
 import { NextResponse } from "next/server";
-import { PORTFOLIO_DATA } from "@/lib/portfolio-data";
+import { getPublicCMSContent } from "@/lib/cms-server";
+
+export const dynamic = "force-dynamic";
 
 export async function GET() {
+  const { data } = getPublicCMSContent();
+
   const telemetryResponse = {
     timestamp: new Date().toISOString(),
-    status: "SYSTEMS_NOMINAL",
+    status: data.identity.telemetry.status || "SYSTEMS_NOMINAL",
     host: "Linux x86_64",
-    tps: "20.00 / 20.00",
-    uptime: "99.98%",
-    identity: PORTFOLIO_DATA.identity,
-    technologies: PORTFOLIO_DATA.technologies.map((t) => ({
+    tps: data.identity.telemetry.currentTPS || "20.00 / 20.00",
+    uptime: data.identity.telemetry.uptime || "99.98%",
+    identity: data.identity,
+    technologies: data.technologies.map((t) => ({
       name: t.name,
       category: t.category,
       proficiency: t.proficiency,
       spec: t.spec,
     })),
-    domains: PORTFOLIO_DATA.domains.map((d) => ({
+    domains: data.domains.map((d) => ({
       number: d.number,
       title: d.title,
       subtitle: d.subtitle,
       architecture: d.architecture,
     })),
-    timeline: PORTFOLIO_DATA.timeline,
-    systemSpecs: PORTFOLIO_DATA.systemSpecs,
+    timeline: data.timeline,
+    systemSpecs: data.systemSpecs,
   };
 
   return NextResponse.json(telemetryResponse, {
     status: 200,
     headers: {
-      "Cache-Control": "public, s-maxage=60, stale-while-revalidate=120",
+      "Cache-Control": "no-store",
       "Content-Type": "application/json",
     },
   });

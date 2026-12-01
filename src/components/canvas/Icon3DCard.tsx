@@ -3,6 +3,8 @@
 import React, { useEffect, useRef, useState, useCallback } from "react";
 import * as THREE from "three";
 import { TechItem } from "@/lib/portfolio-data";
+import { useLanguage } from "@/lib/i18n";
+import { buildTechIconGroup } from "@/components/canvas/tech-3d-icons";
 import { Cpu, CheckCircle2 } from "lucide-react";
 
 interface Icon3DCardProps {
@@ -11,6 +13,7 @@ interface Icon3DCardProps {
 }
 
 export function Icon3DCard({ item, index }: Icon3DCardProps) {
+  const { t } = useLanguage();
   const cardRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [glareStyle, setGlareStyle] = useState<React.CSSProperties>({});
@@ -25,12 +28,12 @@ export function Icon3DCard({ item, index }: Icon3DCardProps) {
     let renderer: THREE.WebGLRenderer | null = null;
     let scene: THREE.Scene | null = null;
     let camera: THREE.PerspectiveCamera | null = null;
-    let meshGroup: THREE.Group | null = null;
+    let builtIcon: ReturnType<typeof buildTechIconGroup> | null = null;
 
     try {
       scene = new THREE.Scene();
-      camera = new THREE.PerspectiveCamera(45, 1, 0.1, 100);
-      camera.position.z = 3.6;
+      camera = new THREE.PerspectiveCamera(42, 1, 0.1, 100);
+      camera.position.z = 3.7;
 
       const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
       renderer = new THREE.WebGLRenderer({
@@ -42,80 +45,56 @@ export function Icon3DCard({ item, index }: Icon3DCardProps) {
       renderer.setPixelRatio(dpr);
       renderer.setSize(120, 120, false);
 
-      meshGroup = new THREE.Group();
-      scene.add(meshGroup);
-
-      // Lighting
-      const ambientLight = new THREE.AmbientLight(0xffffff, 1.2);
+      // Studio 3-point lighting for crisp metallic/logo reflections
+      const ambientLight = new THREE.AmbientLight(0xffffff, 1.5);
       scene.add(ambientLight);
 
-      const dirLight = new THREE.DirectionalLight(0xffffff, 2.5);
-      dirLight.position.set(5, 5, 5);
+      const dirLight = new THREE.DirectionalLight(0xffffff, 2.2);
+      dirLight.position.set(4, 5, 6);
       scene.add(dirLight);
+
+      const rimLight = new THREE.DirectionalLight(0x94a3b8, 1.1);
+      rimLight.position.set(-4, -3, -4);
+      scene.add(rimLight);
 
       const pointLight = new THREE.PointLight(
         new THREE.Color(item.color || "#10b981"),
-        3.0,
+        2.0,
         10
       );
-      pointLight.position.set(-2, -2, 2);
+      pointLight.position.set(-2, -2, 3);
       scene.add(pointLight);
 
-      // Procedural metallic geometry based on tech item
-      let geom: THREE.BufferGeometry;
-      const mat = new THREE.MeshStandardMaterial({
-        color: new THREE.Color(item.color || "#e4e4e7"),
-        metalness: 0.85,
-        roughness: 0.25,
-        wireframe: false,
-      });
+      builtIcon = buildTechIconGroup(item.id, item.name, item.color);
+      scene.add(builtIcon.group);
 
-      const wireMat = new THREE.MeshBasicMaterial({
-        color: 0xffffff,
-        wireframe: true,
-        transparent: true,
-        opacity: 0.2,
-      });
+      let isTabVisible = !document.hidden;
+      let isInViewport = true;
 
-      switch (item.id) {
-        case "javascript":
-          geom = new THREE.IcosahedronGeometry(1.05, 0);
-          break;
-        case "nodejs":
-          geom = new THREE.CylinderGeometry(0.9, 0.9, 0.8, 6);
-          break;
-        case "rust":
-          geom = new THREE.TorusKnotGeometry(0.7, 0.22, 64, 8, 2, 3);
-          break;
-        case "java":
-          geom = new THREE.OctahedronGeometry(1.0, 0);
-          break;
-        case "python":
-          geom = new THREE.TorusGeometry(0.8, 0.28, 16, 32);
-          break;
-        default:
-          geom = new THREE.DodecahedronGeometry(1.0, 0);
-          break;
-      }
-
-      const mainMesh = new THREE.Mesh(geom, mat);
-      const wireMesh = new THREE.Mesh(geom, wireMat);
-      meshGroup.add(mainMesh);
-      meshGroup.add(wireMesh);
-
-      let isVisible = true;
       const onVisibility = () => {
-        isVisible = !document.hidden;
+        isTabVisible = !document.hidden;
       };
       document.addEventListener("visibilitychange", onVisibility);
 
+      let observer: IntersectionObserver | null = null;
+      if (cardRef.current && typeof IntersectionObserver !== "undefined") {
+        observer = new IntersectionObserver(
+          (entries) => {
+            isInViewport = entries[0]?.isIntersecting ?? true;
+          },
+          { threshold: 0.05 }
+        );
+        observer.observe(cardRef.current);
+      }
+
       const render = (time: number) => {
         animFrame = requestAnimationFrame(render);
-        if (!isVisible || !meshGroup || !renderer || !scene || !camera) return;
+        if (!isTabVisible || !isInViewport || !builtIcon || !renderer || !scene || !camera) return;
 
         const t = time * 0.001;
-        meshGroup.rotation.x = t * 0.6 + index * 0.3;
-        meshGroup.rotation.y = t * 0.8 + index * 0.2;
+        // Upright showcase turntable spin + subtle breathing tilt so brand logos stay recognizable
+        builtIcon.group.rotation.y = t * 0.85 + index * 0.45;
+        builtIcon.group.rotation.x = Math.sin(t * 1.1 + index) * 0.14;
 
         renderer.render(scene, camera);
       };
@@ -125,9 +104,8 @@ export function Icon3DCard({ item, index }: Icon3DCardProps) {
       return () => {
         cancelAnimationFrame(animFrame);
         document.removeEventListener("visibilitychange", onVisibility);
-        if (geom) geom.dispose();
-        if (mat) mat.dispose();
-        if (wireMat) wireMat.dispose();
+        if (observer) observer.disconnect();
+        if (builtIcon) builtIcon.dispose();
         if (renderer) renderer.dispose();
       };
     } catch {
@@ -226,7 +204,7 @@ export function Icon3DCard({ item, index }: Icon3DCardProps) {
 
         <div>
           <div className="flex justify-between items-center text-[11px] font-mono mb-1">
-            <span className="text-zinc-500">INDEXED_PROFICIENCY</span>
+            <span className="text-zinc-500">{t.arsenal.proficiencyLabel}</span>
             <span className="text-zinc-300 font-medium">{item.proficiency}%</span>
           </div>
           <div className="w-full h-1 bg-zinc-800 rounded-full overflow-hidden">

@@ -4,8 +4,16 @@ import React, { useEffect, useState, useRef, useCallback } from "react";
 import * as THREE from "three";
 import gsap from "gsap";
 import { Terminal, Radio, X } from "lucide-react";
+import { PORTFOLIO_DATA, PortfolioData } from "@/lib/portfolio-data";
+import { useLanguage } from "@/lib/i18n";
 
-export function AnimeIntroPreloader() {
+interface AnimeIntroPreloaderProps {
+  identity?: PortfolioData["identity"];
+}
+
+export function AnimeIntroPreloader({ identity: customIdentity }: AnimeIntroPreloaderProps) {
+  const identity = customIdentity || PORTFOLIO_DATA.identity;
+  const { t } = useLanguage();
   const [isVisible, setIsVisible] = useState(false);
   const [progress, setProgress] = useState(0);
   const [bootLog, setBootLog] = useState<string>("SYSTEM_IDLE");
@@ -44,14 +52,12 @@ export function AnimeIntroPreloader() {
 
     tlRef.current = tl;
 
-    // Timeline logs
+    // Timeline logs (snappy ~2.3s total boot sequence)
     const logs = [
-      "INITIALIZING TKJ-KERNEL 6.8 // x86_64_SMP",
+      `INITIALIZING ${identity.telemetry.kernel || "TKJ-KERNEL 6.8"} // x86_64`,
       "CONSTRUCTING 3D PARTICLE CELESTIAL DRAGON POINT CLOUD",
-      "NEURAL MESH INTEGRATION // OPTICAL SENSORS SYNCHRONIZED",
       "WIREGUARD_TUNNEL: wg0 INTERFACE UP [ChaCha20]",
-      "ASCENDING DRAGON FLIGHT VECTOR: EPSILON-7",
-      "SYSTEM_READY // SULTAN FAIZ AR RASYID",
+      `SYSTEM_READY // ${identity.name.toUpperCase()}`,
     ];
 
     logs.forEach((log, i) => {
@@ -60,53 +66,53 @@ export function AnimeIntroPreloader() {
       }, i * 0.35);
     });
 
-    // Percentage counter (0 to 100%) from 1.2s to 3.8s
+    // Percentage counter (0 to 100%) from 0.2s to 1.5s
     const progressObj = { val: 0 };
     tl.to(
       progressObj,
       {
         val: 100,
-        duration: 2.6,
+        duration: 1.3,
         ease: "power2.inOut",
         onUpdate: () => {
           setProgress(Math.round(progressObj.val));
         },
       },
-      1.2
+      0.2
     );
 
     // Title lockup reveal
     if (titleLockup) {
       tl.fromTo(
         titleLockup,
-        { scale: 0.85, opacity: 0, y: 30 },
-        { scale: 1, opacity: 1, y: 0, duration: 0.6, ease: "power3.out" },
-        3.2
+        { scale: 0.9, opacity: 0, y: 20 },
+        { scale: 1, opacity: 1, y: 0, duration: 0.45, ease: "power3.out" },
+        1.0
       );
     }
 
-    // 4.8s - 5.6s: Mecha Shutter Doors Open
+    // 1.7s - 2.25s: Mecha Shutter Doors Open
     if (topDoor && bottomDoor) {
       tl.to(
         topDoor,
         {
           yPercent: -100,
-          duration: 0.8,
+          duration: 0.55,
           ease: "expo.inOut",
         },
-        4.8
+        1.7
       );
       tl.to(
         bottomDoor,
         {
           yPercent: 100,
-          duration: 0.8,
+          duration: 0.55,
           ease: "expo.inOut",
         },
-        4.8
+        1.7
       );
     }
-  }, []);
+  }, [identity.name, identity.telemetry.kernel]);
 
   const skipIntro = useCallback(() => {
     if (tlRef.current) tlRef.current.kill();
@@ -134,13 +140,17 @@ export function AnimeIntroPreloader() {
   }, []);
 
   useEffect(() => {
+    const prefersReducedMotion =
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
     try {
       const seen = sessionStorage.getItem("portfolio_intro_seen");
-      if (!seen) {
+      if (!seen && !prefersReducedMotion) {
         startIntro();
       }
     } catch {
-      startIntro();
+      if (!prefersReducedMotion) startIntro();
     }
 
     const handleReplay = () => startIntro();
@@ -484,23 +494,15 @@ export function AnimeIntroPreloader() {
         className="absolute top-0 left-0 right-0 h-1/2 bg-[#08080a]/90 backdrop-blur-md border-b border-emerald-500/25 z-20 flex flex-col justify-between p-6 will-change-transform shadow-2xl"
       >
         <div className="flex items-center justify-between text-xs text-zinc-500">
-          <div className="flex items-center space-x-3">
-            <span className="inline-flex items-center space-x-1.5 px-2.5 py-0.5 rounded border border-emerald-500/30 bg-emerald-500/10 text-emerald-400">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-              <span>3D_PARTICLE_CELESTIAL_DRAGON // ASCENDING</span>
-            </span>
-            <span className="text-zinc-600">//</span>
-            <span className="text-zinc-300 font-medium">神龍顕現 // 空間起動</span>
-          </div>
+          <span className="inline-flex items-center space-x-1.5 px-2.5 py-0.5 rounded border border-emerald-500/30 bg-emerald-500/10 text-emerald-400">
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+            <span>{t.preloader.badge}</span>
+          </span>
 
           <div className="text-[11px] text-zinc-500 hidden sm:flex items-center space-x-2">
             <Radio className="w-3.5 h-3.5 text-emerald-400" strokeWidth={1.5} />
-            <span>SPECTRAL POINT CLOUD [4,800 VERTICES]</span>
+            <span>SYSTEM_BOOT</span>
           </div>
-        </div>
-
-        <div className="text-right text-[11px] text-zinc-500 tracking-widest font-light">
-          軌道上昇シーケンス実行中 // 神経接続確立
         </div>
       </div>
 
@@ -523,7 +525,7 @@ export function AnimeIntroPreloader() {
             onClick={skipIntro}
             className="flex items-center space-x-1.5 px-3 py-1.5 rounded border border-white/[0.12] bg-zinc-900/90 hover:bg-zinc-800 text-zinc-200 text-xs transition-colors shadow-lg cursor-pointer"
           >
-            <span>LEWATI INTRO // ESC</span>
+            <span>{t.preloader.skip}</span>
             <X className="w-3.5 h-3.5 text-zinc-400" strokeWidth={1.5} />
           </button>
         </div>
@@ -540,14 +542,14 @@ export function AnimeIntroPreloader() {
 
         <div ref={titleLockupRef} className="text-center mt-6 space-y-2">
           <h2 className="text-2xl sm:text-4xl md:text-5xl font-semibold tracking-tighter text-zinc-100">
-            SULTAN FAIZ AR RASYID
+            {identity.name.toUpperCase()}
           </h2>
-          <div className="flex items-center justify-center space-x-3 text-xs sm:text-sm font-mono text-zinc-400">
-            <span className="text-emerald-400 font-medium">SYSTEMS ARCHITECT</span>
+          <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-xs sm:text-sm font-mono text-zinc-400">
+            <span className="text-emerald-400 font-medium">{t.preloader.architectTag}</span>
             <span className="text-zinc-600">//</span>
-            <span>GRADE 12 SMK TKJ</span>
+            <span>{identity.education.fieldCode}</span>
             <span className="text-zinc-600">//</span>
-            <span className="text-zinc-300">20.0 TPS CORE</span>
+            <span className="text-zinc-300">{identity.telemetry.currentTPS}</span>
           </div>
         </div>
 

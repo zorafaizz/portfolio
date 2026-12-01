@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
+import { useLanguage } from "@/lib/i18n";
 import { X, Server, Cpu, Shield, Database, Terminal, CheckCircle2, Sliders } from "lucide-react";
 
 interface MinecraftSpecModalProps {
@@ -9,12 +10,28 @@ interface MinecraftSpecModalProps {
 }
 
 export function MinecraftSpecModal({ isOpen, onClose }: MinecraftSpecModalProps) {
+  const { t } = useLanguage();
   const [activeTab, setActiveTab] = useState<"smp" | "vanilla" | "oneblock" | "jvm" | "plugins">("vanilla");
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [isOpen, onClose]);
 
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in duration-200">
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in duration-200"
+      onClick={onClose}
+      role="dialog"
+      aria-modal="true"
+      aria-label="Minecraft Server Architecture Inspector"
+    >
       <div
         className="relative w-full max-w-4xl max-h-[90vh] flex flex-col rounded-xl border border-white/[0.12] bg-[#0c0c0e] shadow-2xl text-zinc-100 overflow-hidden"
         onClick={(e) => e.stopPropagation()}
@@ -25,13 +42,13 @@ export function MinecraftSpecModal({ isOpen, onClose }: MinecraftSpecModalProps)
             <Server className="w-4 h-4 text-emerald-400" strokeWidth={1.5} />
             <div>
               <div className="flex items-center space-x-2">
-                <span className="font-semibold text-sm">MINECRAFT SERVER ARCHITECTURE INSPECTOR</span>
+                <span className="font-semibold text-sm">{t.minecraftModal.title}</span>
                 <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-                  20.00 TPS CONSTANT
+                  {t.minecraftModal.tpsBadge}
                 </span>
               </div>
               <p className="font-mono text-[11px] text-zinc-400">
-                Production-grade configuration tuning by Sultan Faiz Ar Rasyid
+                {t.minecraftModal.subtitle}
               </p>
             </div>
           </div>
@@ -55,7 +72,7 @@ export function MinecraftSpecModal({ isOpen, onClose }: MinecraftSpecModalProps)
             }`}
           >
             <Cpu className="w-3.5 h-3.5" strokeWidth={1.5} />
-            <span>VANILLA 20.0 TPS (PURPUR/FOLIA)</span>
+            <span>{t.minecraftModal.tabs.vanilla}</span>
           </button>
           <button
             onClick={() => setActiveTab("smp")}
@@ -66,7 +83,7 @@ export function MinecraftSpecModal({ isOpen, onClose }: MinecraftSpecModalProps)
             }`}
           >
             <Shield className="w-3.5 h-3.5" strokeWidth={1.5} />
-            <span>SMP FULL-CONFIG</span>
+            <span>{t.minecraftModal.tabs.smp}</span>
           </button>
           <button
             onClick={() => setActiveTab("oneblock")}
@@ -77,7 +94,7 @@ export function MinecraftSpecModal({ isOpen, onClose }: MinecraftSpecModalProps)
             }`}
           >
             <Sliders className="w-3.5 h-3.5" strokeWidth={1.5} />
-            <span>ONE-BLOCK PROGRESSION</span>
+            <span>{t.minecraftModal.tabs.oneblock}</span>
           </button>
           <button
             onClick={() => setActiveTab("jvm")}
@@ -88,7 +105,7 @@ export function MinecraftSpecModal({ isOpen, onClose }: MinecraftSpecModalProps)
             }`}
           >
             <Terminal className="w-3.5 h-3.5" strokeWidth={1.5} />
-            <span>JVM AIKAR FLAGS</span>
+            <span>{t.minecraftModal.tabs.jvm}</span>
           </button>
           <button
             onClick={() => setActiveTab("plugins")}
@@ -99,7 +116,7 @@ export function MinecraftSpecModal({ isOpen, onClose }: MinecraftSpecModalProps)
             }`}
           >
             <Database className="w-3.5 h-3.5" strokeWidth={1.5} />
-            <span>PLUGIN HIERARCHY</span>
+            <span>{t.minecraftModal.tabs.plugins}</span>
           </button>
         </div>
 
@@ -329,12 +346,12 @@ export function MinecraftSpecModal({ isOpen, onClose }: MinecraftSpecModalProps)
 
         {/* Modal Footer */}
         <div className="px-6 py-4 border-t border-white/[0.08] bg-zinc-950/80 flex items-center justify-between text-xs font-mono text-zinc-500">
-          <span>STATUS: AUDITED WITH SPARK PROFILER</span>
+          <span>{t.minecraftModal.statusFooter}</span>
           <button
             onClick={onClose}
             className="px-4 py-1.5 rounded-lg border border-white/[0.12] bg-zinc-800 hover:bg-zinc-700 text-zinc-100 font-medium transition-colors"
           >
-            Tutup Inspektor
+            {t.minecraftModal.closeBtn}
           </button>
         </div>
       </div>

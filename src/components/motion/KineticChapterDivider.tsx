@@ -4,14 +4,16 @@ import React, { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { PORTFOLIO_DATA, ChapterDividerData } from "@/lib/portfolio-data";
-import { Compass, ArrowRight, Zap, Layers, GitCommit, FileText, Activity } from "lucide-react";
+import { Zap, Layers, GitCommit, FileText, Activity, ArrowRight } from "lucide-react";
 
 interface KineticChapterDividerProps {
   chapterKey: keyof typeof PORTFOLIO_DATA.chapters;
+  chapters?: Record<string, ChapterDividerData>;
 }
 
-export function KineticChapterDivider({ chapterKey }: KineticChapterDividerProps) {
-  const chapter: ChapterDividerData = PORTFOLIO_DATA.chapters[chapterKey];
+export function KineticChapterDivider({ chapterKey, chapters }: KineticChapterDividerProps) {
+  const chapter: ChapterDividerData =
+    (chapters && chapters[chapterKey]) || PORTFOLIO_DATA.chapters[chapterKey];
   const sectionRef = useRef<HTMLDivElement | null>(null);
   const element1Ref = useRef<HTMLDivElement | null>(null);
   const element2Ref = useRef<HTMLDivElement | null>(null);
@@ -29,16 +31,19 @@ export function KineticChapterDivider({ chapterKey }: KineticChapterDividerProps
 
     if (!section || !el1 || !el2 || !num) return;
 
+    const prefersReduced =
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (prefersReduced) return;
+
     const ctx = gsap.context(() => {
-      // -----------------------------------------------------------------
       // STYLE 1: ARSENAL // CYBERNETIC MAGNETIC GLITCH SLICE
-      // -----------------------------------------------------------------
       if (chapterKey === "arsenal") {
         const tl = gsap.timeline({
           scrollTrigger: {
             trigger: section,
             start: "top top",
-            end: "+=130%",
+            end: "+=110%",
             pin: true,
             scrub: 0.5,
             anticipatePin: 1,
@@ -47,20 +52,20 @@ export function KineticChapterDivider({ chapterKey }: KineticChapterDividerProps
 
         tl.fromTo(
           el1,
-          { xPercent: 40, skewX: -12, opacity: 0.3 },
-          { xPercent: -30, skewX: 0, opacity: 1, ease: "power2.out" },
+          { xPercent: 35, skewX: -12, opacity: 0.3 },
+          { xPercent: -18, skewX: 0, opacity: 1, ease: "power2.out" },
           0
         )
           .fromTo(
             el2,
-            { xPercent: -40, skewX: 12, opacity: 0.3 },
-            { xPercent: 30, skewX: 0, opacity: 1, ease: "power2.out" },
+            { xPercent: -35, skewX: 12, opacity: 0.3 },
+            { xPercent: 18, skewX: 0, opacity: 1, ease: "power2.out" },
             0
           )
           .fromTo(
             num,
             { scale: 0.7, opacity: 0.15, filter: "blur(8px)" },
-            { scale: 1.25, opacity: 0.9, filter: "blur(0px)", ease: "none" },
+            { scale: 1.2, opacity: 0.9, filter: "blur(0px)", ease: "none" },
             0
           )
           .fromTo(
@@ -71,37 +76,35 @@ export function KineticChapterDivider({ chapterKey }: KineticChapterDividerProps
           );
       }
 
-      // -----------------------------------------------------------------
-      // STYLE 2: DOMAINS // 3D ISOMETRIC DEPTH TUNNEL (SCALE-THROUGH)
-      // -----------------------------------------------------------------
+      // STYLE 2: DOMAINS // 3D ISOMETRIC DEPTH TUNNEL
       else if (chapterKey === "domains") {
         const tl = gsap.timeline({
           scrollTrigger: {
             trigger: section,
             start: "top top",
-            end: "+=140%",
+            end: "+=115%",
             pin: true,
-            scrub: 0.6,
+            scrub: 0.55,
             anticipatePin: 1,
           },
         });
 
         tl.fromTo(
           num,
-          { scale: 3.2, z: 400, opacity: 0.1 },
+          { scale: 3.0, z: 350, opacity: 0.1 },
           { scale: 0.95, z: 0, opacity: 0.85, ease: "power3.out" },
           0
         )
           .fromTo(
             el1,
-            { scale: 0.4, yPercent: 60, opacity: 0 },
-            { scale: 1.05, yPercent: -15, opacity: 1, ease: "power2.out" },
+            { scale: 0.45, yPercent: 55, opacity: 0 },
+            { scale: 1.04, yPercent: -12, opacity: 1, ease: "power2.out" },
             0
           )
           .fromTo(
             el2,
-            { scale: 0.5, yPercent: -60, opacity: 0 },
-            { scale: 1.0, yPercent: 15, opacity: 1, ease: "power2.out" },
+            { scale: 0.55, yPercent: -55, opacity: 0 },
+            { scale: 1.0, yPercent: 12, opacity: 1, ease: "power2.out" },
             0
           )
           .fromTo(
@@ -112,15 +115,13 @@ export function KineticChapterDivider({ chapterKey }: KineticChapterDividerProps
           );
       }
 
-      // -----------------------------------------------------------------
-      // STYLE 3: TIMELINE // MECHANICAL GUILLOTINE DROP & SCANNING
-      // -----------------------------------------------------------------
+      // STYLE 3: TIMELINE // MECHANICAL DROP & SCANNING
       else if (chapterKey === "timeline") {
         const tl = gsap.timeline({
           scrollTrigger: {
             trigger: section,
             start: "top top",
-            end: "+=130%",
+            end: "+=110%",
             pin: true,
             scrub: 0.5,
             anticipatePin: 1,
@@ -129,13 +130,13 @@ export function KineticChapterDivider({ chapterKey }: KineticChapterDividerProps
 
         tl.fromTo(
           el1,
-          { yPercent: -100, opacity: 0 },
+          { yPercent: -90, opacity: 0 },
           { yPercent: 0, opacity: 1, ease: "bounce.out" },
           0
         )
           .fromTo(
             el2,
-            { yPercent: 100, opacity: 0 },
+            { yPercent: 90, opacity: 0 },
             { yPercent: 0, opacity: 1, ease: "power3.out" },
             0.1
           )
@@ -153,15 +154,13 @@ export function KineticChapterDivider({ chapterKey }: KineticChapterDividerProps
           );
       }
 
-      // -----------------------------------------------------------------
       // STYLE 4: CV // ARCHITECTURAL BLUEPRINT CURTAIN & DIAGONAL SHEAR
-      // -----------------------------------------------------------------
       else if (chapterKey === "cv") {
         const tl = gsap.timeline({
           scrollTrigger: {
             trigger: section,
             start: "top top",
-            end: "+=130%",
+            end: "+=110%",
             pin: true,
             scrub: 0.5,
             anticipatePin: 1,
@@ -170,19 +169,19 @@ export function KineticChapterDivider({ chapterKey }: KineticChapterDividerProps
 
         tl.fromTo(
           el1,
-          { skewY: -8, xPercent: -20, opacity: 0.4 },
-          { skewY: 0, xPercent: 10, opacity: 1, ease: "power2.out" },
+          { skewY: -8, xPercent: -18, opacity: 0.4 },
+          { skewY: 0, xPercent: 8, opacity: 1, ease: "power2.out" },
           0
         )
           .fromTo(
             el2,
-            { skewY: 8, xPercent: 20, opacity: 0.4 },
-            { skewY: 0, xPercent: -10, opacity: 1, ease: "power2.out" },
+            { skewY: 8, xPercent: 18, opacity: 0.4 },
+            { skewY: 0, xPercent: -8, opacity: 1, ease: "power2.out" },
             0
           )
           .fromTo(
             num,
-            { scaleX: 0.5, letterSpacing: "0.4em" },
+            { scaleX: 0.5, letterSpacing: "0.35em" },
             { scaleX: 1.1, letterSpacing: "-0.05em", opacity: 0.85, ease: "power2.out" },
             0
           )
@@ -194,15 +193,13 @@ export function KineticChapterDivider({ chapterKey }: KineticChapterDividerProps
           );
       }
 
-      // -----------------------------------------------------------------
-      // STYLE 5: SPECS // MATRIX TELEMETRY CASCADE & VARIABLE EXPANSION
-      // -----------------------------------------------------------------
+      // STYLE 5: SPECS // MATRIX CASCADE & VARIABLE EXPANSION
       else {
         const tl = gsap.timeline({
           scrollTrigger: {
             trigger: section,
             start: "top top",
-            end: "+=120%",
+            end: "+=100%",
             pin: true,
             scrub: 0.5,
             anticipatePin: 1,
@@ -211,13 +208,13 @@ export function KineticChapterDivider({ chapterKey }: KineticChapterDividerProps
 
         tl.fromTo(
           el1,
-          { letterSpacing: "0.3em", filter: "blur(12px)", opacity: 0 },
+          { letterSpacing: "0.25em", filter: "blur(10px)", opacity: 0 },
           { letterSpacing: "-0.03em", filter: "blur(0px)", opacity: 1, ease: "power2.out" },
           0
         )
           .fromTo(
             el2,
-            { letterSpacing: "0.2em", filter: "blur(10px)", opacity: 0 },
+            { letterSpacing: "0.18em", filter: "blur(8px)", opacity: 0 },
             { letterSpacing: "0.02em", filter: "blur(0px)", opacity: 1, ease: "power2.out" },
             0.15
           )
@@ -253,38 +250,27 @@ export function KineticChapterDivider({ chapterKey }: KineticChapterDividerProps
   return (
     <div
       ref={sectionRef}
-      className="relative w-full h-[85vh] flex flex-col justify-between overflow-hidden bg-[#09090b] border-y border-white/[0.08] select-none"
+      className="relative w-full h-[80vh] flex flex-col justify-between overflow-hidden bg-[#09090b] border-y border-white/[0.08] select-none"
     >
-      {/* Background Graphic Kanji */}
-      <div className="absolute inset-0 pointer-events-none flex items-center justify-center overflow-hidden opacity-[0.035]">
-        <span className="font-mono text-[24vw] font-black text-white tracking-widest select-none">
-          {chapter.kanji.split("//")[0].trim()}
-        </span>
-      </div>
-
       {/* Dynamic Laser Beam / Scanline */}
       <div
         ref={laserRef}
         className="absolute w-[2px] h-full top-0 bg-gradient-to-b from-transparent via-emerald-400 to-transparent pointer-events-none shadow-[0_0_16px_rgba(16,185,129,0.8)] z-10"
       />
 
-      {/* Top Telemetry Header Bar */}
+      {/* Top Header */}
       <div className="relative z-20 w-full px-8 pt-8 max-w-7xl mx-auto flex items-center justify-between font-mono text-xs text-zinc-500">
-        <div className="flex items-center space-x-3">
+        <div className="flex items-center space-x-2.5">
           {getChapterIcon()}
           <span className="text-zinc-200 font-semibold tracking-wider">CHAPTER {chapter.number}</span>
-          <span className="text-zinc-600">//</span>
-          <span className="text-emerald-400 font-medium">{chapter.tag}</span>
-        </div>
-        <div className="flex items-center space-x-2 text-[11px] text-zinc-400">
-          <Compass className="w-3.5 h-3.5 text-zinc-400" strokeWidth={1.5} />
-          <span>{chapter.kanji}</span>
         </div>
       </div>
 
       {/* Center Kinetic Giant Typography */}
-      <div className="relative z-20 w-full my-auto flex flex-col items-center justify-center overflow-hidden py-6" style={{ perspective: "1000px" }}>
-        {/* Giant Monolithic Number Backdrop */}
+      <div
+        className="relative z-20 w-full my-auto flex flex-col items-center justify-center overflow-hidden py-6"
+        style={{ perspective: "1000px" }}
+      >
         <div
           ref={numberRef}
           className="absolute font-mono text-[25vw] font-black text-zinc-900/90 tracking-tighter select-none pointer-events-none will-change-transform"
@@ -292,35 +278,24 @@ export function KineticChapterDivider({ chapterKey }: KineticChapterDividerProps
           {chapter.number}
         </div>
 
-        {/* Upper Heading Element */}
-        <div
-          ref={element1Ref}
-          className="w-full text-center whitespace-nowrap will-change-transform z-10"
-        >
+        <div ref={element1Ref} className="w-full text-center whitespace-nowrap will-change-transform z-10">
           <span className="text-5xl sm:text-7xl md:text-8xl lg:text-9xl font-semibold tracking-tighter text-zinc-100">
             {chapter.titleLeft}
           </span>
         </div>
 
-        {/* Lower Heading Element */}
-        <div
-          ref={element2Ref}
-          className="w-full text-center whitespace-nowrap will-change-transform z-10 mt-1"
-        >
+        <div ref={element2Ref} className="w-full text-center whitespace-nowrap will-change-transform z-10 mt-1">
           <span className="text-5xl sm:text-7xl md:text-8xl lg:text-9xl font-light tracking-tighter text-zinc-400">
             {chapter.titleRight}
           </span>
         </div>
       </div>
 
-      {/* Bottom Subtitle Bar */}
-      <div className="relative z-20 w-full px-8 pb-8 max-w-7xl mx-auto flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 font-mono text-xs text-zinc-400">
+      {/* Bottom Subtitle */}
+      <div className="relative z-20 w-full px-8 pb-8 max-w-7xl mx-auto flex items-center justify-between font-mono text-xs text-zinc-400">
         <div className="flex items-center space-x-2 text-zinc-300">
           <ArrowRight className="w-4 h-4 text-emerald-400" strokeWidth={1.5} />
           <span>{chapter.subtitle}</span>
-        </div>
-        <div className="text-[11px] text-zinc-500 font-mono">
-          KINETIC_STAGE // 0{chapter.number} // SIGNATURE_MOTION_ACTIVE
         </div>
       </div>
     </div>

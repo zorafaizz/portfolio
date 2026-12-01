@@ -1,10 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import fs from "fs";
 import path from "path";
 import { verifySessionToken, updateCMSAssets } from "@/lib/cms-server";
 
 // Image Magic Bytes Validator
-function isValidImageBuffer(buffer: Buffer, ext: string): boolean {
+function isValidImageBuffer(buffer: Buffer): boolean {
   if (buffer.length < 8) return false;
 
   // JPEG: FF D8 FF
@@ -29,11 +30,6 @@ function isValidImageBuffer(buffer: Buffer, ext: string): boolean {
     buffer.toString("ascii", 0, 4) === "RIFF" &&
     buffer.toString("ascii", 8, 12) === "WEBP"
   ) {
-    return true;
-  }
-
-  // SVG: contains <svg
-  if (ext === ".svg" && buffer.toString("utf-8").toLowerCase().includes("<svg")) {
     return true;
   }
 
@@ -66,8 +62,13 @@ export async function POST(req: NextRequest) {
     const file = formData.get("file") as File | null;
     const target = (formData.get("target") as string) || "custom";
 
-    if (!file) {
-      return NextResponse.json({ error: "File tidak ditemukan dalam form data." }, { status: 400 });
+    const allowedTargets = ["bg", "heroBg", "tp", "xRayPortrait", "cvPhoto", "custom"];
+    if (!allowedTargets.includes(target)) {
+      return NextResponse.json({ error: "Target unggahan tidak valid." }, { status: 400 });
+    }
+
+    if (!file || file.size === 0) {
+      return NextResponse.json({ error: "File tidak ditemukan atau kosong." }, { status: 400 });
     }
 
     // Size limit: 20 MB
@@ -76,10 +77,10 @@ export async function POST(req: NextRequest) {
     }
 
     const rawExt = path.extname(file.name).toLowerCase();
-    const allowedExts = [".jpg", ".jpeg", ".png", ".webp", ".svg"];
+    const allowedExts = [".jpg", ".jpeg", ".png", ".webp"];
     if (!allowedExts.includes(rawExt)) {
       return NextResponse.json(
-        { error: `Format ekstensi ${rawExt} tidak diizinkan. Gunakan JPG, PNG, WEBP, atau SVG.` },
+        { error: `Format ekstensi ${rawExt} tidak diizinkan. Gunakan JPG, PNG, atau WEBP.` },
         { status: 400 }
       );
     }
@@ -87,7 +88,7 @@ export async function POST(req: NextRequest) {
     const bytes = await file.arrayBuffer();
     const buffer = Buffer.from(bytes);
 
-    if (!isValidImageBuffer(buffer, rawExt)) {
+    if (!isValidImageBuffer(buffer)) {
       return NextResponse.json(
         { error: "Integritas berkas gagal diverifikasi. Berkas bukan citra gambar biner yang valid." },
         { status: 400 }
@@ -122,6 +123,8 @@ export async function POST(req: NextRequest) {
     } else if (target === "cvPhoto") {
       updateCMSAssets({ cvPhoto: assetUrl });
     }
+
+    revalidatePath("/");
 
     return NextResponse.json({
       success: true,
