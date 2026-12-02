@@ -16,8 +16,11 @@ export function Icon3DCard({ item, index }: Icon3DCardProps) {
   const { t } = useLanguage();
   const cardRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const burstVelRef = useRef<number>(0);
+  const burstTimerRef = useRef<number | null>(null);
   const [glareStyle, setGlareStyle] = useState<React.CSSProperties>({});
   const [transformStyle, setTransformStyle] = useState<string>("none");
+  const [isBursting, setIsBursting] = useState<boolean>(false);
 
   // Three.js Procedural 3D Mesh setup
   useEffect(() => {
@@ -87,14 +90,29 @@ export function Icon3DCard({ item, index }: Icon3DCardProps) {
         observer.observe(cardRef.current);
       }
 
+      let spinOffset = 0;
+      let prevTime = performance.now();
+
       const render = (time: number) => {
         animFrame = requestAnimationFrame(render);
+        const dt = Math.min(Math.max((time - prevTime) / 1000, 0.001), 0.05);
+        prevTime = time;
+
         if (!isTabVisible || !isInViewport || !builtIcon || !renderer || !scene || !camera) return;
+
+        if (burstVelRef.current > 0.01) {
+          spinOffset += burstVelRef.current * dt;
+          burstVelRef.current *= Math.pow(0.08, dt);
+        } else {
+          burstVelRef.current = 0;
+        }
 
         const t = time * 0.001;
         // Upright showcase turntable spin + subtle breathing tilt so brand logos stay recognizable
-        builtIcon.group.rotation.y = t * 0.85 + index * 0.45;
+        builtIcon.group.rotation.y = t * 0.85 + index * 0.45 + spinOffset;
         builtIcon.group.rotation.x = Math.sin(t * 1.1 + index) * 0.14;
+        builtIcon.group.rotation.z =
+          burstVelRef.current > 0.2 ? Math.sin(t * 9) * Math.min(0.18, burstVelRef.current * 0.025) : 0;
 
         renderer.render(scene, camera);
       };
@@ -103,6 +121,7 @@ export function Icon3DCard({ item, index }: Icon3DCardProps) {
 
       return () => {
         cancelAnimationFrame(animFrame);
+        if (burstTimerRef.current !== null) window.clearTimeout(burstTimerRef.current);
         document.removeEventListener("visibilitychange", onVisibility);
         if (observer) observer.disconnect();
         if (builtIcon) builtIcon.dispose();
@@ -133,8 +152,8 @@ export function Icon3DCard({ item, index }: Icon3DCardProps) {
     );
 
     setGlareStyle({
-      opacity: 0.15,
-      background: `radial-gradient(circle at ${x}px ${y}px, rgba(255,255,255,0.8), transparent 70%)`,
+      opacity: 1,
+      background: `radial-gradient(320px circle at ${x}px ${y}px, rgba(16, 185, 129, 0.22), rgba(139, 92, 246, 0.12) 45%, transparent 78%)`,
     });
   }, []);
 
@@ -143,16 +162,35 @@ export function Icon3DCard({ item, index }: Icon3DCardProps) {
     setGlareStyle({ opacity: 0 });
   }, []);
 
+  const handleCardClick = useCallback(() => {
+    burstVelRef.current = 13.5;
+    setIsBursting(true);
+    if (burstTimerRef.current !== null) {
+      window.clearTimeout(burstTimerRef.current);
+    }
+    burstTimerRef.current = window.setTimeout(() => {
+      setIsBursting(false);
+    }, 420);
+  }, []);
+
   return (
     <div
       ref={cardRef}
+      data-testid={`icon-3d-card-${item.id}`}
+      onClick={handleCardClick}
       onPointerMove={handlePointerMove}
       onPointerLeave={handlePointerLeave}
       style={{
         transform: transformStyle,
-        transition: "transform 0.18s cubic-bezier(0.2, 0.8, 0.2, 1)",
+        transitionProperty: "transform, border-color, box-shadow",
+        transitionDuration: "180ms",
+        transitionTimingFunction: "cubic-bezier(0.2, 0.8, 0.2, 1)",
       }}
-      className="relative group rounded-lg border border-white/[0.08] hover:border-white/[0.22] bg-[#111113] p-5 flex flex-col justify-between overflow-hidden shadow-sm transition-colors duration-200 select-none"
+      className={`relative group rounded-lg border bg-[#111113] p-5 flex flex-col justify-between overflow-hidden shadow-sm select-none cursor-pointer ${
+        isBursting
+          ? "border-emerald-400/60 shadow-[0_0_24px_rgba(16,185,129,0.28)]"
+          : "border-white/[0.08] hover:border-emerald-500/35"
+      }`}
     >
       {/* Dynamic Specular Glare */}
       <div
@@ -168,7 +206,7 @@ export function Icon3DCard({ item, index }: Icon3DCardProps) {
               <RuntimeDieIcon className="w-3 h-3 text-zinc-400" strokeWidth={1.5} />
               <span>{item.category}</span>
             </div>
-            <h3 className="text-xl font-semibold tracking-tight text-zinc-100 mt-2">
+            <h3 className="font-display text-xl font-semibold tracking-tight text-zinc-100 mt-2">
               {item.name}
             </h3>
             <p className="font-mono text-xs text-zinc-400 mt-0.5">{item.spec}</p>
@@ -207,9 +245,9 @@ export function Icon3DCard({ item, index }: Icon3DCardProps) {
             <span className="text-zinc-500">{t.arsenal.proficiencyLabel}</span>
             <span className="text-zinc-300 font-medium">{item.proficiency}%</span>
           </div>
-          <div className="w-full h-1 bg-zinc-800 rounded-full overflow-hidden">
+          <div className="w-full h-1.5 bg-zinc-800/90 rounded-full overflow-hidden">
             <div
-              className="h-full bg-zinc-300 transition-all duration-500 rounded-full"
+              className="h-full shimmer-bar rounded-full transition-[width] duration-500"
               style={{ width: `${item.proficiency}%` }}
             />
           </div>

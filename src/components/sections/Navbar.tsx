@@ -28,6 +28,7 @@ export function Navbar({ identity: customIdentity }: NavbarProps) {
   const [fps, setFps] = useState<number>(60);
   const [mobileMenuOpen, setMobileMenuOpen] = useState<boolean>(false);
   const [langMenuOpen, setLangMenuOpen] = useState<boolean>(false);
+  const [activeSection, setActiveSection] = useState<string>("");
   const langRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
@@ -77,6 +78,56 @@ export function Navbar({ identity: customIdentity }: NavbarProps) {
 
     animId = requestAnimationFrame(measure);
     return () => cancelAnimationFrame(animId);
+  }, []);
+
+  // Track active section with IntersectionObserver for nav highlighting
+  useEffect(() => {
+    const ids = ["manifesto", "arsenal", "domains", "timeline", "cv", "specs"];
+    const elements = ids
+      .map((id) => document.getElementById(id))
+      .filter((el): el is HTMLElement => el !== null);
+    if (elements.length === 0) return;
+
+    const ratioMap = new Map<string, number>();
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          ratioMap.set(entry.target.id, entry.isIntersecting ? entry.intersectionRatio : 0);
+        }
+        let bestId = "";
+        let bestRatio = 0;
+        for (const id of ids) {
+          const r = ratioMap.get(id) ?? 0;
+          if (r > bestRatio) {
+            bestRatio = r;
+            bestId = id;
+          }
+        }
+        if (bestId) {
+          setActiveSection(bestId);
+        } else if (window.scrollY < window.innerHeight * 0.65) {
+          setActiveSection("");
+        }
+      },
+      {
+        rootMargin: "-25% 0px -45% 0px",
+        threshold: [0, 0.15, 0.35, 0.6],
+      }
+    );
+
+    elements.forEach((el) => observer.observe(el));
+
+    const onScrollTop = () => {
+      if (window.scrollY < window.innerHeight * 0.55) {
+        setActiveSection("");
+      }
+    };
+    window.addEventListener("scroll", onScrollTop, { passive: true });
+
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("scroll", onScrollTop);
+    };
   }, []);
 
   // Stealth keyboard shortcut: Ctrl + Shift + L -> /login
@@ -137,25 +188,30 @@ export function Navbar({ identity: customIdentity }: NavbarProps) {
         </div>
 
         {/* Center: Section Links */}
-        <div className="hidden md:flex items-center gap-4 lg:gap-5 text-zinc-400 text-[11px] whitespace-nowrap">
-          <button onClick={() => scrollToSection("manifesto")} className="hover:text-zinc-100 transition-colors">
-            {t.nav.manifesto}
-          </button>
-          <button onClick={() => scrollToSection("arsenal")} className="hover:text-zinc-100 transition-colors">
-            {t.nav.arsenal}
-          </button>
-          <button onClick={() => scrollToSection("domains")} className="hover:text-zinc-100 transition-colors">
-            {t.nav.domains}
-          </button>
-          <button onClick={() => scrollToSection("timeline")} className="hover:text-zinc-100 transition-colors">
-            {t.nav.timeline}
-          </button>
-          <button onClick={() => scrollToSection("cv")} className="hover:text-zinc-100 transition-colors">
-            {t.nav.cv}
-          </button>
-          <button onClick={() => scrollToSection("specs")} className="hover:text-zinc-100 transition-colors">
-            {t.nav.telemetry}
-          </button>
+        <div className="hidden md:flex items-center gap-0.5 lg:gap-1.5 text-[10px] lg:text-[11px] whitespace-nowrap">
+          {[
+            { id: "manifesto", label: t.nav.manifesto },
+            { id: "arsenal", label: t.nav.arsenal },
+            { id: "domains", label: t.nav.domains },
+            { id: "timeline", label: t.nav.timeline },
+            { id: "cv", label: t.nav.cv },
+            { id: "specs", label: t.nav.telemetry },
+          ].map((item) => {
+            const isActive = activeSection === item.id;
+            return (
+              <button
+                key={item.id}
+                onClick={() => scrollToSection(item.id)}
+                className={`px-1.5 lg:px-2.5 py-1 rounded-full transition-colors ${
+                  isActive
+                    ? "bg-emerald-500/15 text-emerald-400 font-semibold border border-emerald-500/30 shadow-[0_0_12px_rgba(16,185,129,0.2)]"
+                    : "text-zinc-400 hover:text-zinc-100 border border-transparent"
+                }`}
+              >
+                {item.label}
+              </button>
+            );
+          })}
         </div>
 
         {/* Right: Compact Controls */}
@@ -197,10 +253,10 @@ export function Navbar({ identity: customIdentity }: NavbarProps) {
           </div>
 
           {/* Compact Creature Switcher */}
-          <div className="hidden sm:flex items-center rounded-full border border-white/[0.08] bg-zinc-900/60 p-0.5 text-[10px]">
+          <div className="hidden sm:flex items-center rounded-full border border-white/[0.08] bg-zinc-900/60 p-0.5 text-[9.5px] lg:text-[10px]">
             <button
               onClick={() => cycleCreatureMode("dragon")}
-              className={`px-2 py-0.5 rounded-full transition-colors ${
+              className={`px-1.5 lg:px-2 py-0.5 rounded-full transition-colors ${
                 creatureMode === "dragon"
                   ? "bg-zinc-800 text-emerald-400 font-medium"
                   : "text-zinc-400 hover:text-zinc-200"
@@ -211,7 +267,7 @@ export function Navbar({ identity: customIdentity }: NavbarProps) {
             </button>
             <button
               onClick={() => cycleCreatureMode("spider")}
-              className={`px-2 py-0.5 rounded-full transition-colors ${
+              className={`px-1.5 lg:px-2 py-0.5 rounded-full transition-colors ${
                 creatureMode === "spider"
                   ? "bg-zinc-800 text-amber-400 font-medium"
                   : "text-zinc-400 hover:text-zinc-200"
@@ -222,7 +278,7 @@ export function Navbar({ identity: customIdentity }: NavbarProps) {
             </button>
             <button
               onClick={() => cycleCreatureMode("off")}
-              className={`px-2 py-0.5 rounded-full transition-colors ${
+              className={`px-1.5 lg:px-2 py-0.5 rounded-full transition-colors ${
                 creatureMode === "off"
                   ? "bg-zinc-800 text-zinc-300 font-medium"
                   : "text-zinc-500 hover:text-zinc-300"
@@ -236,7 +292,7 @@ export function Navbar({ identity: customIdentity }: NavbarProps) {
           {/* Compact Replay Intro Icon Button */}
           <button
             onClick={triggerReplayIntro}
-            className="hidden md:flex items-center justify-center p-1.5 rounded-full border border-white/[0.08] bg-zinc-900/60 hover:bg-zinc-800 text-zinc-300 hover:text-emerald-400 transition-colors"
+            className="hidden lg:flex items-center justify-center p-1.5 rounded-full border border-white/[0.08] bg-zinc-900/60 hover:bg-zinc-800 text-zinc-300 hover:text-emerald-400 transition-colors"
             title={t.nav.replayIntroShort}
             aria-label={t.nav.replayIntroShort}
           >
@@ -274,15 +330,22 @@ export function Navbar({ identity: customIdentity }: NavbarProps) {
               { id: "timeline", label: `03 // ${t.nav.timeline}` },
               { id: "cv", label: `04 // ${t.nav.cv}` },
               { id: "specs", label: `05 // ${t.nav.telemetry}` },
-            ].map((item) => (
-              <button
-                key={item.id}
-                onClick={() => scrollToSection(item.id)}
-                className="text-left px-3 py-2 rounded-lg border border-white/[0.06] bg-zinc-900/60 text-zinc-300 hover:text-emerald-400 hover:border-emerald-500/30 transition-colors"
-              >
-                {item.label}
-              </button>
-            ))}
+            ].map((item) => {
+              const isActive = activeSection === item.id;
+              return (
+                <button
+                  key={item.id}
+                  onClick={() => scrollToSection(item.id)}
+                  className={`text-left px-3 py-2 rounded-lg border transition-colors ${
+                    isActive
+                      ? "border-emerald-500/40 bg-emerald-500/15 text-emerald-400 font-semibold"
+                      : "border-white/[0.06] bg-zinc-900/60 text-zinc-300 hover:text-emerald-400 hover:border-emerald-500/30"
+                  }`}
+                >
+                  {item.label}
+                </button>
+              );
+            })}
           </div>
 
           <div className="flex items-center justify-between pt-2 border-t border-white/[0.06] text-[10px]">

@@ -7,6 +7,7 @@ import { PortfolioData } from "@/lib/portfolio-data";
 import { LanguageProvider, useLanguage } from "@/lib/i18n";
 import { localizePortfolioData } from "@/lib/i18n-data";
 import { SmoothScroll } from "@/components/motion/SmoothScroll";
+import { ScrollProgressBeam } from "@/components/motion/ScrollProgressBeam";
 import { AnimeIntroPreloader } from "@/components/motion/AnimeIntroPreloader";
 import { Navbar } from "@/components/sections/Navbar";
 import { CreatureFollower } from "@/components/canvas/CreatureFollower";
@@ -45,6 +46,7 @@ function PortfolioContent({ baseData, assets }: PortfolioShellProps) {
 
   return (
     <SmoothScroll>
+      <ScrollProgressBeam />
       <main
         className="relative min-h-screen bg-[#09090b] text-[#f4f4f5] selection:bg-zinc-800 selection:text-zinc-100 overflow-x-clip"
         style={{ "--cms-accent": assets.accentColor } as React.CSSProperties}

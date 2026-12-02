@@ -171,12 +171,86 @@ html.lenis body {
   }
 }
 
+/* Cyber-Mecha v2 Spotlight, Shimmer Bar & Kinetic Typography */
+.spotlight-card {
+  position: relative;
+}
+
+.spotlight-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    360px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(16, 185, 129, 0.14),
+    rgba(139, 92, 246, 0.06) 45%,
+    transparent 80%
+  );
+  transition-property: opacity;
+  transition-duration: 240ms;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  z-index: 1;
+}
+
+@media (hover: hover) {
+  .spotlight-card:hover::before {
+    opacity: 1;
+  }
+}
+
+@keyframes telemetry-shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+.shimmer-bar {
+  background-image: linear-gradient(
+    90deg,
+    #10b981 0%,
+    #34d399 28%,
+    #8b5cf6 52%,
+    #10b981 78%,
+    #34d399 100%
+  );
+  background-size: 200% 100%;
+  animation: telemetry-shimmer 4.2s linear infinite;
+}
+
+.kinetic-char {
+  display: inline-block;
+  transition-property: transform, color, text-shadow;
+  transition-duration: 240ms;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (hover: hover) {
+  .kinetic-char:hover {
+    transform: translateY(-5px) scale(1.06);
+    color: #34d399;
+    text-shadow: 0 0 22px rgba(16, 185, 129, 0.48);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .magnetic-btn__fill,
   .magnetic-btn__slot-top,
   .magnetic-btn__slot-bottom,
-  .editorial-link::after {
+  .editorial-link::after,
+  .spotlight-card::before,
+  .kinetic-char {
     transition-duration: 0.01ms !important;
+  }
+
+  .shimmer-bar {
+    animation: none !important;
+    background-position: 0% 0;
   }
 }
 

@@ -4,6 +4,13 @@ import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import "./globals.css";
 
+const spaceGrotesk = localFont({
+  src: "./fonts/SpaceGrotesk-Var.woff2",
+  weight: "400 700",
+  variable: "--font-display",
+  display: "swap",
+});
+
 const inter = localFont({
   src: "./fonts/Inter-Var.woff2",
   weight: "300 800",
@@ -80,7 +87,10 @@ export default function RootLayout({
   const isVercel = process.env.VERCEL === "1";
 
   return (
-    <html lang="id" className={`dark ${inter.variable} ${jetbrainsMono.variable}`}>
+    <html
+      lang="id"
+      className={`dark ${spaceGrotesk.variable} ${inter.variable} ${jetbrainsMono.variable}`}
+    >
       <body className="bg-background text-foreground min-h-screen antialiased selection:bg-zinc-800 selection:text-zinc-100">
         {children}
         {isVercel && (

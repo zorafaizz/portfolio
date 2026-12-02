@@ -19,6 +19,9 @@ export function KineticChapterDivider({ chapterKey, chapters }: KineticChapterDi
   const numberRef = useRef<HTMLDivElement | null>(null);
   const hairlineRef = useRef<HTMLDivElement | null>(null);
   const progressRef = useRef<HTMLDivElement | null>(null);
+  const haloRef = useRef<HTMLDivElement | null>(null);
+  const scanRef = useRef<HTMLDivElement | null>(null);
+  const percentRef = useRef<HTMLSpanElement | null>(null);
 
   useEffect(() => {
     gsap.registerPlugin(ScrollTrigger);
@@ -29,6 +32,8 @@ export function KineticChapterDivider({ chapterKey, chapters }: KineticChapterDi
     const num = numberRef.current;
     const hairline = hairlineRef.current;
     const progress = progressRef.current;
+    const halo = haloRef.current;
+    const scan = scanRef.current;
 
     if (!section || !el1 || !el2 || !num) return;
 
@@ -38,6 +43,8 @@ export function KineticChapterDivider({ chapterKey, chapters }: KineticChapterDi
     if (prefersReduced) {
       if (progress) gsap.set(progress, { scaleX: 1 });
       if (hairline) gsap.set(hairline, { scaleX: 1, opacity: 1 });
+      if (halo) gsap.set(halo, { scale: 1, opacity: 0.55 });
+      if (percentRef.current) percentRef.current.textContent = "100%";
       return;
     }
 
@@ -50,8 +57,38 @@ export function KineticChapterDivider({ chapterKey, chapters }: KineticChapterDi
           pin: true,
           scrub: 0.6,
           anticipatePin: 1,
+          onUpdate: (self) => {
+            if (percentRef.current) {
+              percentRef.current.textContent = `${Math.round(self.progress * 100)
+                .toString()
+                .padStart(2, "0")}%`;
+            }
+          },
         },
       });
+
+      if (halo) {
+        tl.fromTo(
+          halo,
+          { scale: 0.65, opacity: 0.2 },
+          { scale: 1.15, opacity: 0.85, duration: 1, ease: "none" },
+          0
+        );
+      }
+
+      if (scan) {
+        tl.fromTo(
+          scan,
+          { y: 0, opacity: 0 },
+          {
+            y: () => section.offsetHeight || window.innerHeight,
+            opacity: 0.75,
+            duration: 1,
+            ease: "none",
+          },
+          0
+        );
+      }
 
       if (progress) {
         tl.fromTo(
@@ -188,8 +225,19 @@ export function KineticChapterDivider({ chapterKey, chapters }: KineticChapterDi
       ref={sectionRef}
       className="relative w-full h-[100dvh] min-h-[100svh] flex flex-col justify-between overflow-x-clip bg-[#09090b] select-none"
     >
-      {/* Seamless Edge-to-Edge Atmospheric Spotlight */}
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,rgba(16,185,129,0.055)_0%,rgba(9,9,11,0)_65%)]" />
+      {/* Seamless Edge-to-Edge Atmospheric Spotlight & Blooming Core Halo */}
+      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,rgba(16,185,129,0.06)_0%,rgba(9,9,11,0)_65%)]" />
+      <div
+        ref={haloRef}
+        aria-hidden="true"
+        className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[min(78vw,640px)] h-[min(78vw,640px)] rounded-full bg-[radial-gradient(circle,rgba(16,185,129,0.16)_0%,rgba(139,92,246,0.11)_38%,transparent_72%)] blur-2xl will-change-transform"
+      />
+      <div
+        ref={scanRef}
+        aria-hidden="true"
+        className="pointer-events-none absolute top-0 inset-x-0 h-[2px] z-10 bg-gradient-to-r from-transparent via-emerald-400/75 to-transparent shadow-[0_0_16px_rgba(16,185,129,0.65)] will-change-transform"
+        style={{ opacity: 0 }}
+      />
       <div className="pointer-events-none absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-[#09090b] to-transparent" />
       <div className="pointer-events-none absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-[#09090b] to-transparent" />
 
@@ -217,13 +265,18 @@ export function KineticChapterDivider({ chapterKey, chapters }: KineticChapterDi
         />
 
         <div ref={element1Ref} className="w-full text-center will-change-transform z-10">
-          <span className="block text-[clamp(2.85rem,13vw,12.5rem)] leading-[0.88] font-semibold tracking-[-0.045em] text-zinc-100 uppercase">
+          <span
+            style={{
+              textShadow: "2px 0 20px rgba(16,185,129,0.22), -2px 0 20px rgba(139,92,246,0.2)",
+            }}
+            className="block font-display text-[clamp(2.85rem,13vw,12.5rem)] leading-[0.88] font-semibold tracking-[-0.045em] text-zinc-100 uppercase"
+          >
             {chapter.titleLeft}
           </span>
         </div>
 
         <div ref={element2Ref} className="w-full text-center will-change-transform z-10 mt-1 sm:mt-2">
-          <span className="block text-[clamp(2.85rem,13vw,12.5rem)] leading-[0.9] font-extralight tracking-[-0.04em] text-zinc-400/85 uppercase">
+          <span className="block font-display text-[clamp(2.85rem,13vw,12.5rem)] leading-[0.9] font-extralight tracking-[-0.04em] text-zinc-400/85 uppercase">
             {chapter.titleRight}
           </span>
         </div>
@@ -232,11 +285,16 @@ export function KineticChapterDivider({ chapterKey, chapters }: KineticChapterDi
       {/* Whisper-Quiet Bottom Edge Markers + Scrubbed Progress Hairline */}
       <div className="relative z-20 w-full px-5 sm:px-10 pb-7 sm:pb-10 flex items-center justify-between font-mono text-[10px] sm:text-[11px] tracking-[0.24em] text-zinc-600">
         <span className="text-zinc-500/70">{chapter.kanji}</span>
-        <div className="w-20 sm:w-28 h-px bg-white/[0.08] overflow-hidden relative">
-          <div
-            ref={progressRef}
-            className="h-full w-full bg-zinc-200/80 origin-left scale-x-0 will-change-transform"
-          />
+        <div className="flex items-center gap-3">
+          <span ref={percentRef} className="text-emerald-400/80 tabular-nums">
+            00%
+          </span>
+          <div className="w-20 sm:w-28 h-px bg-white/[0.08] overflow-hidden relative">
+            <div
+              ref={progressRef}
+              className="h-full w-full bg-gradient-to-r from-emerald-400 to-violet-400 origin-left scale-x-0 will-change-transform"
+            />
+          </div>
         </div>
       </div>
     </div>

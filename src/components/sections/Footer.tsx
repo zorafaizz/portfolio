@@ -73,7 +73,15 @@ export function Footer({ data: customData }: FooterProps) {
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
           {data.systemSpecs.map((specCat, idx) => (
-            <div key={idx} className="p-4 rounded-lg border border-white/[0.06] bg-[#0c0c0e] space-y-3">
+            <div
+              key={idx}
+              onPointerMove={(e) => {
+                const rect = e.currentTarget.getBoundingClientRect();
+                e.currentTarget.style.setProperty("--mx", `${e.clientX - rect.left}px`);
+                e.currentTarget.style.setProperty("--my", `${e.clientY - rect.top}px`);
+              }}
+              className="spotlight-card p-4 rounded-lg border border-white/[0.06] hover:border-emerald-500/30 bg-[#0c0c0e] space-y-3 overflow-hidden transition-colors duration-200"
+            >
               <span className="text-[11px] font-semibold text-zinc-300 uppercase tracking-wide block border-b border-white/[0.04] pb-2">
                 {specCat.category}
               </span>
@@ -148,6 +156,29 @@ export function Footer({ data: customData }: FooterProps) {
         </div>
         <div>
           <span>{t.footer.producedFor} {data.identity.name.toUpperCase()} &copy; {new Date().getFullYear()}</span>
+        </div>
+      </div>
+
+      {/* Holographic Closing Wordmark Signature + Horizon Glow */}
+      <div className="relative mt-14 pt-14 pb-2 overflow-hidden select-none">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_70%_75%_at_50%_100%,rgba(16,185,129,0.14)_0%,rgba(139,92,246,0.07)_36%,transparent_68%)]"
+        />
+        <div
+          aria-label="FAIZ.SYS"
+          className="relative z-10 flex items-center justify-center font-display text-[clamp(3rem,15vw,10.5rem)] font-bold tracking-[-0.04em] leading-[0.88] text-zinc-800/80"
+        >
+          {"FAIZ.SYS".split("").map((ch, i) => (
+            <span
+              key={i}
+              className={`kinetic-char cursor-default ${
+                ch === "." ? "text-emerald-500/80" : ""
+              }`}
+            >
+              {ch}
+            </span>
+          ))}
         </div>
       </div>
     </footer>

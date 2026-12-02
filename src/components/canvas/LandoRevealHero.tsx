@@ -17,6 +17,15 @@ interface TrailPoint {
   alpha: number;
 }
 
+interface Shockwave {
+  x: number;
+  y: number;
+  radius: number;
+  maxRadius: number;
+  alpha: number;
+  isViolet: boolean;
+}
+
 interface LandoRevealHeroProps {
   identity?: PortfolioData["identity"];
   assets?: {
@@ -37,6 +46,7 @@ export function LandoRevealHero({ identity: customIdentity, assets }: LandoRevea
   const secondLineName = nameParts.slice(2).join(" ").toUpperCase();
 
   const containerRef = useRef<HTMLDivElement | null>(null);
+  const constellationCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const headlineRef = useRef<HTMLHeadingElement | null>(null);
 
@@ -46,6 +56,12 @@ export function LandoRevealHero({ identity: customIdentity, assets }: LandoRevea
   const [reducedRevealOpen, setReducedRevealOpen] = useState(false);
 
   const pointsRef = useRef<TrailPoint[]>([]);
+  const shockwavesRef = useRef<Shockwave[]>([]);
+  const pointerPosRef = useRef<{ x: number; y: number; active: boolean }>({
+    x: 0,
+    y: 0,
+    active: false,
+  });
   const pointerStateRef = useRef<{
     activePointerId: number | null;
     lastX: number;
@@ -248,6 +264,18 @@ export function LandoRevealHero({ identity: customIdentity, assets }: LandoRevea
       } catch {}
 
       const { x, y, w } = getLocalCoords(e.clientX, e.clientY);
+      pointerPosRef.current = { x, y, active: true };
+      if (shockwavesRef.current.length >= 6) {
+        shockwavesRef.current.shift();
+      }
+      shockwavesRef.current.push({
+        x,
+        y,
+        radius: 12,
+        maxRadius: w < 768 ? 135 : 185,
+        alpha: 0.9,
+        isViolet: shockwavesRef.current.length % 2 === 1,
+      });
       addInterpolatedStroke(x, y, performance.now(), w);
     };
 
@@ -263,6 +291,7 @@ export function LandoRevealHero({ identity: customIdentity, assets }: LandoRevea
       }
 
       const { x, y, w } = getLocalCoords(e.clientX, e.clientY);
+      pointerPosRef.current = { x, y, active: true };
       addInterpolatedStroke(x, y, performance.now(), w);
       if (e.pointerType === "mouse") {
         updateHeadlineTilt(x, y);
@@ -274,6 +303,9 @@ export function LandoRevealHero({ identity: customIdentity, assets }: LandoRevea
         pointerStateRef.current.activePointerId = null;
       }
       pointerStateRef.current.hasLast = false;
+      if (e.pointerType !== "mouse") {
+        pointerPosRef.current.active = false;
+      }
       try {
         if (container.hasPointerCapture(e.pointerId)) {
           container.releasePointerCapture(e.pointerId);
@@ -284,6 +316,7 @@ export function LandoRevealHero({ identity: customIdentity, assets }: LandoRevea
     const onPointerLeave = (e: PointerEvent) => {
       if (e.pointerType === "mouse") {
         pointerStateRef.current.hasLast = false;
+        pointerPosRef.current.active = false;
         if (headline) {
           headline.style.transform = "perspective(900px) rotateX(0deg) rotateY(0deg) translateZ(0px)";
         }
@@ -329,94 +362,169 @@ export function LandoRevealHero({ identity: customIdentity, assets }: LandoRevea
         stampPoint(ambX, ambY, 450, width);
       }
 
-      if (pointsRef.current.length === 0) {
+      for (let i = shockwavesRef.current.length - 1; i >= 0; i--) {
+        const ring = shockwavesRef.current[i];
+        ring.radius += dt * 360;
+        ring.alpha = Math.max(0, 1 - ring.radius / ring.maxRadius);
+        if (ring.alpha <= 0.02 || ring.radius >= ring.maxRadius) {
+          shockwavesRef.current.splice(i, 1);
+        }
+      }
+
+      if (pointsRef.current.length === 0 && shockwavesRef.current.length === 0) {
         ctx.clearRect(0, 0, width, height);
         return;
       }
 
-      maskCtx.clearRect(0, 0, width, height);
-
-      // Frame-rate-independent decay (~60Hz & ~120Hz parity)
-      const alphaFactor = Math.pow(0.05, dt / 0.78);
-      const radiusFactor = Math.pow(0.54, dt);
-
-      for (let i = pointsRef.current.length - 1; i >= 0; i--) {
-        const pt = pointsRef.current[i];
-        pt.alpha *= alphaFactor;
-        pt.radius *= radiusFactor;
-
-        if (pt.alpha <= 0.015 || pt.radius <= 6) {
-          pointsRef.current.splice(i, 1);
-          continue;
-        }
-
-        const grad = maskCtx.createRadialGradient(pt.x, pt.y, 0, pt.x, pt.y, pt.radius);
-        grad.addColorStop(0, `rgba(255, 255, 255, ${pt.alpha.toFixed(3)})`);
-        grad.addColorStop(0.5, `rgba(255, 255, 255, ${(pt.alpha * 0.7).toFixed(3)})`);
-        grad.addColorStop(1, "rgba(255, 255, 255, 0)");
-
-        maskCtx.fillStyle = grad;
-        maskCtx.beginPath();
-        maskCtx.arc(pt.x, pt.y, pt.radius, 0, Math.PI * 2);
-        maskCtx.fill();
-      }
-
       ctx.clearRect(0, 0, width, height);
-      if (pointsRef.current.length === 0) return;
 
-      ctx.save();
-      ctx.fillStyle = "#0c1117";
-      ctx.fillRect(0, 0, width, height);
+      if (pointsRef.current.length > 0) {
+        maskCtx.clearRect(0, 0, width, height);
 
-      ctx.strokeStyle = "rgba(16, 185, 129, 0.15)";
-      ctx.lineWidth = 1;
-      const gridSize = 40;
-      for (let x = 0; x < width; x += gridSize) {
-        ctx.beginPath();
-        ctx.moveTo(x, 0);
-        ctx.lineTo(x, height);
-        ctx.stroke();
-      }
-      for (let y = 0; y < height; y += gridSize) {
-        ctx.beginPath();
-        ctx.moveTo(0, y);
-        ctx.lineTo(width, y);
-        ctx.stroke();
-      }
+        // Frame-rate-independent decay (~60Hz & ~120Hz parity)
+        const alphaFactor = Math.pow(0.05, dt / 0.78);
+        const radiusFactor = Math.pow(0.54, dt);
 
-      ctx.strokeStyle = "rgba(228, 228, 231, 0.25)";
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.arc(width * 0.5, height * 0.5, Math.min(width, height) * 0.35, 0, Math.PI * 2);
-      ctx.stroke();
+        for (let i = pointsRef.current.length - 1; i >= 0; i--) {
+          const pt = pointsRef.current[i];
+          pt.alpha *= alphaFactor;
+          pt.radius *= radiusFactor;
 
-      ctx.strokeStyle = "rgba(16, 185, 129, 0.3)";
-      ctx.beginPath();
-      ctx.arc(width * 0.5, height * 0.5, Math.min(width, height) * 0.2, 0, Math.PI * 2);
-      ctx.stroke();
+          if (pt.alpha <= 0.015 || pt.radius <= 6) {
+            pointsRef.current.splice(i, 1);
+            continue;
+          }
 
-      const tpImg = tpImgRef.current;
-      if (tpImg && tpImg.complete && tpImg.naturalWidth > 0) {
-        const aspect = tpImg.naturalWidth / tpImg.naturalHeight;
-        let drawH = height * 0.95;
-        let drawW = drawH * aspect;
-        if (drawW > width * 0.8) {
-          drawW = width * 0.8;
-          drawH = drawW / aspect;
+          const grad = maskCtx.createRadialGradient(pt.x, pt.y, 0, pt.x, pt.y, pt.radius);
+          grad.addColorStop(0, `rgba(255, 255, 255, ${pt.alpha.toFixed(3)})`);
+          grad.addColorStop(0.5, `rgba(255, 255, 255, ${(pt.alpha * 0.7).toFixed(3)})`);
+          grad.addColorStop(1, "rgba(255, 255, 255, 0)");
+
+          maskCtx.fillStyle = grad;
+          maskCtx.beginPath();
+          maskCtx.arc(pt.x, pt.y, pt.radius, 0, Math.PI * 2);
+          maskCtx.fill();
         }
-        const drawX = (width - drawW) * 0.5;
-        const drawY = height - drawH;
 
+        if (pointsRef.current.length > 0) {
+          ctx.save();
+          ctx.fillStyle = "#0c1117";
+          ctx.fillRect(0, 0, width, height);
+
+          ctx.strokeStyle = "rgba(16, 185, 129, 0.15)";
+          ctx.lineWidth = 1;
+          const gridSize = 40;
+          for (let x = 0; x < width; x += gridSize) {
+            ctx.beginPath();
+            ctx.moveTo(x, 0);
+            ctx.lineTo(x, height);
+            ctx.stroke();
+          }
+          for (let y = 0; y < height; y += gridSize) {
+            ctx.beginPath();
+            ctx.moveTo(0, y);
+            ctx.lineTo(width, y);
+            ctx.stroke();
+          }
+
+          // Vertical holographic emerald radar scanline
+          const scanX = (time * 0.14) % Math.max(1, width);
+          const scanGrad = ctx.createLinearGradient(scanX - 55, 0, scanX + 2, 0);
+          scanGrad.addColorStop(0, "rgba(16, 185, 129, 0)");
+          scanGrad.addColorStop(1, "rgba(16, 185, 129, 0.28)");
+          ctx.fillStyle = scanGrad;
+          ctx.fillRect(scanX - 55, 0, 57, height);
+          ctx.strokeStyle = "rgba(52, 211, 153, 0.55)";
+          ctx.beginPath();
+          ctx.moveTo(scanX, 0);
+          ctx.lineTo(scanX, height);
+          ctx.stroke();
+
+          // Counter-rotating violet orbital dashed arc
+          ctx.save();
+          ctx.strokeStyle = "rgba(139, 92, 246, 0.35)";
+          ctx.lineWidth = 1.25;
+          ctx.setLineDash([6, 8]);
+          ctx.lineDashOffset = -time * 0.03;
+          ctx.beginPath();
+          ctx.arc(width * 0.5, height * 0.5, Math.min(width, height) * 0.37, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+
+          ctx.strokeStyle = "rgba(228, 228, 231, 0.25)";
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.arc(width * 0.5, height * 0.5, Math.min(width, height) * 0.35, 0, Math.PI * 2);
+          ctx.stroke();
+
+          ctx.strokeStyle = "rgba(16, 185, 129, 0.35)";
+          ctx.beginPath();
+          ctx.arc(width * 0.5, height * 0.5, Math.min(width, height) * 0.2, 0, Math.PI * 2);
+          ctx.stroke();
+
+          const tpImg = tpImgRef.current;
+          if (tpImg && tpImg.complete && tpImg.naturalWidth > 0) {
+            const aspect = tpImg.naturalWidth / tpImg.naturalHeight;
+            let drawH = height * 0.95;
+            let drawW = drawH * aspect;
+            if (drawW > width * 0.8) {
+              drawW = width * 0.8;
+              drawH = drawW / aspect;
+            }
+            const drawX = (width - drawW) * 0.5;
+            const drawY = height - drawH;
+
+            ctx.save();
+            ctx.globalAlpha = 0.85;
+            ctx.drawImage(tpImg, drawX, drawY, drawW, drawH);
+            ctx.restore();
+          }
+
+          // Live target reticle & telemetry coordinates inside revealed aperture
+          if (pointerPosRef.current.active) {
+            const px = pointerPosRef.current.x;
+            const py = pointerPosRef.current.y;
+            ctx.save();
+            ctx.strokeStyle = "rgba(52, 211, 153, 0.65)";
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.arc(px, py, 16, 0, Math.PI * 2);
+            ctx.moveTo(px - 24, py);
+            ctx.lineTo(px - 8, py);
+            ctx.moveTo(px + 8, py);
+            ctx.lineTo(px + 24, py);
+            ctx.moveTo(px, py - 24);
+            ctx.lineTo(px, py - 8);
+            ctx.moveTo(px, py + 8);
+            ctx.lineTo(px, py + 24);
+            ctx.stroke();
+
+            ctx.fillStyle = "rgba(52, 211, 153, 0.85)";
+            ctx.font = '10px "JetBrains Mono", monospace';
+            ctx.fillText(`X:${Math.round(px)} Y:${Math.round(py)}`, px + 18, py - 12);
+            ctx.restore();
+          }
+
+          ctx.globalCompositeOperation = "destination-in";
+          ctx.drawImage(maskCanvas, 0, 0, width, height);
+          ctx.globalCompositeOperation = "source-over";
+          ctx.restore();
+        }
+      }
+
+      // Kinetic tap/click shockwave rings outside mask for responsive feel
+      for (let i = 0; i < shockwavesRef.current.length; i++) {
+        const ring = shockwavesRef.current[i];
         ctx.save();
-        ctx.globalAlpha = 0.85;
-        ctx.drawImage(tpImg, drawX, drawY, drawW, drawH);
+        ctx.strokeStyle = ring.isViolet
+          ? `rgba(139, 92, 246, ${(ring.alpha * 0.65).toFixed(3)})`
+          : `rgba(16, 185, 129, ${(ring.alpha * 0.72).toFixed(3)})`;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.arc(ring.x, ring.y, ring.radius, 0, Math.PI * 2);
+        ctx.stroke();
         ctx.restore();
       }
-
-      ctx.globalCompositeOperation = "destination-in";
-      ctx.drawImage(maskCanvas, 0, 0, width, height);
-      ctx.globalCompositeOperation = "source-over";
-      ctx.restore();
     };
 
     animFrame = requestAnimationFrame(render);
@@ -432,6 +540,150 @@ export function LandoRevealHero({ identity: customIdentity, assets }: LandoRevea
       container.removeEventListener("pointerleave", onPointerLeave);
     };
   }, [addInterpolatedStroke, prefersReducedMotion, stampPoint]);
+
+  // Subtle 34-node interactive Neural Constellation backdrop (z-[2])
+  useEffect(() => {
+    if (prefersReducedMotion) return;
+    const container = containerRef.current;
+    const canvas = constellationCanvasRef.current;
+    if (!container || !canvas) return;
+
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    let animFrame = 0;
+    let width = 0;
+    let height = 0;
+    let inViewport = true;
+
+    interface MeshNode {
+      x: number;
+      y: number;
+      vx: number;
+      vy: number;
+      isViolet: boolean;
+      radius: number;
+    }
+
+    const nodeCount = 34;
+    const nodes: MeshNode[] = [];
+
+    const initNodes = (w: number, h: number) => {
+      nodes.length = 0;
+      for (let i = 0; i < nodeCount; i++) {
+        nodes.push({
+          x: Math.random() * w,
+          y: Math.random() * h,
+          vx: (Math.random() - 0.5) * 22,
+          vy: (Math.random() - 0.5) * 22,
+          isViolet: i % 3 === 0,
+          radius: i % 4 === 0 ? 1.8 : 1.2,
+        });
+      }
+    };
+
+    const applySize = () => {
+      const rect = container.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) return;
+      width = rect.width;
+      height = rect.height;
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      canvas.width = Math.round(width * dpr);
+      canvas.height = Math.round(height * dpr);
+      canvas.style.width = `${width}px`;
+      canvas.style.height = `${height}px`;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      if (nodes.length === 0) initNodes(width, height);
+    };
+
+    applySize();
+    const ro = new ResizeObserver(applySize);
+    ro.observe(container);
+
+    const io = new IntersectionObserver(
+      (entries) => {
+        inViewport = entries[0]?.isIntersecting ?? true;
+      },
+      { threshold: 0.05 }
+    );
+    io.observe(container);
+
+    let prevTime = performance.now();
+
+    const drawMesh = (now: number) => {
+      animFrame = requestAnimationFrame(drawMesh);
+      if (document.hidden || !inViewport || width <= 0 || height <= 0) {
+        prevTime = now;
+        return;
+      }
+
+      const dt = Math.min(Math.max((now - prevTime) / 1000, 0.001), 0.05);
+      prevTime = now;
+
+      ctx.clearRect(0, 0, width, height);
+
+      for (let i = 0; i < nodes.length; i++) {
+        const n = nodes[i];
+        n.x += n.vx * dt;
+        n.y += n.vy * dt;
+        if (n.x < 0 || n.x > width) {
+          n.vx *= -1;
+          n.x = Math.max(0, Math.min(width, n.x));
+        }
+        if (n.y < 0 || n.y > height) {
+          n.vy *= -1;
+          n.y = Math.max(0, Math.min(height, n.y));
+        }
+      }
+
+      const maxDist = 145;
+      for (let i = 0; i < nodes.length; i++) {
+        const a = nodes[i];
+        for (let j = i + 1; j < nodes.length; j++) {
+          const b = nodes[j];
+          const d = Math.hypot(a.x - b.x, a.y - b.y);
+          if (d < maxDist) {
+            const alpha = (1 - d / maxDist) * 0.16;
+            ctx.strokeStyle = a.isViolet && b.isViolet
+              ? `rgba(139, 92, 246, ${alpha.toFixed(3)})`
+              : `rgba(16, 185, 129, ${alpha.toFixed(3)})`;
+            ctx.lineWidth = 0.75;
+            ctx.beginPath();
+            ctx.moveTo(a.x, a.y);
+            ctx.lineTo(b.x, b.y);
+            ctx.stroke();
+          }
+        }
+
+        if (pointerPosRef.current.active) {
+          const pd = Math.hypot(a.x - pointerPosRef.current.x, a.y - pointerPosRef.current.y);
+          if (pd < maxDist) {
+            const alpha = (1 - pd / maxDist) * 0.28;
+            ctx.strokeStyle = `rgba(52, 211, 153, ${alpha.toFixed(3)})`;
+            ctx.lineWidth = 0.9;
+            ctx.beginPath();
+            ctx.moveTo(a.x, a.y);
+            ctx.lineTo(pointerPosRef.current.x, pointerPosRef.current.y);
+            ctx.stroke();
+          }
+        }
+
+        ctx.fillStyle = a.isViolet
+          ? "rgba(139, 92, 246, 0.45)"
+          : "rgba(16, 185, 129, 0.48)";
+        ctx.beginPath();
+        ctx.arc(a.x, a.y, a.radius, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    };
+
+    animFrame = requestAnimationFrame(drawMesh);
+    return () => {
+      cancelAnimationFrame(animFrame);
+      ro.disconnect();
+      io.disconnect();
+    };
+  }, [prefersReducedMotion]);
 
   const handleExploreClick = () => {
     window.dispatchEvent(new CustomEvent("portfolio-scroll-to", { detail: "#manifesto" }));
@@ -483,6 +735,13 @@ export function LandoRevealHero({ identity: customIdentity, assets }: LandoRevea
           <div className="w-[280px] h-[280px] rounded-full border border-white/[0.06]" />
         </div>
       </div>
+
+      {/* Neural Constellation Interactive Mesh */}
+      <canvas
+        ref={constellationCanvasRef}
+        aria-hidden="true"
+        className="absolute inset-0 z-[2] pointer-events-none w-full h-full"
+      />
 
       {/* Reduced motion static split schematic fallback */}
       {prefersReducedMotion && reducedRevealOpen && (
@@ -545,7 +804,7 @@ export function LandoRevealHero({ identity: customIdentity, assets }: LandoRevea
               transition: "transform 0.15s cubic-bezier(0.2, 0.8, 0.2, 1)",
               transformStyle: "preserve-3d",
             }}
-            className="hero-stagger text-5xl sm:text-7xl md:text-8xl lg:text-9xl font-semibold tracking-tighter text-zinc-100 leading-[0.92] select-none will-change-transform"
+            className="hero-stagger font-display text-5xl sm:text-7xl md:text-8xl lg:text-9xl font-semibold tracking-tighter text-zinc-100 leading-[0.92] select-none will-change-transform"
           >
             {firstLineName || "SULTAN FAIZ"}
             {secondLineName && (

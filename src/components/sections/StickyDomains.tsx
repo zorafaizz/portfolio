@@ -74,6 +74,21 @@ export function StickyDomains({ domains: customDomains }: StickyDomainsProps) {
     }
   };
 
+  const getDomainAura = (id: string) => {
+    switch (id) {
+      case "minecraft-architecture":
+        return "bg-[radial-gradient(circle_at_85%_15%,rgba(16,185,129,0.16),transparent_62%)]";
+      case "ai-llm-automation":
+        return "bg-[radial-gradient(circle_at_85%_15%,rgba(139,92,246,0.16),transparent_62%)]";
+      case "network-infrastructure-tkj":
+        return "bg-[radial-gradient(circle_at_85%_15%,rgba(52,211,153,0.15),transparent_62%)]";
+      case "financial-markets-telemetry":
+        return "bg-[radial-gradient(circle_at_85%_15%,rgba(245,158,11,0.15),transparent_62%)]";
+      default:
+        return "bg-[radial-gradient(circle_at_85%_15%,rgba(16,185,129,0.12),transparent_62%)]";
+    }
+  };
+
   return (
     <section id="domains" className="relative w-full py-20 px-6 max-w-7xl mx-auto border-b border-white/[0.08]">
       {/* Section Header */}
@@ -83,7 +98,7 @@ export function StickyDomains({ domains: customDomains }: StickyDomainsProps) {
           <span className="text-zinc-600">//</span>
           <span className="text-emerald-400">{t.domains.eyebrow}</span>
         </div>
-        <h2 className="text-3xl sm:text-4xl font-semibold tracking-tight text-zinc-100">
+        <h2 className="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-zinc-100">
           {t.domains.title}
         </h2>
         <p className="text-zinc-400 text-sm max-w-xl mt-2 leading-relaxed">
@@ -97,20 +112,24 @@ export function StickyDomains({ domains: customDomains }: StickyDomainsProps) {
         <div className="lg:col-span-5 hidden lg:block">
           <div className="sticky top-28 space-y-6">
             {/* Domain Telemetry Badge */}
-            <div className="rounded-xl border border-white/[0.08] bg-[#0c0c0e] p-6 shadow-xl space-y-6">
-              <div className="flex items-center justify-between pb-4 border-b border-white/[0.06] font-mono text-xs">
+            <div className="relative overflow-hidden rounded-xl border border-white/[0.08] bg-[#0c0c0e] p-6 shadow-xl space-y-6">
+              <div
+                aria-hidden="true"
+                className={`pointer-events-none absolute inset-0 transition-opacity duration-500 ${getDomainAura(currentDomain.id)}`}
+              />
+              <div className="relative z-10 flex items-center justify-between pb-4 border-b border-white/[0.06] font-mono text-xs">
                 <span className="text-zinc-500">{t.domains.activeFocus}</span>
                 <span className="text-emerald-400 font-medium">{t.domains.domainCounter} {currentDomain.number} // 04</span>
               </div>
 
               {/* Huge Number & Title */}
-              <div>
+              <div className="relative z-10">
                 <div className="font-mono text-6xl font-bold tracking-tighter text-zinc-800 select-none">
                   {currentDomain.number}
                 </div>
                 <div className="flex items-center space-x-3 mt-2">
                   {getDomainIcon(currentDomain.id)}
-                  <h3 className="text-2xl font-semibold tracking-tight text-zinc-100">
+                  <h3 className="font-display text-2xl font-semibold tracking-tight text-zinc-100">
                     {currentDomain.title}
                   </h3>
                 </div>
@@ -238,10 +257,15 @@ export function StickyDomains({ domains: customDomains }: StickyDomainsProps) {
                 {domain.subfields.map((sub, sIdx) => (
                   <div
                     key={sIdx}
-                    className="rounded-lg border border-white/[0.06] bg-[#111113] p-5 space-y-4 hover:border-white/[0.14] transition-colors"
+                    onPointerMove={(e) => {
+                      const rect = e.currentTarget.getBoundingClientRect();
+                      e.currentTarget.style.setProperty("--mx", `${e.clientX - rect.left}px`);
+                      e.currentTarget.style.setProperty("--my", `${e.clientY - rect.top}px`);
+                    }}
+                    className="spotlight-card rounded-lg border border-white/[0.06] bg-[#111113] p-5 space-y-4 hover:border-emerald-500/30 transition-colors overflow-hidden"
                   >
-                    <div>
-                      <h4 className="text-lg font-medium text-zinc-100 flex items-center space-x-2">
+                    <div className="relative z-10">
+                      <h4 className="font-display text-lg font-medium text-zinc-100 flex items-center space-x-2">
                         <ArrowEastIcon className="w-4 h-4 text-emerald-400 flex-shrink-0" strokeWidth={1.5} />
                         <span>{sub.title}</span>
                       </h4>

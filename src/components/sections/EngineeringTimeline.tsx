@@ -19,6 +19,7 @@ export function EngineeringTimeline({ timeline }: EngineeringTimelineProps) {
   const { t } = useLanguage();
   const containerRef = useRef<HTMLDivElement | null>(null);
   const lineProgressRef = useRef<HTMLDivElement | null>(null);
+  const sparkRef = useRef<HTMLDivElement | null>(null);
   const itemRefs = useRef<(HTMLDivElement | null)[]>([]);
 
   const timelineItems =
@@ -29,12 +30,13 @@ export function EngineeringTimeline({ timeline }: EngineeringTimelineProps) {
 
     const container = containerRef.current;
     const lineProgress = lineProgressRef.current;
+    const spark = sparkRef.current;
     const validItems = itemRefs.current.filter(Boolean) as HTMLDivElement[];
 
     if (!container || !lineProgress || validItems.length === 0) return;
 
     const ctx = gsap.context(() => {
-      // Animate vertical laser progress line
+      // Animate vertical laser progress line & traveling tip spark
       gsap.fromTo(
         lineProgress,
         { scaleY: 0 },
@@ -49,6 +51,24 @@ export function EngineeringTimeline({ timeline }: EngineeringTimelineProps) {
           },
         }
       );
+
+      if (spark) {
+        gsap.fromTo(
+          spark,
+          { y: 0, opacity: 0.35 },
+          {
+            y: () => Math.max(0, (lineProgress.offsetHeight || 200) - 8),
+            opacity: 1,
+            ease: "none",
+            scrollTrigger: {
+              trigger: container,
+              start: "top 60%",
+              end: "bottom 80%",
+              scrub: true,
+            },
+          }
+        );
+      }
 
       // Animate each milestone card entry
       validItems.forEach((item) => {
@@ -88,7 +108,7 @@ export function EngineeringTimeline({ timeline }: EngineeringTimelineProps) {
             <span className="text-zinc-600">//</span>
             <span className="text-emerald-400">{t.timeline.eyebrow}</span>
           </div>
-          <h2 className="text-3xl sm:text-4xl font-semibold tracking-tight text-zinc-100">
+          <h2 className="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-zinc-100">
             {t.timeline.title}
           </h2>
           <p className="text-zinc-400 text-sm max-w-xl mt-2 leading-relaxed">
@@ -114,6 +134,13 @@ export function EngineeringTimeline({ timeline }: EngineeringTimelineProps) {
           className="absolute left-[11px] sm:left-[19px] md:left-[31px] top-4 bottom-4 w-[2px] bg-gradient-to-b from-emerald-500 via-emerald-400 to-amber-500 origin-top shadow-[0_0_12px_rgba(16,185,129,0.5)] will-change-transform"
         />
 
+        {/* Traveling Laser Spark Orb */}
+        <div
+          ref={sparkRef}
+          aria-hidden="true"
+          className="absolute left-[12px] sm:left-[20px] md:left-[32px] top-4 -translate-x-1/2 w-2.5 h-2.5 rounded-full bg-emerald-300 shadow-[0_0_16px_4px_rgba(16,185,129,0.85)] pointer-events-none z-10 will-change-transform"
+        />
+
         {/* Milestone Cards */}
         <div className="space-y-16">
           {timelineItems.map((milestone, idx) => (
@@ -130,7 +157,14 @@ export function EngineeringTimeline({ timeline }: EngineeringTimelineProps) {
               </div>
 
               {/* Milestone Box */}
-              <div className="rounded-xl border border-white/[0.08] hover:border-white/[0.18] bg-[#0d0d10] p-6 sm:p-8 space-y-6 transition-colors duration-200">
+              <div
+                onPointerMove={(e) => {
+                  const rect = e.currentTarget.getBoundingClientRect();
+                  e.currentTarget.style.setProperty("--mx", `${e.clientX - rect.left}px`);
+                  e.currentTarget.style.setProperty("--my", `${e.clientY - rect.top}px`);
+                }}
+                className="spotlight-card rounded-xl border border-white/[0.08] hover:border-emerald-500/35 hover:-translate-y-0.5 bg-[#0d0d10] p-6 sm:p-8 space-y-6 transition-[transform,border-color] duration-200 overflow-hidden"
+              >
                 {/* Milestone Top Bar */}
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-white/[0.06] gap-3 font-mono text-xs">
                   <div className="flex items-center space-x-3">
@@ -146,7 +180,7 @@ export function EngineeringTimeline({ timeline }: EngineeringTimelineProps) {
 
                 {/* Milestone Title & Description */}
                 <div>
-                  <h3 className="text-xl sm:text-2xl font-semibold tracking-tight text-zinc-100">
+                  <h3 className="font-display text-xl sm:text-2xl font-semibold tracking-tight text-zinc-100">
                     {milestone.title}
                   </h3>
                   <p className="font-mono text-xs text-zinc-400 mt-1">{milestone.subtitle}</p>

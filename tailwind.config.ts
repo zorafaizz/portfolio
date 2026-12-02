@@ -27,6 +27,7 @@ const config: Config = {
         },
       },
       fontFamily: {
+        display: ["var(--font-display)", "Space Grotesk", "Inter", "system-ui", "sans-serif"],
         sans: ["var(--font-sans)", "Inter", "system-ui", "sans-serif"],
         mono: ["var(--font-mono)", "JetBrains Mono", "monospace"],
       },
