@@ -8,6 +8,7 @@ import { PORTFOLIO_DATA, PortfolioData } from "@/lib/portfolio-data";
 import { BrandMark } from "@/components/icons/BrandMark";
 import { ConsolePromptIcon, SignalPulseIcon } from "@/components/icons/CustomIcons";
 import { MagneticButton } from "@/components/motion/MagneticButton";
+import { HeroShaderBackdrop } from "@/components/canvas/HeroShaderBackdrop";
 import { useLanguage } from "@/lib/i18n";
 
 interface TrailPoint {
@@ -736,6 +737,9 @@ export function LandoRevealHero({ identity: customIdentity, assets }: LandoRevea
         </div>
       </div>
 
+      {/* Custom GLSL Domain-Warped Caustic Shader Backdrop */}
+      <HeroShaderBackdrop />
+
       {/* Neural Constellation Interactive Mesh */}
       <canvas
         ref={constellationCanvasRef}
@@ -763,13 +767,14 @@ export function LandoRevealHero({ identity: customIdentity, assets }: LandoRevea
       )}
 
       {/* Hero Top Status Strip */}
-      <div className="hero-stagger relative z-10 w-full px-6 pt-24 pb-2 max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3 font-mono text-xs text-zinc-400">
-        <div className="flex items-center space-x-2.5">
-          <span className="inline-flex items-center px-2 py-0.5 rounded border border-emerald-500/30 bg-emerald-500/10 text-emerald-400">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 mr-2 animate-pulse" />
+      <div className="hero-stagger relative z-10 w-full px-6 sm:px-10 lg:px-16 pt-24 pb-2 flex flex-wrap items-center justify-between gap-3 font-mono text-xs text-zinc-400">
+        <div className="flex items-center space-x-3">
+          <span className="inline-flex items-center gap-2 text-emerald-400 tracking-[0.2em] uppercase text-[11px]">
+            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shadow-[0_0_10px_rgba(16,185,129,0.85)]" />
             ONLINE
           </span>
-          <span className="text-zinc-400">
+          <span className="text-zinc-700">/</span>
+          <span className="text-zinc-400 tracking-[0.16em]">
             <ScrambleText text={identity.education.fieldCode} />
           </span>
         </div>
@@ -783,16 +788,16 @@ export function LandoRevealHero({ identity: customIdentity, assets }: LandoRevea
       </div>
 
       {/* Main Kinetic Typography Display */}
-      <div className="relative z-10 w-full max-w-7xl mx-auto px-6 py-8 sm:py-10 flex flex-col justify-center flex-grow">
-        <div className="max-w-4xl space-y-5">
-          <div className="hero-stagger inline-flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-mono tracking-wider uppercase text-zinc-400 border border-white/[0.08] px-3 py-1 rounded bg-zinc-900/60 backdrop-blur-sm">
+      <div className="relative z-10 w-full px-6 sm:px-10 lg:px-16 py-8 sm:py-10 flex flex-col justify-center flex-grow">
+        <div className="max-w-5xl space-y-5">
+          <div className="hero-stagger inline-flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11px] font-mono tracking-[0.2em] uppercase text-zinc-400 pb-2 border-b border-white/[0.08]">
             <ConsolePromptIcon className="w-3.5 h-3.5 text-emerald-400" strokeWidth={1.5} />
             <span>{identity.education.status}</span>
-            <span className="text-zinc-600">/</span>
+            <span className="text-zinc-700">/</span>
             <span className="text-zinc-200 font-medium">{identity.education.major}</span>
             {identity.education.institution && (
               <>
-                <span className="text-zinc-600">@</span>
+                <span className="text-zinc-700">@</span>
                 <span className="text-emerald-400 font-medium">{identity.education.institution}</span>
               </>
             )}
@@ -804,18 +809,20 @@ export function LandoRevealHero({ identity: customIdentity, assets }: LandoRevea
               transition: "transform 0.15s cubic-bezier(0.2, 0.8, 0.2, 1)",
               transformStyle: "preserve-3d",
             }}
-            className="hero-stagger font-display text-5xl sm:text-7xl md:text-8xl lg:text-9xl font-semibold tracking-tighter text-zinc-100 leading-[0.92] select-none will-change-transform"
+            className="hero-stagger font-display text-5xl sm:text-7xl md:text-8xl lg:text-[7.5rem] font-extrabold tracking-tight text-zinc-100 leading-[0.94] select-none will-change-transform"
           >
             {firstLineName || "SULTAN FAIZ"}
             {secondLineName && (
               <>
                 <br />
-                <span className="text-zinc-400 font-normal">{secondLineName}</span>
+                <span className="bg-gradient-to-r from-zinc-200 via-emerald-300/90 to-violet-300/80 bg-clip-text text-transparent font-bold">
+                  {secondLineName}
+                </span>
               </>
             )}
           </h1>
 
-          <p className="hero-stagger text-sm sm:text-base md:text-lg text-zinc-400 max-w-xl leading-relaxed font-normal">
+          <p className="hero-stagger font-sans text-sm sm:text-base md:text-lg text-zinc-300/90 max-w-xl leading-relaxed font-normal">
             {identity.positioningStatement}
           </p>
         </div>
@@ -826,7 +833,7 @@ export function LandoRevealHero({ identity: customIdentity, assets }: LandoRevea
         data-testid="hero-mobile-dock"
         className="hero-stagger relative z-30 w-full bg-gradient-to-t from-[#09090b] via-[#09090b]/85 to-transparent pb-[max(0.75rem,env(safe-area-inset-bottom))] touch-pan-y"
       >
-        <div className="max-w-7xl mx-auto px-5 sm:px-6 py-3 sm:py-4 flex flex-wrap items-center justify-between gap-3 text-[11px] font-mono uppercase text-zinc-400">
+        <div className="w-full px-6 sm:px-10 lg:px-16 py-3 sm:py-4 flex flex-wrap items-center justify-between gap-3 text-[11px] font-mono uppercase text-zinc-400">
           <div className="hidden sm:flex items-center gap-3 tracking-[0.2em]">
             <BrandMark className="w-3.5 h-3.5 text-zinc-300" />
             <span>{identity.handle}</span>

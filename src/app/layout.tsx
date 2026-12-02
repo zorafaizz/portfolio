@@ -4,16 +4,16 @@ import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import "./globals.css";
 
-const spaceGrotesk = localFont({
-  src: "./fonts/SpaceGrotesk-Var.woff2",
-  weight: "400 700",
+const plusJakartaSans = localFont({
+  src: "./fonts/PlusJakartaSans-Var.woff2",
+  weight: "400 800",
   variable: "--font-display",
   display: "swap",
 });
 
-const inter = localFont({
-  src: "./fonts/Inter-Var.woff2",
-  weight: "300 800",
+const openSans = localFont({
+  src: "./fonts/OpenSans-Var.woff2",
+  weight: "400 700",
   variable: "--font-sans",
   display: "swap",
 });
@@ -89,7 +89,7 @@ export default function RootLayout({
   return (
     <html
       lang="id"
-      className={`dark ${spaceGrotesk.variable} ${inter.variable} ${jetbrainsMono.variable}`}
+      className={`dark ${plusJakartaSans.variable} ${openSans.variable} ${jetbrainsMono.variable}`}
     >
       <body className="bg-background text-foreground min-h-screen antialiased selection:bg-zinc-800 selection:text-zinc-100">
         {children}

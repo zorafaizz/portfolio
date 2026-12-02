@@ -12,6 +12,19 @@ interface Icon3DCardProps {
   index: number;
 }
 
+function hexToWashColor(hex: string): string {
+  const clean = hex.replace("#", "").trim();
+  if (clean.length === 6) {
+    const r = parseInt(clean.slice(0, 2), 16);
+    const g = parseInt(clean.slice(2, 4), 16);
+    const b = parseInt(clean.slice(4, 6), 16);
+    if (!Number.isNaN(r) && !Number.isNaN(g) && !Number.isNaN(b)) {
+      return `rgba(${r}, ${g}, ${b}, 0.16)`;
+    }
+  }
+  return "rgba(16, 185, 129, 0.14)";
+}
+
 export function Icon3DCard({ item, index }: Icon3DCardProps) {
   const { t } = useLanguage();
   const cardRef = useRef<HTMLDivElement | null>(null);
@@ -46,7 +59,7 @@ export function Icon3DCard({ item, index }: Icon3DCardProps) {
         powerPreference: "low-power",
       });
       renderer.setPixelRatio(dpr);
-      renderer.setSize(120, 120, false);
+      renderer.setSize(160, 160, false);
 
       // Studio 3-point lighting for crisp metallic/logo reflections
       const ambientLight = new THREE.AmbientLight(0xffffff, 1.5);
@@ -144,18 +157,21 @@ export function Icon3DCard({ item, index }: Icon3DCardProps) {
     const centerX = rect.width / 2;
     const centerY = rect.height / 2;
 
-    const rotateX = ((y - centerY) / centerY) * -10;
-    const rotateY = ((x - centerX) / centerX) * 10;
+    const rotateX = ((y - centerY) / centerY) * -6.5;
+    const rotateY = ((x - centerX) / centerX) * 6.5;
+
+    card.style.setProperty("--mx", `${x}px`);
+    card.style.setProperty("--my", `${y}px`);
 
     setTransformStyle(
-      `perspective(1000px) rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg) translateZ(6px)`
+      `perspective(1000px) rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg) translateZ(4px)`
     );
 
     setGlareStyle({
       opacity: 1,
-      background: `radial-gradient(320px circle at ${x}px ${y}px, rgba(16, 185, 129, 0.22), rgba(139, 92, 246, 0.12) 45%, transparent 78%)`,
+      background: `radial-gradient(360px circle at ${x}px ${y}px, ${hexToWashColor(item.color || "#10b981")}, rgba(139, 92, 246, 0.08) 48%, transparent 78%)`,
     });
-  }, []);
+  }, [item.color]);
 
   const handlePointerLeave = useCallback(() => {
     setTransformStyle("perspective(1000px) rotateX(0deg) rotateY(0deg) translateZ(0px)");
@@ -163,65 +179,67 @@ export function Icon3DCard({ item, index }: Icon3DCardProps) {
   }, []);
 
   const handleCardClick = useCallback(() => {
-    burstVelRef.current = 13.5;
+    burstVelRef.current = 14.5;
     setIsBursting(true);
     if (burstTimerRef.current !== null) {
       window.clearTimeout(burstTimerRef.current);
     }
     burstTimerRef.current = window.setTimeout(() => {
       setIsBursting(false);
-    }, 420);
+    }, 450);
   }, []);
 
   return (
     <div
       ref={cardRef}
       data-testid={`icon-3d-card-${item.id}`}
+      data-bursting={isBursting ? "true" : "false"}
       onClick={handleCardClick}
       onPointerMove={handlePointerMove}
       onPointerLeave={handlePointerLeave}
       style={{
         transform: transformStyle,
-        transitionProperty: "transform, border-color, box-shadow",
-        transitionDuration: "180ms",
+        transitionProperty: "transform, box-shadow",
+        transitionDuration: "200ms",
         transitionTimingFunction: "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        ["--wash-color" as string]: hexToWashColor(item.color || "#10b981"),
       }}
-      className={`relative group rounded-lg border bg-[#111113] p-5 flex flex-col justify-between overflow-hidden shadow-sm select-none cursor-pointer ${
+      className={`relative group bg-[#09090b] ambient-wash p-7 sm:p-9 lg:p-10 flex flex-col justify-between overflow-hidden select-none cursor-pointer ${
         isBursting
-          ? "border-emerald-400/60 shadow-[0_0_24px_rgba(16,185,129,0.28)]"
-          : "border-white/[0.08] hover:border-emerald-500/35"
+          ? "ring-1 ring-inset ring-emerald-400/60 border-emerald-400/60 shadow-[inset_0_0_48px_rgba(16,185,129,0.2)]"
+          : ""
       }`}
     >
       {/* Dynamic Specular Glare */}
       <div
         style={glareStyle}
-        className="pointer-events-none absolute inset-0 transition-opacity duration-200 z-20 rounded-lg"
+        className="pointer-events-none absolute inset-0 transition-opacity duration-200 z-0"
       />
 
-      {/* Card Header & 3D WebGL Icon */}
-      <div>
+      {/* Card Header & Borderless Floating 3D Sculpture */}
+      <div className="relative z-10">
         <div className="flex items-start justify-between gap-4">
-          <div>
-            <div className="inline-flex items-center space-x-1.5 font-mono text-[10px] uppercase text-zinc-500 border border-white/[0.06] px-2 py-0.5 rounded bg-zinc-900/80">
-              <RuntimeDieIcon className="w-3 h-3 text-zinc-400" strokeWidth={1.5} />
+          <div className="min-w-0">
+            <div className="inline-flex items-center space-x-2 font-mono text-[10px] uppercase tracking-wider text-zinc-400 pb-1.5 border-b border-white/[0.08]">
+              <RuntimeDieIcon className="w-3 h-3 text-emerald-400" strokeWidth={1.5} />
               <span>{item.category}</span>
             </div>
-            <h3 className="font-display text-xl font-semibold tracking-tight text-zinc-100 mt-2">
+            <h3 className="font-display text-2xl font-bold tracking-tight text-zinc-100 mt-3">
               {item.name}
             </h3>
-            <p className="font-mono text-xs text-zinc-400 mt-0.5">{item.spec}</p>
+            <p className="font-mono text-xs text-zinc-400 mt-1">{item.spec}</p>
           </div>
 
-          {/* Three.js Interactive 3D Geometry Canvas */}
-          <div className="w-[84px] h-[84px] rounded border border-white/[0.06] bg-zinc-950/60 flex items-center justify-center overflow-hidden flex-shrink-0">
-            <canvas ref={canvasRef} className="w-[80px] h-[80px]" />
+          {/* Borderless Floating Three.js 3D Sculpture Canvas */}
+          <div className="w-[108px] h-[108px] sm:w-[116px] sm:h-[116px] flex items-center justify-center flex-shrink-0 -mt-2 -mr-2">
+            <canvas ref={canvasRef} className="w-[108px] h-[108px] sm:w-[116px] sm:h-[116px]" />
           </div>
         </div>
 
         {/* Technical Details List */}
-        <div className="mt-4 space-y-2">
+        <div className="mt-5 space-y-2.5">
           {item.details.map((detail, dIdx) => (
-            <div key={dIdx} className="flex items-start space-x-2 text-xs text-zinc-400 leading-relaxed">
+            <div key={dIdx} className="flex items-start space-x-2.5 text-xs sm:text-[13px] font-sans text-zinc-400 leading-relaxed">
               <VerifiedMarkIcon className="w-3.5 h-3.5 text-emerald-500/80 mt-0.5 flex-shrink-0" strokeWidth={1.5} />
               <span>{detail}</span>
             </div>
@@ -229,25 +247,25 @@ export function Icon3DCard({ item, index }: Icon3DCardProps) {
         </div>
       </div>
 
-      {/* Footer Metrics & Proficiency Bar */}
-      <div className="mt-6 pt-4 border-t border-white/[0.06]">
-        <div className="grid grid-cols-3 gap-2 font-mono text-[10px] mb-3">
+      {/* Hairline Footer Metrics & Shimmer Proficiency Bar */}
+      <div className="relative z-10 mt-8 pt-5 border-t border-white/[0.08]">
+        <div className="grid grid-cols-3 gap-4 font-mono text-[10px] mb-4 divide-x divide-white/[0.07]">
           {item.metrics.map((metric, mIdx) => (
-            <div key={mIdx} className="bg-zinc-900/50 p-1.5 rounded border border-white/[0.04]">
+            <div key={mIdx} className={mIdx > 0 ? "pl-3 min-w-0" : "min-w-0"}>
               <span className="text-zinc-500 block truncate">{metric.label}</span>
-              <span className="text-zinc-200 font-medium block truncate">{metric.value}</span>
+              <span className="text-zinc-200 font-medium block truncate mt-0.5">{metric.value}</span>
             </div>
           ))}
         </div>
 
         <div>
-          <div className="flex justify-between items-center text-[11px] font-mono mb-1">
+          <div className="flex justify-between items-center text-[11px] font-mono mb-1.5">
             <span className="text-zinc-500">{t.arsenal.proficiencyLabel}</span>
-            <span className="text-zinc-300 font-medium">{item.proficiency}%</span>
+            <span className="text-zinc-200 font-semibold">{item.proficiency}%</span>
           </div>
-          <div className="w-full h-1.5 bg-zinc-800/90 rounded-full overflow-hidden">
+          <div className="w-full h-1 bg-zinc-900 overflow-hidden">
             <div
-              className="h-full shimmer-bar rounded-full transition-[width] duration-500"
+              className="h-full shimmer-bar transition-[width] duration-500"
               style={{ width: `${item.proficiency}%` }}
             />
           </div>

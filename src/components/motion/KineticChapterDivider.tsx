@@ -267,16 +267,16 @@ export function KineticChapterDivider({ chapterKey, chapters }: KineticChapterDi
         <div ref={element1Ref} className="w-full text-center will-change-transform z-10">
           <span
             style={{
-              textShadow: "2px 0 20px rgba(16,185,129,0.22), -2px 0 20px rgba(139,92,246,0.2)",
+              textShadow: "2px 0 22px rgba(16,185,129,0.22), -2px 0 22px rgba(139,92,246,0.2)",
             }}
-            className="block font-display text-[clamp(2.85rem,13vw,12.5rem)] leading-[0.88] font-semibold tracking-[-0.045em] text-zinc-100 uppercase"
+            className="block font-display text-[clamp(2.85rem,13vw,12.5rem)] leading-[0.88] font-extrabold tracking-[-0.04em] text-zinc-100 uppercase"
           >
             {chapter.titleLeft}
           </span>
         </div>
 
         <div ref={element2Ref} className="w-full text-center will-change-transform z-10 mt-1 sm:mt-2">
-          <span className="block font-display text-[clamp(2.85rem,13vw,12.5rem)] leading-[0.9] font-extralight tracking-[-0.04em] text-zinc-400/85 uppercase">
+          <span className="block font-display text-[clamp(2.85rem,13vw,12.5rem)] leading-[0.9] font-extrabold tracking-[-0.035em] text-stroke-kinetic uppercase">
             {chapter.titleRight}
           </span>
         </div>

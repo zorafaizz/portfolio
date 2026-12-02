@@ -45,13 +45,13 @@ export function Footer({ data: customData }: FooterProps) {
   const githubLabel = data.cv.personal.github.replace(/^https?:\/\//, "");
 
   return (
-    <footer id="specs" className="relative w-full py-20 px-6 max-w-7xl mx-auto font-mono text-xs">
-      {/* Comprehensive System Specification Grid */}
+    <footer id="specs" className="relative w-full pt-24 pb-12 px-6 sm:px-10 lg:px-16 font-mono text-xs bg-[#09090b]">
+      {/* Comprehensive System Specification Matrix */}
       <div className="mb-16">
-        <div className="flex items-center justify-between pb-4 border-b border-white/[0.08] mb-8">
-          <div className="flex items-center space-x-2">
+        <div className="flex items-center justify-between pb-5 border-b border-white/[0.08] mb-0">
+          <div className="flex items-center space-x-2.5">
             <BrandMark className="w-4 h-4 text-zinc-200" />
-            <span className="text-zinc-200 font-semibold uppercase tracking-wider">
+            <span className="font-display text-zinc-200 font-bold uppercase tracking-wider text-sm">
               {t.footer.specTitle}
             </span>
           </div>
@@ -71,7 +71,7 @@ export function Footer({ data: customData }: FooterProps) {
           </MagneticButton>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-px bg-white/[0.07] border-b border-white/[0.08]">
           {data.systemSpecs.map((specCat, idx) => (
             <div
               key={idx}
@@ -80,16 +80,16 @@ export function Footer({ data: customData }: FooterProps) {
                 e.currentTarget.style.setProperty("--mx", `${e.clientX - rect.left}px`);
                 e.currentTarget.style.setProperty("--my", `${e.clientY - rect.top}px`);
               }}
-              className="spotlight-card p-4 rounded-lg border border-white/[0.06] hover:border-emerald-500/30 bg-[#0c0c0e] space-y-3 overflow-hidden transition-colors duration-200"
+              className="ambient-wash bg-[#09090b] p-6 sm:p-8 space-y-4 overflow-hidden transition-colors"
             >
-              <span className="text-[11px] font-semibold text-zinc-300 uppercase tracking-wide block border-b border-white/[0.04] pb-2">
+              <span className="relative z-10 font-display text-xs font-bold text-zinc-200 uppercase tracking-wider block border-b border-white/[0.06] pb-2.5">
                 {specCat.category}
               </span>
-              <div className="space-y-2 text-[11px]">
+              <div className="relative z-10 space-y-2.5 text-[11px]">
                 {specCat.items.map((item, iIdx) => (
                   <div key={iIdx}>
                     <span className="text-zinc-500 block text-[10px]">{item.key}:</span>
-                    <span className="text-zinc-300 font-medium block truncate">{item.value}</span>
+                    <span className="text-zinc-300 font-medium block truncate mt-0.5">{item.value}</span>
                   </div>
                 ))}
               </div>
@@ -99,12 +99,12 @@ export function Footer({ data: customData }: FooterProps) {
       </div>
 
       {/* Main Footer Summary Strip */}
-      <div className="pt-10 border-t border-white/[0.08] flex flex-col md:flex-row items-start md:items-center justify-between gap-6 text-zinc-500">
+      <div className="pt-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6 text-zinc-500">
         <div>
-          <div className="flex items-center space-x-2 text-zinc-200 text-sm font-semibold">
+          <div className="flex items-center space-x-2 font-display text-zinc-100 text-base font-bold">
             <span>{data.identity.name.toUpperCase()}</span>
-            <span className="text-zinc-600">//</span>
-            <span className="text-emerald-400 text-xs font-normal">{t.footer.roleTag}</span>
+            <span className="text-zinc-700">//</span>
+            <span className="text-emerald-400 font-mono text-xs font-normal">{t.footer.roleTag}</span>
           </div>
           <p className="text-[11px] text-zinc-500 mt-1 max-w-md font-sans">
             {data.identity.positioningStatement}
@@ -167,7 +167,7 @@ export function Footer({ data: customData }: FooterProps) {
         />
         <div
           aria-label="FAIZ.SYS"
-          className="relative z-10 flex items-center justify-center font-display text-[clamp(3rem,15vw,10.5rem)] font-bold tracking-[-0.04em] leading-[0.88] text-zinc-800/80"
+          className="relative z-10 flex items-center justify-center font-display text-[clamp(3.2rem,17vw,12rem)] font-extrabold tracking-[-0.04em] leading-[0.86] text-zinc-800/80"
         >
           {"FAIZ.SYS".split("").map((ch, i) => (
             <span

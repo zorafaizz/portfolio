@@ -75,20 +75,20 @@ export function InteractiveCVSection({ customCv }: InteractiveCVSectionProps) {
     <section
       id="cv"
       ref={sectionRef}
-      className="relative w-full py-20 px-4 sm:px-6 max-w-7xl mx-auto border-b border-white/[0.08]"
+      className="relative w-full py-24 px-6 sm:px-10 lg:px-16 border-b border-white/[0.08] bg-[#09090b]"
     >
       {/* Section Header & Scrollytelling Intro */}
-      <div className="flex flex-col md:flex-row md:items-end justify-between pb-8 border-b border-white/[0.06] mb-10 gap-4">
+      <div className="flex flex-col md:flex-row md:items-end justify-between pb-10 border-b border-white/[0.08] mb-12 gap-4">
         <div>
-          <div className="inline-flex items-center space-x-2 font-mono text-xs text-zinc-500 mb-2">
+          <div className="inline-flex items-center space-x-2 font-mono text-xs text-zinc-500 mb-3">
             <span className="text-zinc-300 font-semibold">04</span>
-            <span className="text-zinc-600">//</span>
-            <span className="text-emerald-400">{t.cv.eyebrow}</span>
+            <span className="text-zinc-700">//</span>
+            <span className="text-emerald-400 tracking-wider">{t.cv.eyebrow}</span>
           </div>
-          <h2 className="text-3xl sm:text-4xl font-semibold tracking-tight text-zinc-100">
+          <h2 className="font-display text-4xl sm:text-5xl font-extrabold tracking-tight text-zinc-100">
             {t.cv.title}
           </h2>
-          <p className="text-zinc-400 text-sm max-w-xl mt-2 leading-relaxed">
+          <p className="font-sans text-zinc-400 text-sm sm:text-base max-w-xl mt-2.5 leading-relaxed">
             {t.cv.description}
           </p>
         </div>

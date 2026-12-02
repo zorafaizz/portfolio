@@ -29,7 +29,7 @@ export function VelocityMarquee({ items: customItems }: VelocityMarqueeProps) {
 
     let xPos1 = 0;
     let xPos2 = 0;
-    const baseSpeed = 0.85;
+    const baseSpeed = 1.05;
     let currentSpeed = baseSpeed;
     let targetSpeed = baseSpeed;
     let animFrame: number;
@@ -37,14 +37,14 @@ export function VelocityMarquee({ items: customItems }: VelocityMarqueeProps) {
     const st = ScrollTrigger.create({
       onUpdate: (self) => {
         const velocity = self.getVelocity();
-        const targetSkew = gsap.utils.clamp(-14, 14, velocity / 160);
+        const targetSkew = gsap.utils.clamp(-18, 18, velocity / 130);
         gsap.to(skewRef.current, {
           value: targetSkew,
           duration: 0.25,
           ease: "power2.out",
         });
 
-        targetSpeed = baseSpeed + Math.abs(velocity) * 0.0035;
+        targetSpeed = baseSpeed + Math.abs(velocity) * 0.0045;
       },
     });
 
@@ -86,33 +86,33 @@ export function VelocityMarquee({ items: customItems }: VelocityMarqueeProps) {
   return (
     <div
       ref={containerRef}
-      className="relative w-full overflow-hidden border-y border-white/[0.08] bg-zinc-950/90 py-3 select-none space-y-2"
+      className="relative w-full overflow-hidden border-y border-white/[0.08] bg-[#09090b] py-6 sm:py-8 select-none space-y-2 sm:space-y-3"
     >
-      <div className="absolute left-0 top-0 bottom-0 w-24 bg-gradient-to-r from-[#09090b] to-transparent z-10 pointer-events-none" />
-      <div className="absolute right-0 top-0 bottom-0 w-24 bg-gradient-to-l from-[#09090b] to-transparent z-10 pointer-events-none" />
+      <div className="absolute left-0 top-0 bottom-0 w-16 sm:w-28 bg-gradient-to-r from-[#09090b] to-transparent z-10 pointer-events-none" />
+      <div className="absolute right-0 top-0 bottom-0 w-16 sm:w-28 bg-gradient-to-l from-[#09090b] to-transparent z-10 pointer-events-none" />
 
-      {/* Ribbon 1: Leftward Direction */}
+      {/* Ribbon 1: Solid Monumental Kinetic Typography */}
       <div
         ref={track1Ref}
-        className="flex w-max whitespace-nowrap will-change-transform font-mono text-xs tracking-widest text-zinc-400"
+        className="flex w-max whitespace-nowrap will-change-transform font-display text-3xl sm:text-5xl md:text-6xl font-extrabold tracking-tight"
       >
         {repeated.map((item, idx) => (
-          <div key={idx} className="flex items-center space-x-6 mx-3">
-            <span className="text-zinc-100 uppercase font-semibold">{item}</span>
-            <span className="text-emerald-500/50">•</span>
+          <div key={idx} className="flex items-center space-x-8 sm:space-x-10 mx-4 sm:mx-5">
+            <span className="text-zinc-100 uppercase">{item}</span>
+            <span className="text-emerald-400 text-lg sm:text-2xl">◆</span>
           </div>
         ))}
       </div>
 
-      {/* Ribbon 2: Rightward Direction */}
+      {/* Ribbon 2: Sculptural Outline Hollow Typography */}
       <div
         ref={track2Ref}
-        className="flex w-max whitespace-nowrap will-change-transform font-mono text-[11px] tracking-wider text-zinc-500"
+        className="flex w-max whitespace-nowrap will-change-transform font-display text-3xl sm:text-5xl md:text-6xl font-extrabold tracking-tight"
       >
         {repeatedReversed.map((item, idx) => (
-          <div key={idx} className="flex items-center space-x-6 mx-3">
-            <span className="text-zinc-400 uppercase font-normal">{item}</span>
-            <span className="text-zinc-700">•</span>
+          <div key={idx} className="flex items-center space-x-8 sm:space-x-10 mx-4 sm:mx-5">
+            <span className="text-stroke-kinetic uppercase">{item}</span>
+            <span className="text-violet-400/60 text-lg sm:text-2xl">◆</span>
           </div>
         ))}
       </div>

@@ -17,7 +17,7 @@ interface SpiderLeg {
   currentFoot: Point2D;
   targetFoot: Point2D;
   liftFoot: Point2D;
-  stepProgress: number; // 0 to 1
+  stepProgress: number;
   isStepping: boolean;
   stepLength: number;
 }
@@ -28,7 +28,33 @@ interface ShockwaveRing {
   radius: number;
   maxRadius: number;
   alpha: number;
+  dual?: boolean;
+  isViolet?: boolean;
 }
+
+interface PoolParticle {
+  active: boolean;
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  life: number;
+  maxLife: number;
+  size: number;
+  r: number;
+  g: number;
+  b: number;
+}
+
+interface WebShotState {
+  active: boolean;
+  targetX: number;
+  targetY: number;
+  life: number;
+  maxLife: number;
+}
+
+const MAX_PARTICLES = 110;
 
 export function CreatureFollower() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -93,11 +119,127 @@ export function CreatureFollower() {
     handleResize();
     window.addEventListener("resize", handleResize);
 
-    // Pointer state
+    // Pre-allocated ring-buffer particle pool (zero GC spikes)
+    const particlePool: PoolParticle[] = Array.from({ length: MAX_PARTICLES }, () => ({
+      active: false,
+      x: 0,
+      y: 0,
+      vx: 0,
+      vy: 0,
+      life: 0,
+      maxLife: 1,
+      size: 2,
+      r: 16,
+      g: 185,
+      b: 129,
+    }));
+    let poolCursor = 0;
+
+    const spawnParticle = (
+      x: number,
+      y: number,
+      vx: number,
+      vy: number,
+      maxLife: number,
+      size: number,
+      r: number,
+      g: number,
+      b: number
+    ) => {
+      const p = particlePool[poolCursor];
+      poolCursor = (poolCursor + 1) % MAX_PARTICLES;
+      p.active = true;
+      p.x = x;
+      p.y = y;
+      p.vx = vx;
+      p.vy = vy;
+      p.life = maxLife;
+      p.maxLife = maxLife;
+      p.size = size;
+      p.r = r;
+      p.g = g;
+      p.b = b;
+    };
+
     const pointer: Point2D = { x: width * 0.5, y: height * 0.35 };
     const target: Point2D = { x: pointer.x, y: pointer.y };
     let hasPointerActivity = false;
     let lastActivityTime = performance.now();
+
+    // Creature interaction states
+    let dragonRoarTimer = 0;
+    const webShot: WebShotState = {
+      active: false,
+      targetX: 0,
+      targetY: 0,
+      life: 0,
+      maxLife: 0.75,
+    };
+
+    // Dragon 48-segment kinematic spine
+    const DRAGON_SEGMENTS = 48;
+    const SEGMENT_DISTANCE = 13.5;
+    const dragonSpine: Point2D[] = [];
+    const dragonAngles: number[] = [];
+    for (let i = 0; i < DRAGON_SEGMENTS; i++) {
+      dragonSpine.push({ x: pointer.x - i * SEGMENT_DISTANCE, y: pointer.y });
+      dragonAngles.push(0);
+    }
+    const dragonVel: Point2D = { x: 0, y: 0 };
+
+    const barbelLeft: Point2D[] = [
+      { x: pointer.x, y: pointer.y },
+      { x: pointer.x, y: pointer.y },
+      { x: pointer.x, y: pointer.y },
+      { x: pointer.x, y: pointer.y },
+    ];
+    const barbelRight: Point2D[] = [
+      { x: pointer.x, y: pointer.y },
+      { x: pointer.x, y: pointer.y },
+      { x: pointer.x, y: pointer.y },
+      { x: pointer.x, y: pointer.y },
+    ];
+
+    const clawFrontLeft: Point2D = { x: pointer.x, y: pointer.y };
+    const clawFrontRight: Point2D = { x: pointer.x, y: pointer.y };
+    const clawRearLeft: Point2D = { x: pointer.x, y: pointer.y };
+    const clawRearRight: Point2D = { x: pointer.x, y: pointer.y };
+
+    // Spider 8-leg IK state
+    const spiderPos: Point2D = { x: pointer.x, y: pointer.y };
+    let spiderAngle = 0;
+    const spiderLegs: SpiderLeg[] = [];
+    const shockwaves: ShockwaveRing[] = [];
+    const LEG_COUNT = 8;
+
+    for (let i = 0; i < LEG_COUNT; i++) {
+      const isLeft = i < 4;
+      const legIndex = isLeft ? i : i - 4;
+      const angleOffset = isLeft
+        ? -Math.PI * 0.5 - (legIndex - 1.5) * 0.36
+        : Math.PI * 0.5 + (legIndex - 1.5) * 0.36;
+      const radius = 72 + legIndex * 15;
+      const initialPos = {
+        x: spiderPos.x + Math.cos(angleOffset) * radius,
+        y: spiderPos.y + Math.sin(angleOffset) * radius,
+      };
+
+      spiderLegs.push({
+        id: i,
+        side: isLeft ? "left" : "right",
+        index: legIndex,
+        baseOffset: {
+          x: isLeft ? -16 : 16,
+          y: (legIndex - 1.5) * 11,
+        },
+        currentFoot: { ...initialPos },
+        targetFoot: { ...initialPos },
+        liftFoot: { ...initialPos },
+        stepProgress: 1,
+        isStepping: false,
+        stepLength: radius,
+      });
+    }
 
     const onPointerMove = (e: PointerEvent) => {
       target.x = e.clientX;
@@ -115,77 +257,89 @@ export function CreatureFollower() {
       }
     };
 
+    const onPointerDown = (e: PointerEvent) => {
+      target.x = e.clientX;
+      target.y = e.clientY;
+      hasPointerActivity = true;
+      lastActivityTime = performance.now();
+
+      const activeMode = modeRef.current;
+      if (activeMode === "dragon") {
+        dragonRoarTimer = 0.65;
+        const head = dragonSpine[0];
+        const heading = dragonAngles[0] + Math.PI;
+        // Directional plasma breath cone (28 embers)
+        for (let k = 0; k < 28; k++) {
+          const spread = (Math.random() - 0.5) * 0.72;
+          const spd = 210 + Math.random() * 290;
+          const tone = k % 5 === 0 ? [245, 158, 11] : k % 3 === 0 ? [139, 92, 246] : [52, 211, 153];
+          spawnParticle(
+            head.x + Math.cos(heading) * 20,
+            head.y + Math.sin(heading) * 20,
+            Math.cos(heading + spread) * spd,
+            Math.sin(heading + spread) * spd,
+            0.42 + Math.random() * 0.35,
+            1.8 + Math.random() * 2.4,
+            tone[0],
+            tone[1],
+            tone[2]
+          );
+        }
+        if (shockwaves.length < 18) {
+          shockwaves.push({
+            x: head.x,
+            y: head.y,
+            radius: 10,
+            maxRadius: 96,
+            alpha: 0.92,
+            dual: true,
+            isViolet: false,
+          });
+        }
+      } else if (activeMode === "spider") {
+        webShot.active = true;
+        webShot.targetX = e.clientX;
+        webShot.targetY = e.clientY;
+        webShot.life = webShot.maxLife;
+
+        // Subtle chassis recoil opposite the shot
+        const shotAng = Math.atan2(e.clientY - spiderPos.y, e.clientX - spiderPos.x);
+        spiderPos.x -= Math.cos(shotAng) * 7;
+        spiderPos.y -= Math.sin(shotAng) * 7;
+
+        for (let k = 0; k < 18; k++) {
+          const ang = Math.random() * Math.PI * 2;
+          const spd = 80 + Math.random() * 170;
+          const tone = k % 3 === 0 ? [139, 92, 246] : [52, 211, 153];
+          spawnParticle(
+            e.clientX,
+            e.clientY,
+            Math.cos(ang) * spd,
+            Math.sin(ang) * spd,
+            0.35 + Math.random() * 0.3,
+            1.6 + Math.random() * 1.8,
+            tone[0],
+            tone[1],
+            tone[2]
+          );
+        }
+        if (shockwaves.length < 18) {
+          shockwaves.push({
+            x: e.clientX,
+            y: e.clientY,
+            radius: 4,
+            maxRadius: 48,
+            alpha: 0.9,
+            dual: true,
+            isViolet: true,
+          });
+        }
+      }
+    };
+
     window.addEventListener("pointermove", onPointerMove, { passive: true });
     window.addEventListener("touchmove", onTouchMove, { passive: true });
-
-    // ----------------------------------------------------
-    // MECHA-LEVIATHAN DRAGON KINEMATICS DATA (45 Segments)
-    // ----------------------------------------------------
-    const DRAGON_SEGMENTS = 45;
-    const SEGMENT_DISTANCE = 14;
-    const dragonSpine: Point2D[] = [];
-    const dragonAngles: number[] = [];
-    for (let i = 0; i < DRAGON_SEGMENTS; i++) {
-      dragonSpine.push({ x: pointer.x - i * SEGMENT_DISTANCE, y: pointer.y });
-      dragonAngles.push(0);
-    }
-    const dragonVel: Point2D = { x: 0, y: 0 };
-
-    // Sensory Barbels (whiskers) spring nodes
-    const barbelLeft: Point2D[] = [
-      { x: pointer.x, y: pointer.y },
-      { x: pointer.x, y: pointer.y },
-      { x: pointer.x, y: pointer.y },
-    ];
-    const barbelRight: Point2D[] = [
-      { x: pointer.x, y: pointer.y },
-      { x: pointer.x, y: pointer.y },
-      { x: pointer.x, y: pointer.y },
-    ];
-
-    // 4-limb IK targets
-    const clawFrontLeft: Point2D = { x: pointer.x, y: pointer.y };
-    const clawFrontRight: Point2D = { x: pointer.x, y: pointer.y };
-    const clawRearLeft: Point2D = { x: pointer.x, y: pointer.y };
-    const clawRearRight: Point2D = { x: pointer.x, y: pointer.y };
-
-    // ----------------------------------------------------
-    // CYBER-SPIDER KINEMATICS DATA (8 Articulated Legs)
-    // ----------------------------------------------------
-    const spiderPos: Point2D = { x: pointer.x, y: pointer.y };
-    let spiderAngle = 0;
-    const spiderLegs: SpiderLeg[] = [];
-    const shockwaves: ShockwaveRing[] = [];
-    const LEG_COUNT = 8;
-
-    for (let i = 0; i < LEG_COUNT; i++) {
-      const isLeft = i < 4;
-      const legIndex = isLeft ? i : i - 4;
-      const angleOffset = isLeft
-        ? -Math.PI * 0.5 - (legIndex - 1.5) * 0.35
-        : Math.PI * 0.5 + (legIndex - 1.5) * 0.35;
-      const radius = 68 + legIndex * 15;
-      const initialPos = {
-        x: spiderPos.x + Math.cos(angleOffset) * radius,
-        y: spiderPos.y + Math.sin(angleOffset) * radius,
-      };
-
-      spiderLegs.push({
-        id: i,
-        side: isLeft ? "left" : "right",
-        index: legIndex,
-        baseOffset: {
-          x: isLeft ? -15 : 15,
-          y: (legIndex - 1.5) * 11,
-        },
-        currentFoot: { ...initialPos },
-        targetFoot: { ...initialPos },
-        liftFoot: { ...initialPos },
-        stepProgress: 1,
-        isStepping: false,
-        stepLength: radius,
-      });
-    }
+    window.addEventListener("pointerdown", onPointerDown, { passive: true });
 
     let isVisible = true;
     const onVisibilityChange = () => {
@@ -220,14 +374,46 @@ export function CreatureFollower() {
       };
     };
 
-    // ----------------------------------------------------
-    // MAIN PROCEDURAL RENDER LOOP (60 FPS)
-    // ----------------------------------------------------
+    const drawTaperedArmorSegment = (
+      ax: number,
+      ay: number,
+      bx: number,
+      by: number,
+      wStart: number,
+      wEnd: number,
+      veinColor: string
+    ) => {
+      const ang = Math.atan2(by - ay, bx - ax);
+      const nx = -Math.sin(ang);
+      const ny = Math.cos(ang);
+
+      ctx.beginPath();
+      ctx.moveTo(ax + nx * wStart, ay + ny * wStart);
+      ctx.lineTo(bx + nx * wEnd, by + ny * wEnd);
+      ctx.lineTo(bx - nx * wEnd, by - ny * wEnd);
+      ctx.lineTo(ax - nx * wStart, ay - ny * wStart);
+      ctx.closePath();
+
+      ctx.fillStyle = "#121318";
+      ctx.fill();
+      ctx.strokeStyle = "rgba(228, 228, 231, 0.72)";
+      ctx.lineWidth = 1.15;
+      ctx.stroke();
+
+      // Inner bioluminescent hydraulic vein
+      ctx.beginPath();
+      ctx.moveTo(ax, ay);
+      ctx.lineTo(bx, by);
+      ctx.strokeStyle = veinColor;
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+    };
+
     const renderLoop = (time: number) => {
       animFrame = requestAnimationFrame(renderLoop);
       if (!isVisible) return;
 
-      const dt = Math.min((time - prevTime) / 1000, 0.1);
+      const dt = Math.min(Math.max((time - prevTime) / 1000, 0.001), 0.08);
       prevTime = time;
 
       ctx.clearRect(0, 0, width, height);
@@ -235,36 +421,43 @@ export function CreatureFollower() {
       const currentMode = modeRef.current;
       if (currentMode === "off") return;
 
-      // Ambient wandering when idle
+      if (dragonRoarTimer > 0) {
+        dragonRoarTimer = Math.max(0, dragonRoarTimer - dt);
+      }
+      if (webShot.active) {
+        webShot.life -= dt;
+        if (webShot.life <= 0) {
+          webShot.active = false;
+        }
+      }
+
       const idleTime = time - lastActivityTime;
       const effectiveTarget = { ...target };
       if (!hasPointerActivity || idleTime > 3500) {
         const tSec = time * 0.001;
         effectiveTarget.x =
-          width * 0.5 + Math.sin(tSec * 0.65) * (width * 0.35) + Math.cos(tSec * 1.4) * 70;
+          width * 0.5 + Math.sin(tSec * 0.65) * (width * 0.34) + Math.cos(tSec * 1.4) * 75;
         effectiveTarget.y =
-          height * 0.5 + Math.cos(tSec * 0.55) * (height * 0.3) + Math.sin(tSec * 1.2) * 50;
+          height * 0.48 + Math.cos(tSec * 0.55) * (height * 0.28) + Math.sin(tSec * 1.2) * 52;
       }
 
       // ====================================================
-      // MODE 1: SKELETAL MECHA-LEVIATHAN (45 SEGMENTS)
+      // MODE 1: APEX BIOMECH LEVIATHAN (48 SEGMENTS)
       // ====================================================
       if (currentMode === "dragon") {
         const headTargetDistX = effectiveTarget.x - dragonSpine[0].x;
         const headTargetDistY = effectiveTarget.y - dragonSpine[0].y;
-        const headDist = Math.hypot(headTargetDistX, headTargetDistY);
 
-        dragonVel.x += (headTargetDistX * 0.06 - dragonVel.x) * 0.16;
-        dragonVel.y += (headTargetDistY * 0.06 - dragonVel.y) * 0.16;
+        dragonVel.x += (headTargetDistX * 0.062 - dragonVel.x) * 0.16;
+        dragonVel.y += (headTargetDistY * 0.062 - dragonVel.y) * 0.16;
 
         dragonSpine[0].x += dragonVel.x;
         dragonSpine[0].y += dragonVel.y;
 
         const currentSpeed = Math.hypot(dragonVel.x, dragonVel.y);
-        const undulationSpeed = 0.007 + Math.min(currentSpeed * 0.0005, 0.008);
-        const slitherAmp = Math.min(1.8 + currentSpeed * 0.12, 3.2);
+        const undulationSpeed = 0.0072 + Math.min(currentSpeed * 0.0005, 0.0085);
+        const slitherAmp = Math.min(1.9 + currentSpeed * 0.12, 3.3);
 
-        // Inverse Kinematics along 45 vertebrae
         for (let i = 1; i < DRAGON_SEGMENTS; i++) {
           const prev = dragonSpine[i - 1];
           const curr = dragonSpine[i];
@@ -273,7 +466,7 @@ export function CreatureFollower() {
           const dy = curr.y - prev.y;
           let angle = Math.atan2(dy, dx);
 
-          angle += (Math.sin(time * undulationSpeed - i * 0.28) * slitherAmp * (i / DRAGON_SEGMENTS)) * 0.11;
+          angle += Math.sin(time * undulationSpeed - i * 0.26) * slitherAmp * (i / DRAGON_SEGMENTS) * 0.11;
 
           curr.x = prev.x + Math.cos(angle) * SEGMENT_DISTANCE;
           curr.y = prev.y + Math.sin(angle) * SEGMENT_DISTANCE;
@@ -282,9 +475,24 @@ export function CreatureFollower() {
         }
         dragonAngles[0] = Math.atan2(dragonVel.y, dragonVel.x);
 
-        // --------------------------------------------------
-        // 4 ARTICULATED CLAW LIMBS (2-Bone IK)
-        // --------------------------------------------------
+        // Emit subtle ambient plasma micro-embers from tail tip
+        if (Math.random() < 0.35 + Math.min(currentSpeed * 0.02, 0.4)) {
+          const tail = dragonSpine[DRAGON_SEGMENTS - 1];
+          const isViolet = Math.random() < 0.32;
+          spawnParticle(
+            tail.x + (Math.random() - 0.5) * 6,
+            tail.y + (Math.random() - 0.5) * 6,
+            (Math.random() - 0.5) * 24,
+            (Math.random() - 0.5) * 24 - 12,
+            0.45 + Math.random() * 0.3,
+            1.4 + Math.random() * 1.4,
+            isViolet ? 139 : 16,
+            isViolet ? 92 : 185,
+            isViolet ? 246 : 129
+          );
+        }
+
+        // 4 Articulated Claw Limbs
         const drawClawLimb = (
           segIndex: number,
           side: "left" | "right",
@@ -302,10 +510,10 @@ export function CreatureFollower() {
             y: spinePt.y + Math.sin(normalAng) * 16,
           };
 
-          const reachOffsetAng = normalAng + (Math.sin(time * 0.005 + segIndex) * 0.35);
+          const reachOffsetAng = normalAng + Math.sin(time * 0.005 + segIndex) * 0.36;
           const desiredFootPos: Point2D = {
-            x: shoulderPos.x + Math.cos(reachOffsetAng) * (upperLen + lowerLen * 0.75),
-            y: shoulderPos.y + Math.sin(reachOffsetAng) * (upperLen + lowerLen * 0.75),
+            x: shoulderPos.x + Math.cos(reachOffsetAng) * (upperLen + lowerLen * 0.76),
+            y: shoulderPos.y + Math.sin(reachOffsetAng) * (upperLen + lowerLen * 0.76),
           };
 
           clawTargetRef.x += (desiredFootPos.x - clawTargetRef.x) * 0.18;
@@ -319,36 +527,36 @@ export function CreatureFollower() {
             isLeft ? -1 : 1
           );
 
-          // Outer heavy armature
-          ctx.strokeStyle = "rgba(228, 228, 231, 0.6)";
-          ctx.lineWidth = 1.8;
-          ctx.beginPath();
-          ctx.moveTo(shoulderPos.x, shoulderPos.y);
-          ctx.lineTo(elbowPos.x, elbowPos.y);
-          ctx.lineTo(clawTargetRef.x, clawTargetRef.y);
-          ctx.stroke();
+          drawTaperedArmorSegment(
+            shoulderPos.x,
+            shoulderPos.y,
+            elbowPos.x,
+            elbowPos.y,
+            3.4,
+            2.4,
+            "rgba(16, 185, 129, 0.7)"
+          );
+          drawTaperedArmorSegment(
+            elbowPos.x,
+            elbowPos.y,
+            clawTargetRef.x,
+            clawTargetRef.y,
+            2.4,
+            1.5,
+            "rgba(139, 92, 246, 0.65)"
+          );
 
-          // Inner hydraulic line
-          ctx.strokeStyle = "rgba(16, 185, 129, 0.4)";
-          ctx.lineWidth = 0.8;
+          ctx.fillStyle = "#34d399";
           ctx.beginPath();
-          ctx.moveTo(shoulderPos.x, shoulderPos.y);
-          ctx.lineTo(elbowPos.x, elbowPos.y);
-          ctx.stroke();
-
-          // Joint servo rings
-          ctx.fillStyle = "#10b981";
-          ctx.beginPath();
-          ctx.arc(elbowPos.x, elbowPos.y, 2.2, 0, Math.PI * 2);
+          ctx.arc(elbowPos.x, elbowPos.y, 2.5, 0, Math.PI * 2);
           ctx.fill();
 
-          // 3 Articulated Talons at foot
           const footAngle = Math.atan2(clawTargetRef.y - elbowPos.y, clawTargetRef.x - elbowPos.x);
-          const talonLength = 11;
+          const talonLength = 12;
           for (const spread of [-0.45, 0, 0.45]) {
             const talonAngle = footAngle + spread;
-            ctx.strokeStyle = "#e4e4e7";
-            ctx.lineWidth = 1.3;
+            ctx.strokeStyle = "#f4f4f5";
+            ctx.lineWidth = 1.4;
             ctx.beginPath();
             ctx.moveTo(clawTargetRef.x, clawTargetRef.y);
             ctx.lineTo(
@@ -359,18 +567,17 @@ export function CreatureFollower() {
           }
         };
 
-        drawClawLimb(6, "left", clawFrontLeft, 26, 28);
-        drawClawLimb(6, "right", clawFrontRight, 26, 28);
-        drawClawLimb(18, "left", clawRearLeft, 28, 30);
-        drawClawLimb(18, "right", clawRearRight, 28, 30);
+        drawClawLimb(6, "left", clawFrontLeft, 27, 29);
+        drawClawLimb(6, "right", clawFrontRight, 27, 29);
+        drawClawLimb(19, "left", clawRearLeft, 28, 30);
+        drawClawLimb(19, "right", clawRearRight, 28, 30);
 
-        // --------------------------------------------------
-        // ARTICULATED MULTI-PHALANGE 5-FINGER WINGS
-        // --------------------------------------------------
+        // Holographic Translucent Gradient Wings
         const wingPivot = dragonSpine[5];
         const wingAngle = dragonAngles[5];
-        const flapCycle = Math.sin(time * 0.007) * 0.45;
-        const flightSpread = Math.min(0.25 + currentSpeed * 0.04, 0.6);
+        const flapAmp = 0.38 + Math.min(currentSpeed * 0.02, 0.22);
+        const flapCycle = Math.sin(time * 0.0075) * flapAmp;
+        const flightSpread = Math.min(0.28 + currentSpeed * 0.04, 0.65);
 
         ctx.save();
         ctx.translate(wingPivot.x, wingPivot.y);
@@ -381,139 +588,145 @@ export function CreatureFollower() {
           const baseSideAngle = isLeft ? -Math.PI * 0.5 + flapCycle : Math.PI * 0.5 - flapCycle;
           ctx.rotate(baseSideAngle);
 
-          // 1. Humerus (Bahu ke Siku)
-          const humerusLen = 42;
+          const humerusLen = 44;
           const elbowX = humerusLen * 0.9;
-          const elbowY = isLeft ? -humerusLen * 0.35 : humerusLen * 0.35;
+          const elbowY = isLeft ? -humerusLen * 0.36 : humerusLen * 0.36;
 
-          // 2. Radius & Ulna (Siku ke Carpus / Pergelangan)
-          const forearmLen = 48;
+          const forearmLen = 50;
           const carpusX = elbowX + forearmLen * 0.95;
           const carpusY = elbowY + (isLeft ? -forearmLen * 0.2 : forearmLen * 0.2);
 
-          // 3. 5-Jari Tulang Sayap (Phalanges)
-          const fingerLengths = [95, 115, 105, 85, 65];
+          const fingerLengths = [98, 120, 108, 88, 68];
           const fingerBaseAngles = isLeft
-            ? [-0.7, -0.35, 0.0, 0.32, 0.65]
-            : [0.7, 0.35, 0.0, -0.32, -0.65];
+            ? [-0.72, -0.35, 0.0, 0.34, 0.68]
+            : [0.72, 0.35, 0.0, -0.34, -0.68];
 
           const fingerTips: Point2D[] = [];
-
           for (let f = 0; f < 5; f++) {
             const fAngle = fingerBaseAngles[f] * flightSpread;
             const fLen = fingerLengths[f];
-            const tipX = carpusX + Math.cos(fAngle) * fLen;
-            const tipY = carpusY + Math.sin(fAngle) * fLen;
-            fingerTips.push({ x: tipX, y: tipY });
+            fingerTips.push({
+              x: carpusX + Math.cos(fAngle) * fLen,
+              y: carpusY + Math.sin(fAngle) * fLen,
+            });
           }
 
-          // 4. Membran Jaringan Karbon Semi-Transparan
+          const wingGrad = ctx.createLinearGradient(0, 0, carpusX + 95, 0);
+          wingGrad.addColorStop(0, "rgba(16, 185, 129, 0.16)");
+          wingGrad.addColorStop(0.55, "rgba(52, 211, 153, 0.09)");
+          wingGrad.addColorStop(1, "rgba(139, 92, 246, 0.14)");
+
           ctx.beginPath();
-          ctx.moveTo(0, 0); // Pangkal bahu
+          ctx.moveTo(0, 0);
           ctx.lineTo(elbowX, elbowY);
           ctx.lineTo(carpusX, carpusY);
           for (let f = 0; f < 5; f++) {
             ctx.lineTo(fingerTips[f].x, fingerTips[f].y);
           }
-          ctx.lineTo(0, isLeft ? 15 : -15);
+          ctx.lineTo(0, isLeft ? 16 : -16);
           ctx.closePath();
-          ctx.fillStyle = "rgba(16, 185, 129, 0.065)";
+          ctx.fillStyle = wingGrad;
           ctx.fill();
-          ctx.strokeStyle = "rgba(228, 228, 231, 0.3)";
+          ctx.strokeStyle = "rgba(52, 211, 153, 0.36)";
           ctx.lineWidth = 1;
           ctx.stroke();
 
-          // 5. Gambar Tulang Rangka Bahu, Siku & Jari
-          ctx.strokeStyle = "rgba(244, 244, 245, 0.75)";
-          ctx.lineWidth = 1.8;
+          // Wing spars
+          ctx.strokeStyle = "rgba(244, 244, 245, 0.8)";
+          ctx.lineWidth = 2.0;
           ctx.beginPath();
           ctx.moveTo(0, 0);
           ctx.lineTo(elbowX, elbowY);
           ctx.lineTo(carpusX, carpusY);
           ctx.stroke();
 
-          ctx.strokeStyle = "rgba(228, 228, 231, 0.5)";
-          ctx.lineWidth = 1.2;
           for (let f = 0; f < 5; f++) {
+            ctx.strokeStyle = f % 2 === 0 ? "rgba(52, 211, 153, 0.55)" : "rgba(167, 139, 250, 0.55)";
+            ctx.lineWidth = 1.25;
             ctx.beginPath();
             ctx.moveTo(carpusX, carpusY);
             ctx.lineTo(fingerTips[f].x, fingerTips[f].y);
             ctx.stroke();
 
-            ctx.fillStyle = "#10b981";
+            ctx.fillStyle = f % 2 === 0 ? "#34d399" : "#a78bfa";
             ctx.beginPath();
-            ctx.arc(fingerTips[f].x, fingerTips[f].y, 1.5, 0, Math.PI * 2);
+            ctx.arc(fingerTips[f].x, fingerTips[f].y, 1.8, 0, Math.PI * 2);
             ctx.fill();
           }
 
-          ctx.fillStyle = "#10b981";
+          ctx.fillStyle = "#34d399";
           ctx.beginPath();
-          ctx.arc(elbowX, elbowY, 2.5, 0, Math.PI * 2);
-          ctx.arc(carpusX, carpusY, 2, 0, Math.PI * 2);
+          ctx.arc(elbowX, elbowY, 2.8, 0, Math.PI * 2);
+          ctx.arc(carpusX, carpusY, 2.4, 0, Math.PI * 2);
           ctx.fill();
 
           ctx.restore();
         }
         ctx.restore();
 
-        // --------------------------------------------------
-        // 45 VERTEBRAE, RUSUK BERLAPIS & DORSAL ARMOR
-        // --------------------------------------------------
+        // 48 Vertebrae with Traveling Bioluminescent Wave & Obsidian Armor Plates
         for (let i = DRAGON_SEGMENTS - 1; i >= 1; i--) {
           const pt = dragonSpine[i];
           const ang = dragonAngles[i];
           const progress = 1 - i / DRAGON_SEGMENTS;
-          const segRadius = Math.max(2, 14 * Math.sin(progress * Math.PI));
+          const segRadius = Math.max(2.2, 15 * Math.sin(progress * Math.PI));
+          const wave = 0.5 + 0.5 * Math.sin(time * 0.006 - i * 0.25);
 
           ctx.save();
           ctx.translate(pt.x, pt.y);
           ctx.rotate(ang);
 
-          // Vertebral ring
-          ctx.strokeStyle = i % 2 === 0 ? "rgba(228, 228, 231, 0.65)" : "rgba(161, 161, 170, 0.4)";
+          // Vertebral chitin/titanium ring
+          ctx.strokeStyle = i % 2 === 0 ? "rgba(228, 228, 231, 0.65)" : "rgba(161, 161, 170, 0.38)";
           ctx.lineWidth = 1.2;
           ctx.beginPath();
-          ctx.ellipse(0, 0, segRadius * 0.7, segRadius * 0.45, 0, 0, Math.PI * 2);
+          ctx.ellipse(0, 0, segRadius * 0.72, segRadius * 0.46, 0, 0, Math.PI * 2);
           ctx.stroke();
 
-          // Lempengan Armor Dorsal di tiap ruas
-          ctx.fillStyle = "#18181b";
-          ctx.strokeStyle = "rgba(228, 228, 231, 0.5)";
-          ctx.lineWidth = 1;
+          // Shaded obsidian-titanium dorsal scale plate
+          ctx.fillStyle = "#111216";
+          ctx.strokeStyle = `rgba(${Math.round(16 + wave * 123)}, ${Math.round(185 - wave * 93)}, ${Math.round(129 + wave * 117)}, 0.72)`;
+          ctx.lineWidth = 1.1;
           ctx.beginPath();
-          ctx.moveTo(-segRadius * 0.4, 0);
-          ctx.lineTo(0, -segRadius * 0.85);
-          ctx.lineTo(segRadius * 0.4, 0);
+          ctx.moveTo(-segRadius * 0.48, 0);
+          ctx.lineTo(0, -segRadius * 0.95);
+          ctx.lineTo(segRadius * 0.48, 0);
           ctx.closePath();
           ctx.fill();
           ctx.stroke();
 
-          // Rusuk melengkung
-          if (i >= 3 && i <= 34) {
-            const ribWidth = segRadius * 2.3;
-            ctx.strokeStyle = "rgba(255, 255, 255, 0.38)";
+          // Bioluminescent core dot per scale
+          ctx.fillStyle = `rgba(${Math.round(52 + wave * 115)}, ${Math.round(211 - wave * 72)}, ${Math.round(153 + wave * 97)}, ${(0.45 + wave * 0.45).toFixed(2)})`;
+          ctx.beginPath();
+          ctx.arc(0, -segRadius * 0.38, Math.max(1, segRadius * 0.14), 0, Math.PI * 2);
+          ctx.fill();
+
+          // Curved ribs
+          if (i >= 3 && i <= 36) {
+            const ribWidth = segRadius * 2.35;
+            ctx.strokeStyle = "rgba(244, 244, 245, 0.36)";
             ctx.lineWidth = 1;
             ctx.beginPath();
-            ctx.moveTo(-segRadius * 0.25, -ribWidth);
-            ctx.lineTo(0, -segRadius * 0.45);
-            ctx.lineTo(segRadius * 0.25, -ribWidth);
+            ctx.moveTo(-segRadius * 0.26, -ribWidth);
+            ctx.lineTo(0, -segRadius * 0.46);
+            ctx.lineTo(segRadius * 0.26, -ribWidth);
 
-            ctx.moveTo(-segRadius * 0.25, ribWidth);
-            ctx.lineTo(0, segRadius * 0.45);
-            ctx.lineTo(segRadius * 0.25, ribWidth);
+            ctx.moveTo(-segRadius * 0.26, ribWidth);
+            ctx.lineTo(0, segRadius * 0.46);
+            ctx.lineTo(segRadius * 0.26, ribWidth);
             ctx.stroke();
           }
 
-          // Tail glaive blade di ujung ekor
-          if (i >= 42) {
-            ctx.fillStyle = "#111113";
-            ctx.strokeStyle = "#10b981";
-            ctx.lineWidth = 1.4;
+          // Energized twin-edged tail plasma glaive
+          if (i >= DRAGON_SEGMENTS - 3) {
+            ctx.fillStyle = "#0e1015";
+            ctx.strokeStyle = i === DRAGON_SEGMENTS - 1 ? "#34d399" : "#8b5cf6";
+            ctx.lineWidth = 1.5;
             ctx.beginPath();
-            ctx.moveTo(0, -18);
-            ctx.lineTo(24, 0);
-            ctx.lineTo(0, 18);
-            ctx.lineTo(-8, 0);
+            ctx.moveTo(0, -20);
+            ctx.lineTo(28, 0);
+            ctx.lineTo(0, 20);
+            ctx.lineTo(-9, 0);
             ctx.closePath();
             ctx.fill();
             ctx.stroke();
@@ -522,84 +735,102 @@ export function CreatureFollower() {
           ctx.restore();
         }
 
-        // Neural link cable
+        // Neural spine energy conduit
         ctx.beginPath();
         ctx.moveTo(dragonSpine[0].x, dragonSpine[0].y);
         for (let i = 1; i < DRAGON_SEGMENTS; i++) {
           ctx.lineTo(dragonSpine[i].x, dragonSpine[i].y);
         }
-        ctx.strokeStyle = "rgba(16, 185, 129, 0.55)";
-        ctx.lineWidth = 1.6;
+        ctx.strokeStyle = "rgba(52, 211, 153, 0.6)";
+        ctx.lineWidth = 1.8;
         ctx.stroke();
 
-        // Mecha-Dragon Head & Jaw
+        // Sculpted Horned Cyber-Skull
         const head = dragonSpine[0];
         const headAngle = dragonAngles[0];
+        const roarRatio = dragonRoarTimer / 0.65;
 
         ctx.save();
         ctx.translate(head.x, head.y);
         ctx.rotate(headAngle + Math.PI);
 
+        // Inner plasma core when roaring
+        if (roarRatio > 0) {
+          ctx.save();
+          ctx.globalCompositeOperation = "lighter";
+          const roarGrad = ctx.createRadialGradient(22, 0, 2, 22, 0, 32 * roarRatio + 10);
+          roarGrad.addColorStop(0, `rgba(52, 211, 153, ${(0.85 * roarRatio).toFixed(2)})`);
+          roarGrad.addColorStop(0.5, `rgba(139, 92, 246, ${(0.45 * roarRatio).toFixed(2)})`);
+          roarGrad.addColorStop(1, "rgba(0, 0, 0, 0)");
+          ctx.fillStyle = roarGrad;
+          ctx.beginPath();
+          ctx.arc(22, 0, 32 * roarRatio + 10, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
         // Articulated Lower Jaw
-        const jawOpenAmount = Math.min(currentSpeed * 0.05, 0.45);
+        const jawOpenAmount = Math.min(currentSpeed * 0.05, 0.35) + roarRatio * 0.42;
         ctx.save();
         ctx.rotate(jawOpenAmount);
         ctx.beginPath();
         ctx.moveTo(0, 4);
-        ctx.lineTo(24, 6);
-        ctx.lineTo(16, 10);
-        ctx.lineTo(-4, 7);
+        ctx.lineTo(26, 6);
+        ctx.lineTo(18, 11);
+        ctx.lineTo(-4, 8);
         ctx.closePath();
-        ctx.fillStyle = "#111113";
+        ctx.fillStyle = "#111115";
         ctx.fill();
-        ctx.strokeStyle = "rgba(228, 228, 231, 0.6)";
-        ctx.lineWidth = 1.2;
+        ctx.strokeStyle = roarRatio > 0 ? "#34d399" : "rgba(228, 228, 231, 0.72)";
+        ctx.lineWidth = 1.3;
         ctx.stroke();
         ctx.restore();
+
+        // Swept Twin Glowing Horns
+        ctx.strokeStyle = "#8b5cf6";
+        ctx.lineWidth = 2.1;
+        ctx.beginPath();
+        ctx.moveTo(-8, -14);
+        ctx.quadraticCurveTo(-24, -24, -36, -18);
+        ctx.moveTo(-8, 14);
+        ctx.quadraticCurveTo(-24, 24, -36, 18);
+        ctx.stroke();
 
         // Main Armored Cranium
         ctx.beginPath();
-        ctx.moveTo(28, 0);
-        ctx.lineTo(14, -10);
-        ctx.lineTo(-14, -18);
-        ctx.lineTo(-6, -8);
-        ctx.lineTo(-20, -10);
-        ctx.lineTo(-10, -2);
-        ctx.lineTo(-18, 0);
-        ctx.lineTo(-10, 2);
-        ctx.lineTo(-20, 10);
-        ctx.lineTo(-6, 8);
-        ctx.lineTo(-14, 18);
-        ctx.lineTo(14, 10);
+        ctx.moveTo(31, 0);
+        ctx.lineTo(15, -11);
+        ctx.lineTo(-15, -19);
+        ctx.lineTo(-7, -8);
+        ctx.lineTo(-22, -11);
+        ctx.lineTo(-11, -2);
+        ctx.lineTo(-20, 0);
+        ctx.lineTo(-11, 2);
+        ctx.lineTo(-22, 11);
+        ctx.lineTo(-7, 8);
+        ctx.lineTo(-15, 19);
+        ctx.lineTo(15, 11);
         ctx.closePath();
-        ctx.fillStyle = "#111113";
+        ctx.fillStyle = "#111217";
         ctx.fill();
-        ctx.strokeStyle = "#e4e4e7";
-        ctx.lineWidth = 1.5;
+        ctx.strokeStyle = "#f4f4f5";
+        ctx.lineWidth = 1.6;
         ctx.stroke();
 
-        // Dual emerald sensor optics
-        ctx.fillStyle = "#10b981";
+        // Dual Glowing Optic Slits
+        ctx.save();
+        ctx.fillStyle = roarRatio > 0 ? "#f59e0b" : "#34d399";
         ctx.beginPath();
-        ctx.arc(8, -5, 2.2, 0, Math.PI * 2);
-        ctx.arc(8, 5, 2.2, 0, Math.PI * 2);
+        ctx.ellipse(10, -5.5, 4.2, 1.8, -0.25, 0, Math.PI * 2);
+        ctx.ellipse(10, 5.5, 4.2, 1.8, 0.25, 0, Math.PI * 2);
         ctx.fill();
-
-        ctx.strokeStyle = "rgba(16, 185, 129, 0.4)";
-        ctx.lineWidth = 0.8;
-        ctx.beginPath();
-        ctx.moveTo(8, -12);
-        ctx.lineTo(8, 12);
-        ctx.moveTo(-2, 0);
-        ctx.lineTo(22, 0);
-        ctx.stroke();
-
-        const snoutL: Point2D = { x: 26, y: -4 };
-        const snoutR: Point2D = { x: 26, y: 4 };
-
         ctx.restore();
 
-        // Sensory Barbels Spring Simulation
+        const snoutL: Point2D = { x: 28, y: -4 };
+        const snoutR: Point2D = { x: 28, y: 4 };
+        ctx.restore();
+
+        // Glowing Sensory Barbels
         const cosH = Math.cos(headAngle + Math.PI);
         const sinH = Math.sin(headAngle + Math.PI);
 
@@ -616,8 +847,8 @@ export function CreatureFollower() {
           nodes[0].x = root.x;
           nodes[0].y = root.y;
           for (let b = 1; b < nodes.length; b++) {
-            nodes[b].x += (nodes[b - 1].x - nodes[b].x) * 0.28;
-            nodes[b].y += (nodes[b - 1].y - nodes[b].y) * 0.28;
+            nodes[b].x += (nodes[b - 1].x - nodes[b].x) * 0.26;
+            nodes[b].y += (nodes[b - 1].y - nodes[b].y) * 0.26;
           }
 
           ctx.beginPath();
@@ -625,8 +856,8 @@ export function CreatureFollower() {
           for (let b = 1; b < nodes.length; b++) {
             ctx.lineTo(nodes[b].x, nodes[b].y);
           }
-          ctx.strokeStyle = "rgba(16, 185, 129, 0.55)";
-          ctx.lineWidth = 1;
+          ctx.strokeStyle = "rgba(52, 211, 153, 0.72)";
+          ctx.lineWidth = 1.2;
           ctx.stroke();
         };
 
@@ -634,51 +865,72 @@ export function CreatureFollower() {
         updateBarbel(barbelRight, worldSnoutR);
       } else if (currentMode === "spider") {
         // ====================================================
-        // MODE 2: TACTICAL CYBER-ARACHNID (3-JOINT IK + RIPPLES)
+        // MODE 2: APEX TACTICAL CYBER-ARACHNID (8-LEG 3-JOINT IK)
         // ====================================================
         const dx = effectiveTarget.x - spiderPos.x;
         const dy = effectiveTarget.y - spiderPos.y;
         const dist = Math.hypot(dx, dy);
 
         if (dist > 2) {
-          spiderPos.x += dx * 0.06;
-          spiderPos.y += dy * 0.06;
+          spiderPos.x += dx * 0.065;
+          spiderPos.y += dy * 0.065;
           const targetAngle = Math.atan2(dy, dx);
           const angleDiff = Math.atan2(
             Math.sin(targetAngle - spiderAngle),
             Math.cos(targetAngle - spiderAngle)
           );
-          spiderAngle += angleDiff * 0.08;
+          spiderAngle += angleDiff * 0.09;
         }
 
         const cosA = Math.cos(spiderAngle);
         const sinA = Math.sin(spiderAngle);
 
-        // Update Footstep Shockwaves
-        for (let s = shockwaves.length - 1; s >= 0; s--) {
-          const sw = shockwaves[s];
-          sw.radius += 1.4;
-          sw.alpha *= 0.92;
-          if (sw.alpha <= 0.02 || sw.radius >= sw.maxRadius) {
-            shockwaves.splice(s, 1);
-            continue;
-          }
-          ctx.strokeStyle = `rgba(16, 185, 129, ${sw.alpha})`;
-          ctx.lineWidth = 1;
+        // Luminous Cyber-Silk Laser Tether on click
+        if (webShot.active) {
+          const alpha = Math.max(0, webShot.life / webShot.maxLife);
+          const headX = spiderPos.x + cosA * 16;
+          const headY = spiderPos.y + sinA * 16;
+
+          ctx.save();
+          ctx.globalCompositeOperation = "lighter";
+          ctx.strokeStyle = `rgba(52, 211, 153, ${(alpha * 0.85).toFixed(2)})`;
+          ctx.lineWidth = 2.2;
           ctx.beginPath();
-          ctx.arc(sw.x, sw.y, sw.radius, 0, Math.PI * 2);
+          ctx.moveTo(headX, headY);
+          ctx.lineTo(webShot.targetX, webShot.targetY);
           ctx.stroke();
+
+          ctx.strokeStyle = `rgba(139, 92, 246, ${(alpha * 0.75).toFixed(2)})`;
+          ctx.lineWidth = 1;
+          ctx.setLineDash([6, 5]);
+          ctx.beginPath();
+          ctx.moveTo(headX, headY);
+          ctx.lineTo(webShot.targetX, webShot.targetY);
+          ctx.stroke();
+          ctx.restore();
         }
 
+        // 3D Ground Drop Shadow beneath arachnid body
+        ctx.save();
+        ctx.translate(spiderPos.x + 6, spiderPos.y + 11);
+        ctx.rotate(spiderAngle);
+        ctx.fillStyle = "rgba(0, 0, 0, 0.42)";
+        ctx.beginPath();
+        ctx.ellipse(-16, 0, 26, 20, 0, 0, Math.PI * 2);
+        ctx.ellipse(2, 0, 14, 13, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        // 8 Articulated Heavy Tapered Hydraulic Legs
         spiderLegs.forEach((leg) => {
           const baseWorld = {
             x: spiderPos.x + leg.baseOffset.x * cosA - leg.baseOffset.y * sinA,
             y: spiderPos.y + leg.baseOffset.x * sinA + leg.baseOffset.y * cosA,
           };
 
-          const legReach = 65 + leg.index * 15;
+          const legReach = 70 + leg.index * 15;
           const sideAngle = leg.side === "left" ? -Math.PI * 0.5 : Math.PI * 0.5;
-          const fwdBias = (1.5 - leg.index) * 0.35;
+          const fwdBias = (1.5 - leg.index) * 0.36;
           const idealAngle = spiderAngle + sideAngle + fwdBias;
 
           const idealFoot = {
@@ -691,55 +943,76 @@ export function CreatureFollower() {
             leg.currentFoot.y - idealFoot.y
           );
 
-          // Alternating tripod gait
           const groupCanStep =
-            (leg.id % 2 === 0 && Math.floor(time / 180) % 2 === 0) ||
-            (leg.id % 2 !== 0 && Math.floor(time / 180) % 2 !== 0);
+            (leg.id % 2 === 0 && Math.floor(time / 170) % 2 === 0) ||
+            (leg.id % 2 !== 0 && Math.floor(time / 170) % 2 !== 0);
 
           if (!leg.isStepping && stretch > 32 && groupCanStep) {
             leg.isStepping = true;
             leg.stepProgress = 0;
             leg.liftFoot = { ...leg.currentFoot };
             leg.targetFoot = {
-              x: idealFoot.x + (dx > 0 ? 14 : -14),
-              y: idealFoot.y + (dy > 0 ? 14 : -14),
+              x: idealFoot.x + (dx > 0 ? 15 : -15),
+              y: idealFoot.y + (dy > 0 ? 15 : -15),
             };
           }
 
           if (leg.isStepping) {
-            leg.stepProgress += dt * 4.8;
+            leg.stepProgress += dt * 5.0;
             if (leg.stepProgress >= 1) {
               leg.stepProgress = 1;
               leg.isStepping = false;
               leg.currentFoot = { ...leg.targetFoot };
 
-              // Trigger Footstep Shockwave Ripple
-              shockwaves.push({
-                x: leg.currentFoot.x,
-                y: leg.currentFoot.y,
-                radius: 3,
-                maxRadius: 22,
-                alpha: 0.8,
-              });
+              if (shockwaves.length < 18) {
+                shockwaves.push({
+                  x: leg.currentFoot.x,
+                  y: leg.currentFoot.y,
+                  radius: 3,
+                  maxRadius: 26,
+                  alpha: 0.85,
+                  dual: true,
+                  isViolet: leg.id % 2 === 1,
+                });
+              }
+
+              // 3 micro-sparks on foot contact
+              for (let s = 0; s < 3; s++) {
+                const sa = Math.random() * Math.PI * 2;
+                const sp = 35 + Math.random() * 55;
+                spawnParticle(
+                  leg.currentFoot.x,
+                  leg.currentFoot.y,
+                  Math.cos(sa) * sp,
+                  Math.sin(sa) * sp,
+                  0.24,
+                  1.3,
+                  52,
+                  211,
+                  153
+                );
+              }
             } else {
               const p = leg.stepProgress;
-              const lift = Math.sin(p * Math.PI) * 18;
+              const lift = Math.sin(p * Math.PI) * 19;
               leg.currentFoot.x = leg.liftFoot.x + (leg.targetFoot.x - leg.liftFoot.x) * p;
               leg.currentFoot.y =
                 leg.liftFoot.y + (leg.targetFoot.y - leg.liftFoot.y) * p - lift;
             }
           }
 
-          // 3-Joint Kinematics: Coxa, Femur, Tibia/Tarsus
-          const coxaLen = 14;
-          const coxaAngle = Math.atan2(leg.currentFoot.y - baseWorld.y, leg.currentFoot.x - baseWorld.x);
+          const coxaLen = 15;
+          const coxaAngle = Math.atan2(
+            leg.currentFoot.y - baseWorld.y,
+            leg.currentFoot.x - baseWorld.x
+          );
           const hipPos = {
             x: baseWorld.x + Math.cos(coxaAngle) * coxaLen,
             y: baseWorld.y + Math.sin(coxaAngle) * coxaLen,
           };
 
-          const femurLength = 38 + leg.index * 4;
-          const tibiaLength = 48 + leg.index * 4;
+          const femurLength = 40 + leg.index * 4;
+          const tibiaLength = 50 + leg.index * 4;
           const kneeWorld = solve2BoneIK(
             hipPos,
             leg.currentFoot,
@@ -748,111 +1021,178 @@ export function CreatureFollower() {
             leg.side === "left" ? -1 : 1
           );
 
-          // Outer Heavy Frame
-          ctx.strokeStyle = "rgba(228, 228, 231, 0.6)";
-          ctx.lineWidth = 2.0;
+          // Ground contact foot shadow
+          ctx.fillStyle = "rgba(0, 0, 0, 0.35)";
           ctx.beginPath();
-          ctx.moveTo(baseWorld.x, baseWorld.y);
-          ctx.lineTo(hipPos.x, hipPos.y);
-          ctx.lineTo(kneeWorld.x, kneeWorld.y);
-          ctx.lineTo(leg.currentFoot.x, leg.currentFoot.y);
-          ctx.stroke();
-
-          // Inner Hydraulic Line
-          ctx.strokeStyle = "rgba(16, 185, 129, 0.45)";
-          ctx.lineWidth = 0.8;
-          ctx.beginPath();
-          ctx.moveTo(hipPos.x, hipPos.y);
-          ctx.lineTo(kneeWorld.x, kneeWorld.y);
-          ctx.lineTo(leg.currentFoot.x, leg.currentFoot.y);
-          ctx.stroke();
-
-          // Joint servo rings
-          ctx.fillStyle = "#10b981";
-          ctx.beginPath();
-          ctx.arc(hipPos.x, hipPos.y, 2, 0, Math.PI * 2);
-          ctx.arc(kneeWorld.x, kneeWorld.y, 2.2, 0, Math.PI * 2);
+          ctx.arc(leg.currentFoot.x + 2, leg.currentFoot.y + 4, 3.2, 0, Math.PI * 2);
           ctx.fill();
 
-          ctx.fillStyle = "#e4e4e7";
+          // Tapered Femur & Tibia Armor Polygons
+          drawTaperedArmorSegment(
+            hipPos.x,
+            hipPos.y,
+            kneeWorld.x,
+            kneeWorld.y,
+            3.6,
+            2.6,
+            "rgba(52, 211, 153, 0.72)"
+          );
+          drawTaperedArmorSegment(
+            kneeWorld.x,
+            kneeWorld.y,
+            leg.currentFoot.x,
+            leg.currentFoot.y,
+            2.6,
+            1.2,
+            leg.id % 2 === 0 ? "rgba(16, 185, 129, 0.7)" : "rgba(245, 158, 11, 0.65)"
+          );
+
+          // Servo joint nodes
+          ctx.fillStyle = "#34d399";
           ctx.beginPath();
-          ctx.arc(leg.currentFoot.x, leg.currentFoot.y, 2.2, 0, Math.PI * 2);
+          ctx.arc(hipPos.x, hipPos.y, 2.3, 0, Math.PI * 2);
+          ctx.arc(kneeWorld.x, kneeWorld.y, 2.6, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = "#f4f4f5";
+          ctx.beginPath();
+          ctx.arc(leg.currentFoot.x, leg.currentFoot.y, 2.4, 0, Math.PI * 2);
           ctx.fill();
         });
 
-        // Chassis: Cephalothorax & Reactor Abdomen
+        // Armored Abdomen + Cephalothorax Chassis
         ctx.save();
         ctx.translate(spiderPos.x, spiderPos.y);
         ctx.rotate(spiderAngle);
 
-        // Abdomen dengan Indikator Reaktor di Punggung
+        // Segmented Obsidian Abdomen
         ctx.beginPath();
-        ctx.ellipse(-20, 0, 19, 15, 0, 0, Math.PI * 2);
-        ctx.fillStyle = "#111113";
+        ctx.ellipse(-21, 0, 21, 16, 0, 0, Math.PI * 2);
+        ctx.fillStyle = "#101116";
         ctx.fill();
-        ctx.strokeStyle = "rgba(228, 228, 231, 0.65)";
+        ctx.strokeStyle = "rgba(244, 244, 245, 0.72)";
         ctx.lineWidth = 1.5;
         ctx.stroke();
 
-        // Glowing Core Reactor
-        ctx.fillStyle = "#10b981";
-        ctx.beginPath();
-        ctx.arc(-20, 0, 4.5, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.strokeStyle = "rgba(16, 185, 129, 0.5)";
+        // Abdomen armor plate striations
+        ctx.strokeStyle = "rgba(161, 161, 170, 0.32)";
         ctx.lineWidth = 1;
-        ctx.stroke();
+        for (const rx of [-29, -21, -13]) {
+          ctx.beginPath();
+          ctx.moveTo(rx, -11);
+          ctx.lineTo(rx - 2, 11);
+          ctx.stroke();
+        }
 
-        // Cephalothorax (Kepala Pelat Baja Heksagonal)
+        // Pulsing Emerald-Violet Plasma Core Reactor
+        const corePulse = 0.7 + 0.3 * Math.sin(time * 0.008);
+        ctx.save();
+        ctx.globalCompositeOperation = "lighter";
+        const coreGrad = ctx.createRadialGradient(-21, 0, 1, -21, 0, 11);
+        coreGrad.addColorStop(0, `rgba(52, 211, 153, ${corePulse.toFixed(2)})`);
+        coreGrad.addColorStop(0.55, "rgba(139, 92, 246, 0.45)");
+        coreGrad.addColorStop(1, "rgba(0, 0, 0, 0)");
+        ctx.fillStyle = coreGrad;
         ctx.beginPath();
-        ctx.moveTo(14, 0);
-        ctx.lineTo(8, -10);
-        ctx.lineTo(-8, -9);
-        ctx.lineTo(-8, 9);
-        ctx.lineTo(8, 10);
-        ctx.closePath();
-        ctx.fillStyle = "#18181b";
+        ctx.arc(-21, 0, 11, 0, Math.PI * 2);
         ctx.fill();
-        ctx.strokeStyle = "#e4e4e7";
-        ctx.lineWidth = 1.4;
-        ctx.stroke();
-
-        // Chelicerae / Pedipalps (Capit Depan yang Bergerak Aktif)
-        const pincerTwitch = Math.sin(time * 0.009) * 0.18;
-        ctx.save();
-        ctx.translate(14, -3);
-        ctx.rotate(0.3 + pincerTwitch);
-        ctx.strokeStyle = "rgba(228, 228, 231, 0.8)";
-        ctx.lineWidth = 1.2;
-        ctx.beginPath();
-        ctx.moveTo(0, 0);
-        ctx.lineTo(8, -2);
-        ctx.lineTo(12, 1);
-        ctx.stroke();
         ctx.restore();
 
-        ctx.save();
-        ctx.translate(14, 3);
-        ctx.rotate(-0.3 - pincerTwitch);
-        ctx.strokeStyle = "rgba(228, 228, 231, 0.8)";
-        ctx.lineWidth = 1.2;
+        // Beveled Hexagonal Cephalothorax
         ctx.beginPath();
-        ctx.moveTo(0, 0);
-        ctx.lineTo(8, 2);
-        ctx.lineTo(12, -1);
+        ctx.moveTo(16, 0);
+        ctx.lineTo(9, -11);
+        ctx.lineTo(-9, -10);
+        ctx.lineTo(-9, 10);
+        ctx.lineTo(9, 11);
+        ctx.closePath();
+        ctx.fillStyle = "#17181e";
+        ctx.fill();
+        ctx.strokeStyle = "#f4f4f5";
+        ctx.lineWidth = 1.5;
         ctx.stroke();
-        ctx.restore();
 
-        // Multi-Point Sensor Eyes Array
-        ctx.fillStyle = "#10b981";
-        ctx.fillRect(8, -5, 2.5, 2.5);
-        ctx.fillRect(8, 2.5, 2.5, 2.5);
+        // Twitching Mandibles / Pedipalps
+        const pincerTwitch = Math.sin(time * 0.01) * 0.2;
+        for (const dir of [-1, 1]) {
+          ctx.save();
+          ctx.translate(15, dir * 3.5);
+          ctx.rotate(-dir * (0.3 + pincerTwitch));
+          ctx.strokeStyle = "#f4f4f5";
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.lineTo(9, dir * 2.5);
+          ctx.lineTo(14, -dir * 1.2);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // 8-Eye Cursor-Tracking Optical Sensor Array
+        const gazeShiftY = Math.max(-1.2, Math.min(1.2, Math.sin(Math.atan2(dy, dx) - spiderAngle) * 1.2));
+        ctx.fillStyle = "#34d399";
+        ctx.fillRect(9, -5 + gazeShiftY * 0.5, 2.8, 2.6);
+        ctx.fillRect(9, 2.4 + gazeShiftY * 0.5, 2.8, 2.6);
         ctx.fillStyle = "#f59e0b";
-        ctx.fillRect(5, -7, 2, 2);
-        ctx.fillRect(5, 5, 2, 2);
+        ctx.fillRect(6, -7.5 + gazeShiftY * 0.4, 2, 2);
+        ctx.fillRect(6, 5.5 + gazeShiftY * 0.4, 2, 2);
+        ctx.fillStyle = "#8b5cf6";
+        ctx.fillRect(3, -8.5, 1.8, 1.8);
+        ctx.fillRect(3, 6.7, 1.8, 1.8);
 
         ctx.restore();
       }
+
+      // Render Dual-Ring Impact Shockwaves
+      for (let s = shockwaves.length - 1; s >= 0; s--) {
+        const sw = shockwaves[s];
+        sw.radius += dt * 110;
+        sw.alpha *= Math.pow(0.08, dt);
+        if (sw.alpha <= 0.02 || sw.radius >= sw.maxRadius) {
+          shockwaves.splice(s, 1);
+          continue;
+        }
+        ctx.strokeStyle = sw.isViolet
+          ? `rgba(139, 92, 246, ${sw.alpha.toFixed(2)})`
+          : `rgba(52, 211, 153, ${sw.alpha.toFixed(2)})`;
+        ctx.lineWidth = 1.25;
+        ctx.beginPath();
+        ctx.arc(sw.x, sw.y, sw.radius, 0, Math.PI * 2);
+        ctx.stroke();
+
+        if (sw.dual && sw.radius > 6) {
+          ctx.strokeStyle = sw.isViolet
+            ? `rgba(52, 211, 153, ${(sw.alpha * 0.55).toFixed(2)})`
+            : `rgba(139, 92, 246, ${(sw.alpha * 0.55).toFixed(2)})`;
+          ctx.lineWidth = 0.85;
+          ctx.beginPath();
+          ctx.arc(sw.x, sw.y, sw.radius * 0.65, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+      }
+
+      // Update & Render Pooled Bioluminescent Particles (additive energy pass)
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+      for (let i = 0; i < MAX_PARTICLES; i++) {
+        const p = particlePool[i];
+        if (!p.active) continue;
+        p.life -= dt;
+        if (p.life <= 0) {
+          p.active = false;
+          continue;
+        }
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.vx *= Math.pow(0.25, dt);
+        p.vy *= Math.pow(0.25, dt);
+        const alpha = Math.max(0, p.life / p.maxLife);
+        ctx.fillStyle = `rgba(${p.r}, ${p.g}, ${p.b}, ${alpha.toFixed(2)})`;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size * alpha + 0.4, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
     };
 
     animFrame = requestAnimationFrame(renderLoop);
@@ -862,6 +1202,7 @@ export function CreatureFollower() {
       window.removeEventListener("resize", handleResize);
       window.removeEventListener("pointermove", onPointerMove);
       window.removeEventListener("touchmove", onTouchMove);
+      window.removeEventListener("pointerdown", onPointerDown);
       document.removeEventListener("visibilitychange", onVisibilityChange);
     };
   }, [mode]);
@@ -869,6 +1210,8 @@ export function CreatureFollower() {
   return (
     <canvas
       ref={canvasRef}
+      data-testid="creature-follower-canvas"
+      data-creature-mode={mode}
       className="fixed inset-0 pointer-events-none z-40 select-none"
       style={{ width: "100vw", height: "100vh" }}
     />

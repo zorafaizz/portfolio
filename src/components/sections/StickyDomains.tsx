@@ -90,70 +90,70 @@ export function StickyDomains({ domains: customDomains }: StickyDomainsProps) {
   };
 
   return (
-    <section id="domains" className="relative w-full py-20 px-6 max-w-7xl mx-auto border-b border-white/[0.08]">
+    <section id="domains" className="relative w-full py-24 px-6 sm:px-10 lg:px-16 border-b border-white/[0.08] bg-[#09090b]">
       {/* Section Header */}
-      <div className="pb-8 border-b border-white/[0.06] mb-12">
-        <div className="inline-flex items-center space-x-2 font-mono text-xs text-zinc-500 mb-2">
+      <div className="pb-10 border-b border-white/[0.08] mb-14">
+        <div className="inline-flex items-center space-x-2 font-mono text-xs text-zinc-500 mb-3">
           <span className="text-zinc-300 font-semibold">02</span>
-          <span className="text-zinc-600">//</span>
-          <span className="text-emerald-400">{t.domains.eyebrow}</span>
+          <span className="text-zinc-700">//</span>
+          <span className="text-emerald-400 tracking-wider">{t.domains.eyebrow}</span>
         </div>
-        <h2 className="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-zinc-100">
+        <h2 className="font-display text-4xl sm:text-5xl font-extrabold tracking-tight text-zinc-100">
           {t.domains.title}
         </h2>
-        <p className="text-zinc-400 text-sm max-w-xl mt-2 leading-relaxed">
+        <p className="font-sans text-zinc-400 text-sm sm:text-base max-w-2xl mt-2.5 leading-relaxed">
           {t.domains.description}
         </p>
       </div>
 
-      {/* Split-Screen Container */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 relative">
-        {/* LEFT COLUMN: PINNED STICKY STATUS & TOPOLOGY */}
+      {/* Split-Screen Full-Bleed Architectural Layout */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 relative">
+        {/* LEFT COLUMN: BORDERLESS MONUMENTAL STICKY FOCUS */}
         <div className="lg:col-span-5 hidden lg:block">
-          <div className="sticky top-28 space-y-6">
-            {/* Domain Telemetry Badge */}
-            <div className="relative overflow-hidden rounded-xl border border-white/[0.08] bg-[#0c0c0e] p-6 shadow-xl space-y-6">
-              <div
-                aria-hidden="true"
-                className={`pointer-events-none absolute inset-0 transition-opacity duration-500 ${getDomainAura(currentDomain.id)}`}
-              />
-              <div className="relative z-10 flex items-center justify-between pb-4 border-b border-white/[0.06] font-mono text-xs">
-                <span className="text-zinc-500">{t.domains.activeFocus}</span>
-                <span className="text-emerald-400 font-medium">{t.domains.domainCounter} {currentDomain.number} // 04</span>
+          <div className="sticky top-28 space-y-8 relative">
+            <div
+              aria-hidden="true"
+              className={`pointer-events-none absolute -inset-10 blur-2xl opacity-85 transition-opacity duration-500 ${getDomainAura(currentDomain.id)}`}
+            />
+
+            <div className="relative z-10 space-y-7">
+              <div className="flex items-center justify-between pb-4 border-b border-white/[0.08] font-mono text-xs">
+                <span className="text-zinc-500 uppercase tracking-wider">{t.domains.activeFocus}</span>
+                <span className="text-emerald-400 font-semibold">{t.domains.domainCounter} {currentDomain.number} // 04</span>
               </div>
 
-              {/* Huge Number & Title */}
-              <div className="relative z-10">
-                <div className="font-mono text-6xl font-bold tracking-tighter text-zinc-800 select-none">
+              {/* Monumental Translucent Index & Display Title */}
+              <div>
+                <div className="font-display text-8xl font-extrabold tracking-tighter text-white/[0.06] leading-none select-none">
                   {currentDomain.number}
                 </div>
-                <div className="flex items-center space-x-3 mt-2">
+                <div className="flex items-center space-x-3 -mt-4">
                   {getDomainIcon(currentDomain.id)}
-                  <h3 className="font-display text-2xl font-semibold tracking-tight text-zinc-100">
+                  <h3 className="font-display text-3xl font-bold tracking-tight text-zinc-100">
                     {currentDomain.title}
                   </h3>
                 </div>
-                <p className="font-mono text-xs text-zinc-400 mt-1">
+                <p className="font-mono text-xs text-zinc-400 mt-2">
                   {currentDomain.subtitle}
                 </p>
               </div>
 
-              {/* Architecture Layer Stack */}
+              {/* Borderless Hairline Architecture Stack */}
               <div>
                 <span className="font-mono text-[11px] text-zinc-500 uppercase tracking-wider block mb-3">
                   {t.domains.topologyLabel}
                 </span>
-                <div className="space-y-2">
+                <div className="divide-y divide-white/[0.07] border-y border-white/[0.07]">
                   {currentDomain.architecture.map((layer, lIdx) => (
                     <div
                       key={lIdx}
-                      className="p-2.5 rounded border border-white/[0.06] bg-zinc-900/60 font-mono text-xs flex items-center justify-between"
+                      className="py-3 font-mono text-xs flex items-center justify-between gap-4"
                     >
-                      <div>
-                        <span className="text-zinc-400 text-[10px] block">{layer.layer}</span>
+                      <div className="min-w-0">
+                        <span className="text-zinc-500 text-[10px] block uppercase tracking-wider">{layer.layer}</span>
                         <span className="text-zinc-200 font-medium">{layer.technology}</span>
                       </div>
-                      <span className="text-zinc-500 text-[10px] text-right max-w-[140px] truncate">
+                      <span className="text-zinc-400 text-[10px] text-right max-w-[170px] truncate">
                         {layer.role}
                       </span>
                     </div>
@@ -161,7 +161,7 @@ export function StickyDomains({ domains: customDomains }: StickyDomainsProps) {
                 </div>
               </div>
 
-              {/* Action Buttons for Specific Domains */}
+              {/* Action Button for Domain 01: Minecraft Inspector */}
               {currentDomain.id === "minecraft-architecture" && (
                 <MagneticButton
                   variant="emerald"
@@ -175,34 +175,34 @@ export function StickyDomains({ domains: customDomains }: StickyDomainsProps) {
                   </span>
                 </MagneticButton>
               )}
-            </div>
 
-            {/* Quick Navigation Indicators */}
-            <div className="flex justify-between items-center px-4 py-3 rounded-lg border border-white/[0.06] bg-zinc-950/60 font-mono text-xs text-zinc-500">
-              <span>{t.domains.progression}</span>
-              <div className="flex space-x-2">
-                {domains.map((_, idx) => (
-                  <button
-                    key={idx}
-                    onClick={() => {
-                      domainRefs.current[idx]?.scrollIntoView({ behavior: "smooth" });
-                    }}
-                    className={`w-6 h-6 rounded flex items-center justify-center text-[10px] transition-colors ${
-                      activeDomainIndex === idx
-                        ? "bg-zinc-100 text-zinc-950 font-bold"
-                        : "bg-zinc-900 text-zinc-500 hover:text-zinc-300"
-                    }`}
-                  >
-                    0{idx + 1}
-                  </button>
-                ))}
+              {/* Minimal Hairline Quick Navigation */}
+              <div className="pt-4 border-t border-white/[0.08] flex justify-between items-center font-mono text-xs text-zinc-500">
+                <span>{t.domains.progression}</span>
+                <div className="flex space-x-3">
+                  {domains.map((_, idx) => (
+                    <button
+                      key={idx}
+                      onClick={() => {
+                        domainRefs.current[idx]?.scrollIntoView({ behavior: "smooth" });
+                      }}
+                      className={`pb-0.5 text-[11px] border-b transition-colors ${
+                        activeDomainIndex === idx
+                          ? "border-emerald-400 text-emerald-400 font-bold"
+                          : "border-transparent text-zinc-500 hover:text-zinc-200"
+                      }`}
+                    >
+                      0{idx + 1}
+                    </button>
+                  ))}
+                </div>
               </div>
             </div>
           </div>
         </div>
 
-        {/* RIGHT COLUMN: SCROLLING IN-DEPTH DOMAIN DETAILS */}
-        <div className="lg:col-span-7 space-y-16">
+        {/* RIGHT COLUMN: BORDERLESS EDITORIAL CHAPTERS */}
+        <div className="lg:col-span-7 space-y-20">
           {domains.map((domain, dIdx) => (
             <div
               key={domain.id}
@@ -212,30 +212,30 @@ export function StickyDomains({ domains: customDomains }: StickyDomainsProps) {
               data-index={dIdx}
               className="space-y-8 scroll-mt-28"
             >
-              {/* Domain Header Card */}
-              <div className="rounded-xl border border-white/[0.08] bg-[#0e0e11] p-6 space-y-4">
-                <div className="flex items-center justify-between font-mono text-xs text-zinc-500 pb-3 border-b border-white/[0.06]">
+              {/* Open Domain Editorial Header */}
+              <div className="pb-6 border-b border-white/[0.08] space-y-4">
+                <div className="flex items-center justify-between font-mono text-xs text-zinc-500">
                   <div className="flex items-center space-x-2">
-                    <span className="text-zinc-300 font-semibold">{domain.number}</span>
+                    <span className="text-emerald-400 font-semibold">{domain.number}</span>
                     <span>/</span>
                     <span className="text-zinc-400">{t.domains.specTag}</span>
                   </div>
                   <span className="text-emerald-400 text-[11px]">{t.domains.verifiedBadge}</span>
                 </div>
 
-                <div className="flex items-start space-x-3">
-                  <div className="p-2 rounded bg-zinc-900 border border-white/[0.08] mt-1">
+                <div className="flex items-start space-x-3.5">
+                  <div className="mt-1.5 flex-shrink-0">
                     {getDomainIcon(domain.id)}
                   </div>
                   <div>
-                    <h3 className="text-2xl font-semibold tracking-tight text-zinc-100">
+                    <h3 className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-zinc-100">
                       {domain.title}
                     </h3>
-                    <p className="font-mono text-xs text-zinc-400 mt-0.5">{domain.subtitle}</p>
+                    <p className="font-mono text-xs text-zinc-400 mt-1">{domain.subtitle}</p>
                   </div>
                 </div>
 
-                <p className="text-zinc-400 text-sm leading-relaxed">{domain.overview}</p>
+                <p className="font-sans text-zinc-400 text-sm sm:text-[15px] leading-relaxed">{domain.overview}</p>
 
                 {/* Mobile Button for Minecraft Inspector */}
                 {domain.id === "minecraft-architecture" && (
@@ -252,8 +252,8 @@ export function StickyDomains({ domains: customDomains }: StickyDomainsProps) {
                 )}
               </div>
 
-              {/* Subfields Breakdown */}
-              <div className="space-y-6">
+              {/* Borderless Subfields Editorial Breakdown */}
+              <div className="divide-y divide-white/[0.08]">
                 {domain.subfields.map((sub, sIdx) => (
                   <div
                     key={sIdx}
@@ -262,32 +262,32 @@ export function StickyDomains({ domains: customDomains }: StickyDomainsProps) {
                       e.currentTarget.style.setProperty("--mx", `${e.clientX - rect.left}px`);
                       e.currentTarget.style.setProperty("--my", `${e.clientY - rect.top}px`);
                     }}
-                    className="spotlight-card rounded-lg border border-white/[0.06] bg-[#111113] p-5 space-y-4 hover:border-emerald-500/30 transition-colors overflow-hidden"
+                    className="ambient-wash py-7 px-4 -mx-4 space-y-4 overflow-hidden transition-colors"
                   >
                     <div className="relative z-10">
-                      <h4 className="font-display text-lg font-medium text-zinc-100 flex items-center space-x-2">
+                      <h4 className="font-display text-xl font-bold text-zinc-100 flex items-center space-x-2.5">
                         <ArrowEastIcon className="w-4 h-4 text-emerald-400 flex-shrink-0" strokeWidth={1.5} />
                         <span>{sub.title}</span>
                       </h4>
-                      <p className="text-xs text-zinc-400 mt-1 leading-relaxed">{sub.description}</p>
+                      <p className="font-sans text-xs sm:text-sm text-zinc-400 mt-1.5 leading-relaxed">{sub.description}</p>
                     </div>
 
                     {/* Features list */}
-                    <div className="space-y-1.5 pt-2">
+                    <div className="relative z-10 space-y-2 pt-1">
                       {sub.features.map((feat, fIdx) => (
-                        <div key={fIdx} className="flex items-start space-x-2 text-xs text-zinc-400 leading-relaxed">
-                          <VerifiedMarkIcon className="w-3.5 h-3.5 text-zinc-500 mt-0.5 flex-shrink-0" strokeWidth={1.5} />
+                        <div key={fIdx} className="flex items-start space-x-2.5 text-xs sm:text-[13px] font-sans text-zinc-400 leading-relaxed">
+                          <VerifiedMarkIcon className="w-3.5 h-3.5 text-emerald-500/80 mt-0.5 flex-shrink-0" strokeWidth={1.5} />
                           <span>{feat}</span>
                         </div>
                       ))}
                     </div>
 
-                    {/* Specifications table */}
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-3 border-t border-white/[0.06] font-mono text-[11px]">
+                    {/* Hairline Specifications Row */}
+                    <div className="relative z-10 grid grid-cols-1 sm:grid-cols-3 gap-4 pt-4 border-t border-white/[0.06] sm:divide-x divide-white/[0.06] font-mono text-[11px]">
                       {sub.specs.map((spec, spIdx) => (
-                        <div key={spIdx} className="p-2 rounded bg-zinc-950/60 border border-white/[0.04]">
+                        <div key={spIdx} className={spIdx > 0 ? "sm:pl-4 min-w-0" : "min-w-0"}>
                           <span className="text-zinc-500 block text-[10px]">{spec.label}</span>
-                          <span className="text-zinc-200 font-medium block truncate">{spec.value}</span>
+                          <span className="text-zinc-200 font-medium block truncate mt-0.5">{spec.value}</span>
                         </div>
                       ))}
                     </div>

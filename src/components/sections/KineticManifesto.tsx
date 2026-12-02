@@ -81,8 +81,10 @@ export function KineticManifesto({
         yPercent: 0,
         rotateX: 0,
         filter: "blur(0px)",
-        color: (_i: number, target: HTMLSpanElement) =>
-          target.getAttribute("data-keyword") === "true" ? "#10b981" : "#f4f4f5",
+        color: (_i: number, target: HTMLSpanElement) => {
+          if (target.getAttribute("data-keyword") !== "true") return "#f4f4f5";
+          return target.getAttribute("data-accent") === "violet" ? "#a78bfa" : "#10b981";
+        },
       });
       return;
     }
@@ -112,8 +114,8 @@ export function KineticManifesto({
         rotateX: 0,
         yPercent: 0,
         color: (_index: number, target: HTMLSpanElement) => {
-          const isKey = target.getAttribute("data-keyword") === "true";
-          return isKey ? "#10b981" : "#f4f4f5";
+          if (target.getAttribute("data-keyword") !== "true") return "#f4f4f5";
+          return target.getAttribute("data-accent") === "violet" ? "#a78bfa" : "#10b981";
         },
         stagger: 0.035,
         ease: "power2.out",
@@ -125,14 +127,20 @@ export function KineticManifesto({
 
   wordRefs.current = [];
   let wordGlobalIndex = 0;
+  let accentCounter = 0;
 
   return (
     <section
       id="manifesto"
       ref={sectionRef}
-      className="relative w-full min-h-[100svh] bg-[#09090b] select-none flex"
+      className="relative w-full min-h-[100svh] bg-[#09090b] select-none flex overflow-hidden"
     >
-      <div className="w-full max-w-7xl mx-auto flex-1 flex flex-col justify-between py-20 sm:py-24 px-6">
+      {/* Subtle atmospheric emerald-violet glow behind manifesto */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_65%_55%_at_30%_50%,rgba(16,185,129,0.08)_0%,rgba(139,92,246,0.05)_45%,transparent_75%)]"
+      />
+      <div className="relative z-10 w-full flex-1 flex flex-col justify-between py-20 sm:py-24 px-6 sm:px-10 lg:px-16">
         {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-6 border-b border-white/[0.06] gap-3 font-mono text-xs text-zinc-500">
         <span className="flex items-center space-x-2 text-zinc-200 font-medium">
@@ -144,10 +152,10 @@ export function KineticManifesto({
         </span>
       </div>
 
-      {/* Pinned Scrollytelling 3D Large Text Display */}
+      {/* Full-Bleed Monumental Scrollytelling Text Display */}
       <div
         ref={containerRef}
-        className="my-auto py-10 space-y-8 max-w-5xl"
+        className="my-auto py-12 space-y-10 max-w-6xl"
         style={{ perspective: "1000px" }}
       >
         {paragraphs.map((paragraph, pIdx) => {
@@ -155,11 +163,12 @@ export function KineticManifesto({
           return (
             <p
               key={pIdx}
-              className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-medium tracking-tight leading-[1.28] select-none"
+              className="font-display text-3xl sm:text-4xl md:text-5xl lg:text-[3.5rem] font-bold tracking-tight leading-[1.18] select-none"
             >
               {words.map((word, wIdx) => {
                 const currentIndex = wordGlobalIndex++;
                 const isKey = isKeyword(word);
+                const accent = isKey ? (accentCounter++ % 2 === 0 ? "emerald" : "violet") : "none";
                 return (
                   <span
                     key={wIdx}
@@ -167,8 +176,9 @@ export function KineticManifesto({
                       wordRefs.current[currentIndex] = el;
                     }}
                     data-keyword={isKey ? "true" : "false"}
+                    data-accent={accent}
                     className={`inline-block mr-[0.26em] will-change-transform transition-transform duration-150 hover:scale-110 cursor-default ${
-                      isKey ? "font-semibold" : ""
+                      isKey ? "font-extrabold" : ""
                     }`}
                   >
                     {word}
