@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Typography Specimen — HUMAN / MACHINE Exploration (itsfaiz.my.id)</title>
+  <link rel="preconnect" href="https://api.fontshare.com" crossorigin />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <!-- Fontshare: Satoshi, General Sans, Switzer (ITF Free Font License) -->
+  <link href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700,900&f[]=general-sans@400,500,600,700&f[]=switzer@400,500,600,700&display=swap" rel="stylesheet" />
+  <!-- Google Fonts: DM Sans & JetBrains Mono (SIL OFL) -->
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --graphite: #101114;
+      --gunmetal: #26282D;
+      --bone: #DEDDD5;
+      --crimson: #C72E36;
+      --titanium: #A6AFB9;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--graphite);
+      color: var(--bone);
+      font-family: 'Satoshi', system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      padding: 24px 16px 64px;
+    }
+    @media (min-width: 768px) {
+      body { padding: 48px 40px 80px; }
+    }
+    .wrap { max-width: 1280px; margin: 0 auto; }
+    .meta-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 16px;
+      margin-bottom: 32px;
+      border-bottom: 1px solid rgba(166, 175, 185, 0.18);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--titanium);
+      letter-spacing: 0.06em;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 28px;
+    }
+    @media (min-width: 1024px) {
+      .grid { grid-template-columns: 1fr 1fr; }
+    }
+    .specimen {
+      border: 1px solid rgba(166, 175, 185, 0.18);
+      background: #15171B;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .specimen.bone-surface {
+      background: var(--bone);
+      color: var(--graphite);
+      border-color: rgba(16, 17, 20, 0.16);
+    }
+    .specimen-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid rgba(166, 175, 185, 0.16);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--titanium);
+    }
+    .bone-surface .specimen-head {
+      color: #464950;
+      border-bottom-color: rgba(16, 17, 20, 0.14);
+    }
+    .badge-license {
+      color: var(--crimson);
+      font-weight: 500;
+    }
+    .hero-name {
+      font-size: clamp(2.125rem, 4.6vw, 4.25rem);
+      line-height: 1.04;
+      letter-spacing: -0.02em;
+      font-weight: 700;
+      overflow-wrap: break-word;
+    }
+    .section-h2 {
+      font-size: clamp(1.5rem, 2.8vw, 2.35rem);
+      line-height: 1.14;
+      letter-spacing: -0.015em;
+      font-weight: 600;
+    }
+    .manifesto-copy {
+      font-size: clamp(1.0625rem, 1.5vw, 1.375rem);
+      line-height: 1.48;
+      font-weight: 500;
+      max-width: 62ch;
+    }
+    .body-copy {
+      font-size: 1rem;
+      line-height: 1.62;
+      color: var(--titanium);
+      max-width: 64ch;
+    }
+    .bone-surface .body-copy {
+      color: #363940;
+    }
+    .metrics-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(166, 175, 185, 0.14);
+      font-family: 'JetBrains Mono', monospace;
+      font-variant-numeric: tabular-nums;
+      font-size: 12px;
+    }
+    .bone-surface .metrics-row {
+      border-top-color: rgba(16, 17, 20, 0.14);
+    }
+    .metric-label { color: var(--titanium); display: block; font-size: 10px; }
+    .bone-surface .metric-label { color: #52555E; }
+    .f-satoshi { font-family: 'Satoshi', system-ui, sans-serif; }
+    .f-general { font-family: 'General Sans', system-ui, sans-serif; }
+    .f-switzer { font-family: 'Switzer', system-ui, sans-serif; }
+    .f-dmsans { font-family: 'DM Sans', system-ui, sans-serif; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="meta-bar">
+      <span>TYPOGRAPHY SPECIMEN // HUMAN / MACHINE EXPLORATION</span>
+      <span id="vp-label">VIEWPORT: LOADING</span>
+    </div>
+
+    <div class="grid">
+      <!-- 1. SATOSHI (Graphite Surface) -->
+      <article class="specimen f-satoshi" data-font="Satoshi">
+        <div class="specimen-head">
+          <span>01 — SATOSHI (ITF)</span>
+          <span class="badge-license">ITF Free Font License • Self-Host OK</span>
+        </div>
+        <div class="hero-name">Sultan Faiz Ar Rasyid</div>
+        <div class="section-h2">Arsitektur Game Server High-Concurrency &amp; Teknik Komputer dan Jaringan</div>
+        <p class="manifesto-copy">
+          Gw bangun jaringan dan software sekaligus—dari Linux kernel, WireGuard VPN, sampai Unbound DoH.
+        </p>
+        <p class="body-copy">
+          Di sisi kode, gw pakai Rust, Node.js, Java, dan Python buat API cepat, AI router, dan server Minecraft 20.0 TPS. Semua diukur pakai angka: latensi rendah, stabil, dan jalan di production.
+        </p>
+        <div class="metrics-row">
+          <div><span class="metric-label">TICK RATE</span><strong>20.00 / 20.00 TPS</strong></div>
+          <div><span class="metric-label">FAILOVER</span><strong>&lt; 250ms</strong></div>
+          <div><span class="metric-label">GC PAUSE</span><strong>&lt; 8.5ms</strong></div>
+          <div><span class="metric-label">MIN RR</span><strong>1 : 2.5</strong></div>
+        </div>
+      </article>
+
+      <!-- 2. GENERAL SANS (Bone Surface) -->
+      <article class="specimen bone-surface f-general" data-font="General Sans">
+        <div class="specimen-head">
+          <span>02 — GENERAL SANS (ITF)</span>
+          <span class="badge-license">ITF Free Font License • Bone Surface</span>
+        </div>
+        <div class="hero-name">Sultan Faiz Ar Rasyid</div>
+        <div class="section-h2">Arsitektur Game Server High-Concurrency &amp; Teknik Komputer dan Jaringan</div>
+        <p class="manifesto-copy">
+          Gw bangun jaringan dan software sekaligus—dari Linux kernel, WireGuard VPN, sampai Unbound DoH.
+        </p>
+        <p class="body-copy">
+          Di sisi kode, gw pakai Rust, Node.js, Java, dan Python buat API cepat, AI router, dan server Minecraft 20.0 TPS. Semua diukur pakai angka: latensi rendah, stabil, dan jalan di production.
+        </p>
+        <div class="metrics-row">
+          <div><span class="metric-label">TICK RATE</span><strong>20.00 / 20.00 TPS</strong></div>
+          <div><span class="metric-label">FAILOVER</span><strong>&lt; 250ms</strong></div>
+          <div><span class="metric-label">GC PAUSE</span><strong>&lt; 8.5ms</strong></div>
+          <div><span class="metric-label">MIN RR</span><strong>1 : 2.5</strong></div>
+        </div>
+      </article>
+
+      <!-- 3. SWITZER (Graphite Surface) -->
+      <article class="specimen f-switzer" data-font="Switzer">
+        <div class="specimen-head">
+          <span>03 — SWITZER (ITF)</span>
+          <span class="badge-license">ITF Free Font License • Neo-Grotesque</span>
+        </div>
+        <div class="hero-name">Sultan Faiz Ar Rasyid</div>
+        <div class="section-h2">Arsitektur Game Server High-Concurrency &amp; Teknik Komputer dan Jaringan</div>
+        <p class="manifesto-copy">
+          Gw bangun jaringan dan software sekaligus—dari Linux kernel, WireGuard VPN, sampai Unbound DoH.
+        </p>
+        <p class="body-copy">
+          Di sisi kode, gw pakai Rust, Node.js, Java, dan Python buat API cepat, AI router, dan server Minecraft 20.0 TPS. Semua diukur pakai angka: latensi rendah, stabil, dan jalan di production.
+        </p>
+        <div class="metrics-row">
+          <div><span class="metric-label">TICK RATE</span><strong>20.00 / 20.00 TPS</strong></div>
+          <div><span class="metric-label">FAILOVER</span><strong>&lt; 250ms</strong></div>
+          <div><span class="metric-label">GC PAUSE</span><strong>&lt; 8.5ms</strong></div>
+          <div><span class="metric-label">MIN RR</span><strong>1 : 2.5</strong></div>
+        </div>
+      </article>
+
+      <!-- 4. DM SANS (Graphite Surface) -->
+      <article class="specimen f-dmsans" data-font="DM Sans">
+        <div class="specimen-head">
+          <span>04 — DM SANS (Google Fonts)</span>
+          <span class="badge-license">SIL Open Font License 1.1</span>
+        </div>
+        <div class="hero-name">Sultan Faiz Ar Rasyid</div>
+        <div class="section-h2">Arsitektur Game Server High-Concurrency &amp; Teknik Komputer dan Jaringan</div>
+        <p class="manifesto-copy">
+          Gw bangun jaringan dan software sekaligus—dari Linux kernel, WireGuard VPN, sampai Unbound DoH.
+        </p>
+        <p class="body-copy">
+          Di sisi kode, gw pakai Rust, Node.js, Java, dan Python buat API cepat, AI router, dan server Minecraft 20.0 TPS. Semua diukur pakai angka: latensi rendah, stabil, dan jalan di production.
+        </p>
+        <div class="metrics-row">
+          <div><span class="metric-label">TICK RATE</span><strong>20.00 / 20.00 TPS</strong></div>
+          <div><span class="metric-label">FAILOVER</span><strong>&lt; 250ms</strong></div>
+          <div><span class="metric-label">GC PAUSE</span><strong>&lt; 8.5ms</strong></div>
+          <div><span class="metric-label">MIN RR</span><strong>1 : 2.5</strong></div>
+        </div>
+      </article>
+    </div>
+  </div>
+  <script>
+    const el = document.getElementById('vp-label');
+    const update = () => { el.textContent = `VIEWPORT: ${window.innerWidth}x${window.innerHeight}`; };
+    update();
+    window.addEventListener('resize', update);
+  </script>
+</body>
+</html>

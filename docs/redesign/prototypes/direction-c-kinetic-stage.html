@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Direction C — Chiaroscuro Stage (HUMAN / MACHINE)</title>
+  <link href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700,900&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --graphite: #101114;
+      --gunmetal: #26282D;
+      --bone: #DEDDD5;
+      --crimson: #C72E36;
+      --titanium: #A6AFB9;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--graphite);
+      color: var(--bone);
+      font-family: 'Satoshi', system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+    .header {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 40;
+      padding: 18px 20px;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    @media (min-width: 1024px) { .header { padding: 22px 48px; } }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 14px; }
+    .h-actions { display: flex; gap: 10px; font-family: 'JetBrains Mono', monospace; font-size: 11px; }
+    .pill { padding: 6px 12px; border: 1px solid rgba(166,175,185,0.24); background: rgba(16,17,20,0.75); color: var(--bone); }
+
+    /* HERO: Centered Chiaroscuro Darkroom Stage + Crimson Vertical Datum */
+    .theater {
+      min-height: 100svh;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 80px 20px 20px;
+      background: radial-gradient(ellipse 65% 58% at 50% 42%, rgba(38,40,45,0.92) 0%, #131519 52%, var(--graphite) 100%);
+      overflow: hidden;
+    }
+    @media (min-width: 1024px) { .theater { padding: 88px 48px 28px; } }
+    .datum-line {
+      position: absolute;
+      left: 50%;
+      top: 0;
+      bottom: 0;
+      width: 1px;
+      background: linear-gradient(to bottom, rgba(199,46,54,0) 0%, rgba(199,46,54,0.65) 35%, rgba(199,46,54,0.18) 100%);
+      z-index: 1;
+      pointer-events: none;
+    }
+    .stage-center {
+      position: relative;
+      z-index: 5;
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr;
+      align-items: center;
+      max-width: 1380px;
+      width: 100%;
+      margin: 0 auto;
+      gap: 16px;
+    }
+    @media (min-width: 1024px) {
+      .stage-center { grid-template-columns: 1fr 460px 1fr; gap: 24px; }
+    }
+    .title-left {
+      font-size: clamp(2.1rem, 4.2vw, 4rem);
+      line-height: 1.05;
+      letter-spacing: -0.02em;
+      font-weight: 700;
+      text-align: left;
+    }
+    .title-right {
+      font-size: clamp(1.05rem, 1.5vw, 1.35rem);
+      line-height: 1.5;
+      color: var(--titanium);
+      text-align: left;
+    }
+    @media (min-width: 1024px) { .title-right { text-align: right; } }
+    .portrait-theater {
+      position: relative;
+      height: 360px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      touch-action: none;
+    }
+    @media (min-width: 1024px) { .portrait-theater { height: 590px; } }
+    .portrait-theater img {
+      max-height: 100%;
+      max-width: 100%;
+      object-fit: contain;
+      filter: drop-shadow(0 24px 48px rgba(0,0,0,0.65));
+    }
+    .visor-overlay {
+      position: absolute;
+      top: 12%;
+      width: 190px;
+      height: 190px;
+      border-radius: 50%;
+      border: 1px solid rgba(166,175,185,0.45);
+      background: radial-gradient(circle, rgba(16,17,20,0.88) 0%, rgba(16,17,20,0.4) 70%, transparent 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+
+    /* Tactile Bottom Motorsport Gesture Dock */
+    .bottom-dock {
+      position: relative;
+      z-index: 10;
+      max-width: 1380px;
+      width: 100%;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 18px;
+      background: rgba(38,40,45,0.72);
+      border: 1px solid rgba(166,175,185,0.18);
+      backdrop-filter: blur(8px);
+      touch-action: pan-y;
+    }
+    .dock-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--titanium);
+    }
+    .dock-bar { width: 4px; height: 18px; background: var(--crimson); }
+    .dock-cta {
+      min-height: 42px;
+      padding: 0 20px;
+      background: var(--bone);
+      color: var(--graphite);
+      font-size: 13px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+    }
+
+    /* Section 2: Gunmetal Exhibition Strip */
+    .exhibition {
+      background: #14161A;
+      padding: 88px 20px;
+      border-top: 1px solid rgba(166,175,185,0.14);
+    }
+    @media (min-width: 1024px) { .exhibition { padding: 110px 48px; } }
+    .ex-wrap { max-width: 1380px; margin: 0 auto; }
+    .ex-grid { display: grid; grid-template-columns: 1fr; gap: 24px; margin-top: 32px; }
+    @media (min-width: 1024px) { .ex-grid { grid-template-columns: 1.2fr 1fr 1fr; } }
+    .ex-panel {
+      background: var(--gunmetal);
+      padding: 28px;
+      border-left: 3px solid var(--crimson);
+    }
+    .ex-panel.secondary { border-left-color: var(--titanium); background: #1A1C21; }
+    .ex-kicker { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--titanium); letter-spacing: 0.14em; }
+    .ex-h3 { font-size: 22px; font-weight: 700; margin: 10px 0 8px; color: var(--bone); }
+    .ex-p { font-size: 14px; line-height: 1.6; color: var(--titanium); }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="brand">
+      <svg width="20" height="20" viewBox="0 0 32 32" fill="none"><path d="M7 6H25L22.5 9.5H11V14.5H20.5L18.2 18H11V26H7V6Z" fill="#DEDDD5"/><path d="M16.5 22.5L23.5 15.5H26L19 22.5H16.5Z" fill="#C72E36"/><rect x="21.5" y="22.5" width="3.5" height="3.5" fill="#C72E36"/></svg>
+      <span>SULTAN FAIZ</span>
+    </div>
+    <div class="h-actions">
+      <span class="pill">SPIDER / DRAGON</span>
+      <span class="pill">ID</span>
+    </div>
+  </header>
+
+  <section class="theater">
+    <div class="datum-line"></div>
+    <div class="stage-center">
+      <div>
+        <div style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--crimson);letter-spacing:0.16em;margin-bottom:10px;">HUMAN // MACHINE</div>
+        <h1 class="title-left">Sultan Faiz Ar Rasyid</h1>
+      </div>
+
+      <div class="portrait-theater">
+        <img src="/public/tp.png" alt="Sultan Faiz" />
+        <div class="visor-overlay">
+          <svg viewBox="0 0 160 160" width="150" height="150" fill="none">
+            <path d="M36 68C36 40 56 24 80 24C104 24 124 40 124 68V94L108 118H52L36 94V68Z" stroke="#DEDDD5" stroke-opacity="0.7" stroke-width="1.2"/>
+            <path d="M44 70L65 62H95L116 70L108 88H52L44 70Z" stroke="#C72E36" stroke-width="1.6" fill="rgba(199,46,54,0.18)"/>
+            <circle cx="80" cy="75" r="2.5" fill="#DEDDD5"/>
+          </svg>
+        </div>
+      </div>
+
+      <div>
+        <p class="title-right">
+          Systems Builder &amp; Network Engineer. Dari Linux kernel &amp; WireGuard mesh sampai server Minecraft 20.0 TPS.
+        </p>
+      </div>
+    </div>
+
+    <div class="bottom-dock">
+      <div class="dock-left">
+        <span class="dock-bar"></span>
+        <span>PLAYGROUND CANVAS ACTIVE · TARIK AREA INI UNTUK SCROLL</span>
+      </div>
+      <a href="#exhibition" class="dock-cta">Explore ↓</a>
+    </div>
+  </section>
+
+  <section id="exhibition" class="exhibition">
+    <div class="ex-wrap">
+      <div style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--crimson);letter-spacing:0.16em;">01 — CORE SYSTEMS</div>
+      <div class="ex-grid">
+        <div class="ex-panel">
+          <div class="ex-kicker">MINECRAFT 20.0 TPS</div>
+          <h3 class="ex-h3">Purpur / Folia Engine</h3>
+          <p class="ex-p">Cluster anti-lag dengan Aikar Flags 12GB G1GC, async chunk loading, dan Redis sync.</p>
+        </div>
+        <div class="ex-panel secondary">
+          <div class="ex-kicker">AUTONOMOUS AI</div>
+          <h3 class="ex-h3">Multi-LLM Router</h3>
+          <p class="ex-p">Failover &lt; 250ms lintas provider AI + supervisor bot Telegram &amp; WhatsApp 24/7.</p>
+        </div>
+        <div class="ex-panel secondary">
+          <div class="ex-kicker">TKJ INFRASTRUCTURE</div>
+          <h3 class="ex-h3">WireGuard &amp; DoH</h3>
+          <p class="m-desc ex-p">Mesh VPN kernel-space ChaCha20 dan recursive DNS Unbound tanpa intip ISP.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</body>
+</html>
