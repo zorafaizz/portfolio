@@ -32,9 +32,9 @@ export function BrandMark({ className = "w-5 h-5", framed = false }: BrandMarkPr
         d="M7 6H25L22.5 9.5H11V14.5H20.5L18.2 18H11V26H7V6Z"
         fill="currentColor"
       />
-      {/* Precision crimson aperture diagonal node / Z-telemetry cut */}
-      <path d="M16.5 22.5L23.5 15.5H26L19 22.5H16.5Z" fill="#C72E36" />
-      <rect x="21.5" y="22.5" width="3.5" height="3.5" fill="#C72E36" />
+      {/* Precision emerald diagonal node / Z-telemetry cut */}
+      <path d="M16.5 22.5L23.5 15.5H26L19 22.5H16.5Z" fill="#10b981" />
+      <rect x="21.5" y="22.5" width="3.5" height="3.5" fill="#10b981" />
     </svg>
   );
 }

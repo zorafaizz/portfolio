@@ -25,39 +25,22 @@ export function KineticManifesto({
       : PORTFOLIO_DATA.manifestoParagraphs;
   const paragraphsKey = paragraphs.join("|");
 
-  const isKeyword = (word: string) => {
+  const getKeywordColor = (word: string): string | null => {
     const clean = word.replace(/[,/#!$%^&*;:{}=\-_`~()]/g, "").trim().toLowerCase();
     const cleanNoDots = clean.replace(/\./g, "");
     const cmsKeywords = (highlightKeywords || PORTFOLIO_DATA.highlightKeywords || []).map((k) =>
       k.toLowerCase()
     );
-    const defaultKeywords = [
-      "tkj",
-      "wireguard",
-      "dns",
-      "resolver",
-      "linux",
-      "javascript",
-      "nodejs",
-      "node.js",
-      "rust",
-      "java",
-      "python",
-      "minecraft",
-      "20.0",
-      "200",
-      "tps",
-      "aikar",
-      "flags",
-      "math",
-      "production",
-      "latensi",
-    ];
-    return (
-      defaultKeywords.includes(clean) ||
-      defaultKeywords.includes(cleanNoDots) ||
-      cmsKeywords.some((k) => k === clean || k === cleanNoDots)
-    );
+
+    const emeraldSet = ["tkj", "wireguard", "dns", "resolver", "linux", "minecraft", "20.0", "200", "tps", "production"];
+    const violetSet = ["rust", "nodejs", "node.js", "python", "ai", "router", "javascript", "java"];
+    const amberSet = ["aikar", "flags", "math", "latensi"];
+
+    if (emeraldSet.includes(clean) || emeraldSet.includes(cleanNoDots)) return "#10b981";
+    if (violetSet.includes(clean) || violetSet.includes(cleanNoDots)) return "#a78bfa";
+    if (amberSet.includes(clean) || amberSet.includes(cleanNoDots)) return "#f59e0b";
+    if (cmsKeywords.some((k) => k === clean || k === cleanNoDots)) return "#10b981";
+    return null;
   };
 
   useEffect(() => {
@@ -75,32 +58,37 @@ export function KineticManifesto({
       gsap.set(validWords, {
         opacity: 1,
         y: 0,
+        rotateX: 0,
+        scale: 1,
         color: (_i: number, target: HTMLSpanElement) =>
-          target.getAttribute("data-keyword") === "true" ? "#A32027" : "#101114",
+          target.getAttribute("data-keycolor") || "#f4f4f5",
       });
       return;
     }
 
     const ctx = gsap.context(() => {
-      // Direction A Bone surface contrast scrub without scroll-trapping pin lock
       gsap.set(validWords, {
-        color: "rgba(16, 17, 20, 0.24)",
-        y: 10,
+        color: "rgba(244, 244, 245, 0.14)",
+        y: 26,
+        rotateX: -48,
+        scale: 0.92,
+        transformPerspective: 900,
+        transformOrigin: "50% 100%",
       });
 
       gsap.to(validWords, {
         y: 0,
-        color: (_index: number, target: HTMLSpanElement) => {
-          const isKey = target.getAttribute("data-keyword") === "true";
-          return isKey ? "#A32027" : "#101114";
-        },
-        stagger: 0.025,
-        ease: "power2.out",
+        rotateX: 0,
+        scale: 1,
+        color: (_index: number, target: HTMLSpanElement) =>
+          target.getAttribute("data-keycolor") || "#f4f4f5",
+        stagger: 0.03,
+        ease: "back.out(1.4)",
         scrollTrigger: {
           trigger: section,
-          start: "top 74%",
-          end: "bottom 65%",
-          scrub: 0.45,
+          start: "top 78%",
+          end: "bottom 58%",
+          scrub: 0.5,
         },
       });
     }, section);
@@ -115,37 +103,37 @@ export function KineticManifesto({
     <section
       id="manifesto"
       ref={sectionRef}
-      className="relative w-full bg-[#DEDDD5] text-[#101114] border-b border-[rgba(16,17,20,0.14)] selection:bg-[#101114] selection:text-[#DEDDD5]"
+      className="relative w-full py-24 sm:py-36 px-5 sm:px-10 bg-[#09090b] text-[#f4f4f5] ambient-mesh overflow-hidden"
     >
-      <div className="w-full max-w-7xl mx-auto py-20 sm:py-28 px-5 sm:px-8 space-y-12">
-        {/* Editorial Rule Header */}
-        <div className="flex items-center justify-between pb-5 border-b border-[rgba(16,17,20,0.14)] font-mono text-[11px] uppercase tracking-[0.22em] text-[#26282D]">
-          <span>00.5 // MANIFESTO</span>
+      <div className="w-full max-w-[1360px] mx-auto space-y-12">
+        <div className="flex flex-wrap items-center justify-between gap-4 font-mono text-[11px] uppercase tracking-[0.24em] text-zinc-400">
+          <span className="text-[#10b981] font-semibold">00 // MANIFESTO</span>
           <span>
-            {t.manifesto.headerRightA} / {t.manifesto.headerRightB}
+            {t.manifesto.headerRightA} ·{" "}
+            <span className="text-violet-400">{t.manifesto.headerRightB}</span>
           </span>
         </div>
 
-        {/* High-Contrast Satoshi Editorial Spread */}
-        <div className="space-y-8 sm:space-y-10 max-w-5xl">
+        {/* Expressive Full-Width Kinetic Bricolage + Fredoka Statement */}
+        <div className="space-y-9 sm:space-y-12 max-w-6xl">
           {paragraphs.map((paragraph, pIdx) => {
             const words = paragraph.split(" ");
             return (
               <p
                 key={pIdx}
-                className="font-sans text-[1.5rem] sm:text-3xl md:text-[2.35rem] lg:text-[2.75rem] font-bold tracking-[-0.025em] leading-[1.22]"
+                className="font-display text-[1.85rem] sm:text-4xl md:text-5xl lg:text-[3.65rem] font-bold tracking-[-0.02em] leading-[1.16]"
               >
                 {words.map((word, wIdx) => {
                   const currentIndex = wordGlobalIndex++;
-                  const isKey = isKeyword(word);
+                  const keyColor = getKeywordColor(word);
                   return (
                     <span
                       key={wIdx}
                       ref={(el) => {
                         wordRefs.current[currentIndex] = el;
                       }}
-                      data-keyword={isKey ? "true" : "false"}
-                      className="inline-block mr-[0.25em] will-change-transform"
+                      data-keycolor={keyColor || ""}
+                      className="inline-block mr-[0.24em] kinetic-char will-change-transform cursor-default"
                     >
                       {word}
                     </span>

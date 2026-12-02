@@ -52,17 +52,17 @@ export function EngineeringTimeline({ timeline }: EngineeringTimelineProps) {
       validItems.forEach((item) => {
         gsap.fromTo(
           item,
-          { opacity: 0.25, y: 36 },
+          { opacity: 0.25, y: 42 },
           {
             opacity: 1,
             y: 0,
-            duration: 0.8,
+            duration: 0.85,
             ease: "power3.out",
             scrollTrigger: {
               trigger: item,
-              start: "top 78%",
-              end: "top 48%",
-              scrub: 0.4,
+              start: "top 82%",
+              end: "top 46%",
+              scrub: 0.45,
             },
           }
         );
@@ -76,89 +76,92 @@ export function EngineeringTimeline({ timeline }: EngineeringTimelineProps) {
     <section
       id="timeline"
       ref={containerRef}
-      className="relative w-full bg-[#DEDDD5] text-[#101114] border-b border-[rgba(16,17,20,0.14)] selection:bg-[#101114] selection:text-[#DEDDD5]"
+      className="relative w-full py-24 sm:py-32 px-5 sm:px-10 bg-[#09090b] text-[#f4f4f5] overflow-hidden"
     >
-      <div className="py-20 sm:py-28 px-5 sm:px-8 max-w-7xl mx-auto">
-        {/* Editorial Section Header */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between pb-8 mb-12 gap-6 border-b border-[rgba(16,17,20,0.16)]">
+      <div className="max-w-[1360px] mx-auto">
+        <div className="flex flex-col md:flex-row md:items-end justify-between mb-16 gap-6">
           <div>
-            <span className="font-mono text-[11px] uppercase tracking-[0.22em] text-[#A32027] block mb-2.5">
+            <span className="font-mono text-[11px] uppercase tracking-[0.24em] text-[#a78bfa] block mb-2.5">
               03 // {t.timeline.eyebrow}
             </span>
-            <h2 className="font-sans text-3xl sm:text-5xl font-bold tracking-[-0.03em] text-[#101114] leading-[1.05]">
+            <h2 className="font-display text-4xl sm:text-6xl font-bold tracking-[-0.02em] text-[#f4f4f5] leading-[1.0]">
               {t.timeline.title}
             </h2>
           </div>
 
-          <p className="text-[#26282D] text-sm sm:text-base max-w-md leading-relaxed font-sans">
+          <p className="text-zinc-400 text-sm sm:text-base max-w-md leading-relaxed font-sans">
             {t.timeline.description}
           </p>
         </div>
 
-        {/* Sleek 1px Graphite Rail + Split Rows */}
-        <div className="relative pl-6 sm:pl-10">
-          <div className="absolute left-0 top-2 bottom-2 w-px bg-[rgba(16,17,20,0.16)]" />
+        {/* Glowing Emerald-to-Violet Vertical Energy Rail */}
+        <div className="relative pl-6 sm:pl-12">
+          <div className="absolute left-0 top-2 bottom-2 w-[2px] rounded-full bg-white/[0.06]" />
           <div
             ref={lineProgressRef}
-            className="absolute left-0 top-2 bottom-2 w-[2px] bg-[#A32027] origin-top will-change-transform"
+            className="absolute left-0 top-2 bottom-2 w-[3px] rounded-full bg-gradient-to-b from-[#10b981] via-[#8b5cf6] to-[#f59e0b] origin-top will-change-transform shadow-[0_0_16px_rgba(16,185,129,0.5)]"
           />
 
-          <div className="divide-y divide-[rgba(16,17,20,0.14)]">
+          <div className="space-y-16">
             {timelineItems.map((milestone, idx) => (
               <div
                 key={milestone.id}
                 ref={(el) => {
                   itemRefs.current[idx] = el;
                 }}
-                className="relative py-10 first:pt-2 grid grid-cols-1 lg:grid-cols-12 gap-8"
+                className="relative grid grid-cols-1 lg:grid-cols-12 gap-8"
               >
-                {/* Left: Crisp Filled Year & Epoch */}
-                <div className="lg:col-span-4 space-y-1.5">
-                  <div className="font-sans text-4xl sm:text-5xl font-bold tracking-[-0.03em] text-[#101114] tabular-mono leading-none">
+                {/* Glowing Node Marker */}
+                <span
+                  aria-hidden="true"
+                  className="absolute -left-[29px] sm:-left-[53px] top-3 w-3 h-3 rounded-full bg-[#10b981] shadow-[0_0_16px_rgba(16,185,129,0.85)]"
+                />
+
+                {/* Left: Monumental Fredoka Year */}
+                <div className="lg:col-span-4 space-y-2">
+                  <div className="font-display text-5xl sm:text-7xl font-bold tracking-tight bg-gradient-to-r from-[#f4f4f5] via-[#10b981] to-[#a78bfa] bg-clip-text text-transparent tabular-mono leading-none">
                     {milestone.year}
                   </div>
-                  <div className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#A32027] pt-1">
+                  <div className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#10b981] pt-1">
                     {milestone.epoch}
                   </div>
-                  <div className="font-mono text-[10px] uppercase tracking-wider text-[#26282D]/75">
+                  <div className="font-mono text-[10px] uppercase tracking-wider text-zinc-400">
                     {milestone.category}
                   </div>
                 </div>
 
-                {/* Right: Editorial Content */}
-                <div className="lg:col-span-8 space-y-5">
+                {/* Right: Open Kinetic Content */}
+                <div className="lg:col-span-8 space-y-5 p-6 rounded-3xl bg-white/[0.02] hover:bg-white/[0.04] transition-colors">
                   <div>
-                    <h3 className="font-sans text-2xl sm:text-3xl font-bold tracking-[-0.02em] text-[#101114]">
+                    <h3 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-[#f4f4f5]">
                       {milestone.title}
                     </h3>
-                    <p className="font-mono text-xs text-[#26282D]/80 mt-1">{milestone.subtitle}</p>
-                    <p className="text-[#101114]/90 text-sm sm:text-base leading-relaxed mt-3.5 font-sans">
+                    <p className="font-mono text-xs text-violet-300 mt-1">{milestone.subtitle}</p>
+                    <p className="text-zinc-300 text-sm sm:text-base leading-relaxed mt-3.5 font-sans">
                       {milestone.description}
                     </p>
                   </div>
 
-                  {/* Key Implementations */}
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1">
                     {milestone.achievements.map((ach, aIdx) => (
                       <div
                         key={aIdx}
-                        className="flex items-start gap-2.5 text-xs text-[#26282D] leading-relaxed"
+                        className="flex items-start gap-2.5 text-xs text-zinc-300 leading-relaxed"
                       >
-                        <span className="text-[#A32027] select-none">—</span>
+                        <span className="text-[#10b981] select-none">◆</span>
                         <span>{ach}</span>
                       </div>
                     ))}
                   </div>
 
-                  {/* Minimal Inline Stack & Metrics */}
-                  <div className="pt-4 border-t border-[rgba(16,17,20,0.12)] flex flex-col lg:flex-row lg:items-center justify-between gap-4 font-mono text-[11px]">
-                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[#26282D]">
+                  <div className="pt-3 flex flex-col lg:flex-row lg:items-center justify-between gap-4 font-mono text-[11px]">
+                    <div className="flex flex-wrap items-center gap-2 text-zinc-300">
                       {milestone.stack.map((tech, tIdx) => (
-                        <span key={tIdx}>
+                        <span
+                          key={tIdx}
+                          className="px-2.5 py-1 rounded-full bg-white/[0.05] text-zinc-200"
+                        >
                           {tech}
-                          {tIdx < milestone.stack.length - 1 && (
-                            <span className="text-[#26282D]/40 ml-3">/</span>
-                          )}
                         </span>
                       ))}
                     </div>
@@ -166,8 +169,8 @@ export function EngineeringTimeline({ timeline }: EngineeringTimelineProps) {
                     <div className="flex flex-wrap items-center gap-4 text-[11px] flex-shrink-0">
                       {milestone.telemetry.map((tel, mIdx) => (
                         <div key={mIdx} className="flex items-center gap-1.5">
-                          <span className="text-[#26282D]/70">{tel.label}:</span>
-                          <span className="text-[#101114] font-semibold tabular-mono">{tel.value}</span>
+                          <span className="text-zinc-500">{tel.label}:</span>
+                          <span className="text-[#10b981] font-semibold tabular-mono">{tel.value}</span>
                         </div>
                       ))}
                     </div>

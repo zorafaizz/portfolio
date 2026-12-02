@@ -11,6 +11,7 @@ import { AnimeIntroPreloader } from "@/components/motion/AnimeIntroPreloader";
 import { Navbar } from "@/components/sections/Navbar";
 import { CreatureFollower } from "@/components/canvas/CreatureFollower";
 import { LandoRevealHero } from "@/components/canvas/LandoRevealHero";
+import { KineticPortalTransition } from "@/components/motion/KineticPortalTransition";
 import { KineticManifesto } from "@/components/sections/KineticManifesto";
 import { TechArsenalSection } from "@/components/sections/TechArsenalSection";
 import { StickyDomains } from "@/components/sections/StickyDomains";
@@ -44,29 +45,45 @@ function PortfolioContent({ baseData, assets }: PortfolioShellProps) {
   return (
     <SmoothScroll>
       <main
-        className="relative min-h-screen bg-[#101114] text-[#DEDDD5] selection:bg-[#DEDDD5] selection:text-[#101114] overflow-x-clip"
+        className="relative min-h-screen bg-[#09090b] text-[#f4f4f5] selection:bg-[#10b981] selection:text-[#09090b] overflow-x-clip"
         style={{ "--cms-accent": assets.accentColor } as React.CSSProperties}
       >
         <div className="film-grain" aria-hidden="true" />
         <AnimeIntroPreloader identity={data.identity} />
         <Navbar identity={data.identity} />
         <CreatureFollower />
-        {/* 00. Direction C: Chiaroscuro Stage Hero */}
+
+        {/* 00. Full-Bleed Depth-Layered Hero + Fluid X-Ray Playground */}
         <LandoRevealHero identity={data.identity} assets={assets} />
-        {/* 01. Direction A Spread: Warm Bone Manifesto */}
+
+        {/* Full-Bleed Velocity Ribbon Portal */}
+        <KineticPortalTransition variant="velocity-ribbon" items={data.marqueeItems} />
+
+        {/* 01. Expressive Kinetic Manifesto */}
         <KineticManifesto
           paragraphs={data.manifestoParagraphs}
           highlightKeywords={data.highlightKeywords}
         />
-        {/* 02. Graphite Turntable: Consolidated Single-WebGL Tech Arsenal */}
+
+        {/* Full-Screen Iris Portal */}
+        <KineticPortalTransition variant="iris-portal" labelLeft="ARSENAL" />
+
+        {/* 02. Borderless Single-WebGL 3D Turntable Stage */}
         <TechArsenalSection technologies={data.technologies} />
-        {/* 03. Gunmetal Architecture Split: Sticky Domains + Live Tools */}
+
+        {/* Full-Bleed Opposite Split Slash Transition */}
+        <KineticPortalTransition variant="split-slash" labelLeft="CORE" labelRight="SYSTEMS" />
+
+        {/* 03. Borderless Sticky Domains + Live Tools */}
         <StickyDomains domains={data.domains} />
-        {/* 04. Warm Bone Ledger: Engineering Timeline */}
+
+        {/* 04. Luminous Gradient Beam Timeline */}
         <EngineeringTimeline timeline={data.timeline} />
-        {/* 05. Graphite Dossier: Interactive CV & Print */}
+
+        {/* 05. Kinetic CV & Credential Dossier */}
         <InteractiveCVSection customCv={data.cv} />
-        {/* 06. Understated Telemetry Closing Footer */}
+
+        {/* 06. Monumental Cartoonish Signature Footer */}
         <Footer data={data} />
       </main>
     </SmoothScroll>

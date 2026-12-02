@@ -1,35 +1,26 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
-import { JetBrains_Mono } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import "./globals.css";
 
-const satoshi = localFont({
-  src: [
-    {
-      path: "./fonts/Satoshi-Regular.woff2",
-      weight: "400",
-      style: "normal",
-    },
-    {
-      path: "./fonts/Satoshi-Medium.woff2",
-      weight: "500",
-      style: "normal",
-    },
-    {
-      path: "./fonts/Satoshi-Bold.woff2",
-      weight: "700",
-      style: "normal",
-    },
-  ],
+const fredoka = localFont({
+  src: "./fonts/Fredoka-Var.woff2",
+  weight: "500 700",
+  variable: "--font-display",
+  display: "swap",
+});
+
+const bricolage = localFont({
+  src: "./fonts/Bricolage-Var.woff2",
+  weight: "400 800",
   variable: "--font-sans",
   display: "swap",
 });
 
-const jetbrainsMono = JetBrains_Mono({
-  subsets: ["latin"],
-  weight: ["400", "500"],
+const jetbrainsMono = localFont({
+  src: "./fonts/JetBrainsMono-Var.woff2",
+  weight: "400 600",
   variable: "--font-mono",
   display: "swap",
 });
@@ -81,7 +72,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#101114",
+  themeColor: "#09090b",
   width: "device-width",
   initialScale: 1,
   maximumScale: 5,
@@ -98,9 +89,9 @@ export default function RootLayout({
   return (
     <html
       lang="id"
-      className={`dark ${satoshi.variable} ${jetbrainsMono.variable}`}
+      className={`dark ${fredoka.variable} ${bricolage.variable} ${jetbrainsMono.variable}`}
     >
-      <body className="bg-[#101114] text-[#DEDDD5] min-h-screen antialiased selection:bg-[#DEDDD5] selection:text-[#101114]">
+      <body className="bg-[#09090b] text-[#f4f4f5] min-h-screen antialiased selection:bg-[#10b981] selection:text-[#09090b]">
         {children}
         {isVercel && (
           <>

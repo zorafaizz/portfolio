@@ -11,6 +11,7 @@ import {
   StackPlanesIcon,
   CodeBracketIcon,
 } from "@/components/icons/CustomIcons";
+import { MagneticButton } from "@/components/motion/MagneticButton";
 
 type CVTemplate = "ats" | "silicon" | "tkj";
 
@@ -42,11 +43,13 @@ export function InteractiveCVSection({ customCv }: InteractiveCVSectionProps) {
       gsap.fromTo(
         sheet,
         {
-          y: 28,
-          opacity: 0.75,
+          y: 36,
+          scale: 0.96,
+          opacity: 0.6,
         },
         {
           y: 0,
+          scale: 1,
           opacity: 1,
           ease: "power2.out",
           scrollTrigger: {
@@ -70,78 +73,78 @@ export function InteractiveCVSection({ customCv }: InteractiveCVSectionProps) {
     <section
       id="cv"
       ref={sectionRef}
-      className="relative w-full py-20 sm:py-28 px-5 sm:px-8 max-w-7xl mx-auto text-[#DEDDD5]"
+      className="relative w-full py-24 sm:py-32 px-5 sm:px-10 max-w-[1360px] mx-auto text-[#f4f4f5]"
     >
-      {/* Editorial Section Header & Controls */}
-      <div className="flex flex-col md:flex-row md:items-end justify-between pb-8 border-b border-[rgba(166,175,185,0.16)] mb-10 gap-6">
+      {/* Borderless Editorial Header & Pill Switcher */}
+      <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-6">
         <div>
-          <span className="font-mono text-[11px] uppercase tracking-[0.22em] text-[#E04D55] block mb-2.5">
+          <span className="font-mono text-[11px] uppercase tracking-[0.24em] text-[#10b981] block mb-2.5">
             04 // {t.cv.eyebrow}
           </span>
-          <h2 className="font-sans text-3xl sm:text-5xl font-bold tracking-[-0.03em] text-[#DEDDD5] leading-[1.05]">
+          <h2 className="font-display text-4xl sm:text-6xl font-bold tracking-[-0.02em] text-[#f4f4f5] leading-[1.0]">
             {t.cv.title}
           </h2>
-          <p className="text-[#A6AFB9] text-sm sm:text-base max-w-md mt-3 leading-relaxed font-sans">
+          <p className="text-zinc-400 text-sm sm:text-base max-w-md mt-3 leading-relaxed font-sans">
             {t.cv.description}
           </p>
         </div>
 
-        {/* Live Controls: Template Switcher & Print CTA */}
+        {/* Live Controls: Pill Switcher + Magnetic Print CTA */}
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-          <div className="flex items-center border border-[rgba(166,175,185,0.22)] bg-[#181A1F] p-1 font-mono text-[11px]">
+          <div className="flex items-center rounded-full bg-white/[0.06] backdrop-blur-md p-1 font-display font-semibold text-xs">
             <button
               onClick={() => setTemplate("ats")}
-              className={`min-h-[38px] px-3 py-1.5 transition-colors cursor-pointer ${
+              className={`min-h-[40px] px-4 py-1.5 rounded-full transition-colors cursor-pointer ${
                 template === "ats"
-                  ? "bg-[#C72E36] text-[#DEDDD5] font-bold"
-                  : "text-[#A6AFB9] hover:text-[#DEDDD5]"
+                  ? "bg-[#10b981] text-[#09090b] font-bold"
+                  : "text-zinc-300 hover:text-white"
               }`}
             >
               {t.cv.templates.ats}
             </button>
             <button
               onClick={() => setTemplate("silicon")}
-              className={`min-h-[38px] px-3 py-1.5 transition-colors cursor-pointer ${
+              className={`min-h-[40px] px-4 py-1.5 rounded-full transition-colors cursor-pointer ${
                 template === "silicon"
-                  ? "bg-[#C72E36] text-[#DEDDD5] font-bold"
-                  : "text-[#A6AFB9] hover:text-[#DEDDD5]"
+                  ? "bg-[#10b981] text-[#09090b] font-bold"
+                  : "text-zinc-300 hover:text-white"
               }`}
             >
               {t.cv.templates.silicon}
             </button>
             <button
               onClick={() => setTemplate("tkj")}
-              className={`min-h-[38px] px-3 py-1.5 transition-colors cursor-pointer ${
+              className={`min-h-[40px] px-4 py-1.5 rounded-full transition-colors cursor-pointer ${
                 template === "tkj"
-                  ? "bg-[#C72E36] text-[#DEDDD5] font-bold"
-                  : "text-[#A6AFB9] hover:text-[#DEDDD5]"
+                  ? "bg-[#10b981] text-[#09090b] font-bold"
+                  : "text-zinc-300 hover:text-white"
               }`}
             >
               {t.cv.templates.tkj}
             </button>
           </div>
 
-          <button
+          <MagneticButton
+            variant="emerald"
             onClick={handlePrintPDF}
-            className="flex items-center justify-center gap-2 min-h-[46px] px-5 py-2.5 bg-[#DEDDD5] hover:bg-[#C72E36] text-[#101114] hover:text-[#DEDDD5] font-mono text-xs font-semibold uppercase tracking-wider transition-colors cursor-pointer"
+            icon={<PrinterGlyphIcon className="w-3.5 h-3.5" strokeWidth={1.5} />}
           >
-            <PrinterGlyphIcon className="w-3.5 h-3.5" strokeWidth={1.5} />
-            <span>{t.cv.printBtn}</span>
-          </button>
+            {t.cv.printBtn}
+          </MagneticButton>
         </div>
       </div>
 
-      {/* Flat Editorial CV Sheet Container */}
+      {/* Borderless Kinetic CV Sheet Container */}
       <div className="flex justify-center">
         <div
           ref={docSheetRef}
           id="cv-printable-document"
-          className={`w-full max-w-4xl transition-colors duration-300 shadow-2xl overflow-hidden ${
+          className={`w-full max-w-4xl rounded-3xl transition-colors duration-300 shadow-[0_24px_80px_rgba(0,0,0,0.65)] overflow-hidden ${
             template === "ats"
-              ? "bg-[#DEDDD5] text-[#101114] border border-[rgba(16,17,20,0.22)]"
+              ? "bg-[#fafafa] text-[#09090b]"
               : template === "silicon"
-              ? "bg-[#16181D] text-[#DEDDD5] border border-[rgba(166,175,185,0.22)]"
-              : "bg-[#101114] text-[#DEDDD5] border border-[#C72E36]/45 font-mono"
+              ? "bg-[#111113] text-[#f4f4f5]"
+              : "bg-[#0b0e14] text-[#f4f4f5] font-mono"
           }`}
         >
           {/* ==================================================== */}
@@ -305,33 +308,31 @@ export function InteractiveCVSection({ customCv }: InteractiveCVSectionProps) {
                   <p className="text-zinc-200">{cv.personal.email}</p>
                   <p>{cv.personal.phone}</p>
                   <p>{cv.personal.location}</p>
-                  <p className="text-[#E04D55]">{cv.personal.github}</p>
+                  <p className="text-emerald-400">{cv.personal.github}</p>
                 </div>
               </div>
 
-              {/* Summary */}
-              <div className="p-4 border border-[rgba(166,175,185,0.16)] bg-[#101114]/70 text-xs sm:text-sm text-[#DEDDD5]/90 leading-relaxed">
+              <div className="p-4 rounded-2xl bg-zinc-900/50 text-xs sm:text-sm text-zinc-300 leading-relaxed">
                 {cv.personal.summary}
               </div>
 
-              {/* Experience */}
               <div className="space-y-4">
-                <div className="flex items-center space-x-2 font-mono text-xs text-[#A6AFB9] pb-2 border-b border-[rgba(166,175,185,0.14)]">
-                  <StackPlanesIcon className="w-3.5 h-3.5 text-[#E04D55]" strokeWidth={1.5} />
-                  <span className="uppercase font-semibold text-[#DEDDD5]">{t.cv.siliconExperience}</span>
+                <div className="flex items-center space-x-2 font-mono text-xs text-zinc-400 pb-2">
+                  <StackPlanesIcon className="w-3.5 h-3.5 text-emerald-400" strokeWidth={1.5} />
+                  <span className="uppercase font-semibold text-zinc-200">{t.cv.siliconExperience}</span>
                 </div>
-                <div className="space-y-6">
+                <div className="space-y-4">
                   {cv.experience.map((exp, idx) => (
-                    <div key={idx} className="p-4 border border-[rgba(166,175,185,0.16)] bg-[#101114]/50 space-y-2">
+                    <div key={idx} className="p-4 rounded-2xl bg-zinc-950/60 space-y-2">
                       <div className="flex flex-col sm:flex-row sm:items-baseline justify-between">
-                        <span className="font-semibold text-[#DEDDD5] text-sm">{exp.role}</span>
-                        <span className="font-mono text-xs text-[#A6AFB9]">{exp.period}</span>
+                        <span className="font-semibold text-zinc-100 text-sm">{exp.role}</span>
+                        <span className="font-mono text-xs text-zinc-400">{exp.period}</span>
                       </div>
-                      <div className="font-mono text-xs text-[#E04D55]">{exp.organization}</div>
-                      <div className="space-y-1.5 pt-1 text-xs text-[#A6AFB9]">
+                      <div className="font-mono text-xs text-emerald-400">{exp.organization}</div>
+                      <div className="space-y-1.5 pt-1 text-xs text-zinc-400">
                         {exp.highlights.map((h, hIdx) => (
                           <div key={hIdx} className="flex items-start space-x-2">
-                            <VerifiedMarkIcon className="w-3.5 h-3.5 text-[#E04D55] mt-0.5 flex-shrink-0" strokeWidth={1.5} />
+                            <VerifiedMarkIcon className="w-3.5 h-3.5 text-emerald-400 mt-0.5 flex-shrink-0" strokeWidth={1.5} />
                             <span>{h}</span>
                           </div>
                         ))}
@@ -341,21 +342,20 @@ export function InteractiveCVSection({ customCv }: InteractiveCVSectionProps) {
                 </div>
               </div>
 
-              {/* Projects Grid */}
               <div className="space-y-4">
-                <div className="flex items-center space-x-2 font-mono text-xs text-[#A6AFB9] pb-2 border-b border-[rgba(166,175,185,0.14)]">
-                  <CodeBracketIcon className="w-3.5 h-3.5 text-[#E04D55]" strokeWidth={1.5} />
-                  <span className="uppercase font-semibold text-[#DEDDD5]">{t.cv.siliconProjects}</span>
+                <div className="flex items-center space-x-2 font-mono text-xs text-zinc-400 pb-2">
+                  <CodeBracketIcon className="w-3.5 h-3.5 text-emerald-400" strokeWidth={1.5} />
+                  <span className="uppercase font-semibold text-zinc-200">{t.cv.siliconProjects}</span>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   {cv.projects.map((proj, idx) => (
-                    <div key={idx} className="p-4 border border-[rgba(166,175,185,0.16)] bg-[#181A1F] flex flex-col justify-between">
+                    <div key={idx} className="p-4 rounded-2xl bg-zinc-900/40 flex flex-col justify-between">
                       <div>
-                        <span className="font-semibold text-[#DEDDD5] text-xs sm:text-sm block">{proj.title}</span>
-                        <span className="font-mono text-[11px] text-[#A6AFB9] block mb-2">{proj.role} // {proj.period}</span>
-                        <p className="text-xs text-[#A6AFB9] leading-relaxed">{proj.summary}</p>
+                        <span className="font-semibold text-zinc-100 text-xs sm:text-sm block">{proj.title}</span>
+                        <span className="font-mono text-[11px] text-zinc-500 block mb-2">{proj.role} // {proj.period}</span>
+                        <p className="text-xs text-zinc-400 leading-relaxed">{proj.summary}</p>
                       </div>
-                      <div className="mt-4 pt-3 border-t border-[rgba(166,175,185,0.12)] font-mono text-[10px] text-[#E04D55]">
+                      <div className="mt-4 pt-3 font-mono text-[10px] text-emerald-400">
                         METRICS: {proj.metrics}
                       </div>
                     </div>
@@ -388,43 +388,40 @@ export function InteractiveCVSection({ customCv }: InteractiveCVSectionProps) {
           {/* TEMPLATE 3: TKJ & SYSTEMS SPEC-SHEET (Technical Spec) */}
           {/* ==================================================== */}
           {template === "tkj" && (
-            <div className="p-8 sm:p-12 space-y-6 font-mono text-xs text-[#DEDDD5] leading-relaxed">
-              {/* Telemetry Header */}
-              <div className="p-4 border border-[#C72E36]/45 bg-[#181A1F] space-y-2">
-                <div className="flex items-center justify-between text-[#E04D55] text-sm font-semibold">
+            <div className="p-8 sm:p-12 space-y-6 font-mono text-xs text-zinc-300 leading-relaxed">
+              <div className="p-5 rounded-2xl bg-emerald-500/10 space-y-2">
+                <div className="flex items-center justify-between text-[#10b981] text-sm font-semibold">
                   <span>SPEC-SHEET // TKJ-SYS-012</span>
                   <span>STATUS: ROOT_VERIFIED</span>
                 </div>
-                <div className="text-[#DEDDD5] text-lg font-bold">
+                <div className="text-zinc-100 text-lg font-bold">
                   {cv.personal.name} // {cv.personal.title}
                 </div>
-                <div className="text-[11px] text-[#A6AFB9] flex flex-wrap gap-4">
+                <div className="text-[11px] text-zinc-400 flex flex-wrap gap-4">
                   <span>HOST: LINUX 6.8.0-GENERIC</span>
                   <span>IP_STACK: DUAL_STACK_V4_V6</span>
                   <span>LOCATION: JAKARTA_ID</span>
                 </div>
               </div>
 
-              {/* Summary Spec */}
-              <div className="border border-[rgba(166,175,185,0.18)] p-4 bg-[#16181D]">
-                <span className="text-[#A6AFB9] block text-[10px] mb-1">{t.cv.tkjAbstract}</span>
-                <p className="text-[#DEDDD5] text-xs">{cv.personal.summary}</p>
+              <div className="p-4 rounded-2xl bg-white/[0.04]">
+                <span className="text-zinc-500 block text-[10px] mb-1">{t.cv.tkjAbstract}</span>
+                <p className="text-zinc-300 text-xs">{cv.personal.summary}</p>
               </div>
 
-              {/* Operational Experience Table */}
-              <div className="border border-[rgba(166,175,185,0.18)] overflow-hidden">
-                <div className="bg-[#26282D] px-4 py-2 border-b border-[rgba(166,175,185,0.18)] text-[#DEDDD5] font-semibold text-[11px]">
+              <div className="rounded-2xl bg-white/[0.03] overflow-hidden">
+                <div className="bg-white/[0.05] px-4 py-2 text-zinc-300 font-semibold text-[11px]">
                   {t.cv.tkjExperience}
                 </div>
-                <div className="divide-y divide-[rgba(166,175,185,0.12)]">
+                <div className="divide-y divide-white/[0.06]">
                   {cv.experience.map((exp, idx) => (
                     <div key={idx} className="p-4 space-y-1.5">
-                      <div className="flex justify-between items-baseline text-[#DEDDD5] font-bold">
+                      <div className="flex justify-between items-baseline text-zinc-100 font-bold">
                         <span>{exp.role}</span>
-                        <span className="text-[#A6AFB9] text-[10px]">{exp.period}</span>
+                        <span className="text-zinc-500 text-[10px]">{exp.period}</span>
                       </div>
-                      <span className="text-[#E04D55] text-[11px] block">{exp.organization}</span>
-                      <div className="space-y-1 text-[#A6AFB9] text-[11px] pt-1">
+                      <span className="text-amber-400 text-[11px] block">{exp.organization}</span>
+                      <div className="space-y-1 text-zinc-400 text-[11px] pt-1">
                         {exp.highlights.map((h, hIdx) => (
                           <p key={hIdx}>&gt; {h}</p>
                         ))}
@@ -434,17 +431,16 @@ export function InteractiveCVSection({ customCv }: InteractiveCVSectionProps) {
                 </div>
               </div>
 
-              {/* Network & Infrastructure Protocols */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div className="p-4 border border-[rgba(166,175,185,0.18)] bg-[#16181D]">
-                  <span className="text-[#E04D55] font-semibold block mb-2">{t.cv.tkjNetwork}</span>
+                <div className="p-4 rounded-2xl bg-white/[0.04]">
+                  <span className="text-amber-400 font-semibold block mb-2">{t.cv.tkjNetwork}</span>
                   <p>• WireGuard kernel-accelerated VPN mesh</p>
                   <p>• Unbound recursive DNS-over-HTTPS</p>
                   <p>• MikroTik RouterOS & Cisco VLAN switching</p>
                   <p>• Stateful firewalling: iptables + UFW</p>
                 </div>
-                <div className="p-4 border border-[rgba(166,175,185,0.18)] bg-[#16181D]">
-                  <span className="text-[#DEDDD5] font-semibold block mb-2">{t.cv.tkjGame}</span>
+                <div className="p-4 rounded-2xl bg-white/[0.04]">
+                  <span className="text-emerald-400 font-semibold block mb-2">{t.cv.tkjGame}</span>
                   <p>• Purpur / Folia 20.00 TPS constant</p>
                   <p>• JVM Aikar G1GC garbage collection flags</p>
                   <p>• MariaDB async connection pooling</p>

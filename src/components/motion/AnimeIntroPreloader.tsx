@@ -215,11 +215,11 @@ export function AnimeIntroPreloader({ identity: customIdentity }: AnimeIntroPrel
         particleSizes.push(size);
       };
 
-      const cWhite = new THREE.Color("#DEDDD5");
-      const cSilver = new THREE.Color("#A6AFB9");
-      const cViolet = new THREE.Color("#C72E36");
-      const cDeepPurple = new THREE.Color("#26282D");
-      const cEmerald = new THREE.Color("#E04D55");
+      const cWhite = new THREE.Color("#ffffff");
+      const cSilver = new THREE.Color("#e4e4e7");
+      const cViolet = new THREE.Color("#8b5cf6");
+      const cDeepPurple = new THREE.Color("#6366f1");
+      const cEmerald = new THREE.Color("#10b981");
 
       // 1. Dragon Snout & Upper Muzzle (Forward protruding)
       for (let i = 0; i < 450; i++) {
@@ -447,7 +447,7 @@ export function AnimeIntroPreloader({ identity: customIdentity }: AnimeIntroPrel
       animId = requestAnimationFrame(renderSpectrum);
       ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-      ctx.strokeStyle = "rgba(199, 46, 54, 0.8)";
+      ctx.strokeStyle = "rgba(16, 185, 129, 0.85)";
       ctx.lineWidth = 1.4;
       ctx.beginPath();
 
@@ -485,7 +485,7 @@ export function AnimeIntroPreloader({ identity: customIdentity }: AnimeIntroPrel
   return (
     <div
       ref={containerRef}
-      className="fixed inset-0 w-full h-[100dvh] min-h-[100svh] z-50 pointer-events-auto select-none overflow-hidden font-mono bg-[#101114]"
+      className="fixed inset-0 w-full h-[100dvh] min-h-[100svh] z-50 pointer-events-auto select-none overflow-hidden font-mono bg-[#09090b]"
     >
       {/* 3D WebGL Particle Dragon Canvas */}
       <canvas
@@ -496,13 +496,13 @@ export function AnimeIntroPreloader({ identity: customIdentity }: AnimeIntroPrel
       {/* Top Shutter Door */}
       <div
         ref={topDoorRef}
-        className="absolute top-0 left-0 right-0 h-1/2 bg-[#101114]/95 backdrop-blur-md border-b border-[rgba(166,175,185,0.16)] z-20 flex flex-col justify-between p-6 will-change-transform"
+        className="absolute top-0 left-0 right-0 h-1/2 bg-[#09090b]/95 backdrop-blur-md z-20 flex flex-col justify-between p-6 will-change-transform"
       >
-        <div className="flex items-center justify-between text-[11px] uppercase tracking-[0.24em] text-[#A6AFB9]">
-          <span className="text-[#DEDDD5]">{t.preloader.badge}</span>
+        <div className="flex items-center justify-between text-[11px] uppercase tracking-[0.24em] text-zinc-400">
+          <span className="text-[#f4f4f5]">{t.preloader.badge}</span>
 
-          <div className="hidden sm:flex items-center space-x-2 text-[#A6AFB9]">
-            <BroadcastGlyphIcon className="w-3.5 h-3.5 text-[#E04D55]" strokeWidth={1.5} />
+          <div className="hidden sm:flex items-center space-x-2 text-zinc-300">
+            <BroadcastGlyphIcon className="w-3.5 h-3.5 text-[#10b981]" strokeWidth={1.5} />
             <span>BOOT</span>
           </div>
         </div>
@@ -511,21 +511,21 @@ export function AnimeIntroPreloader({ identity: customIdentity }: AnimeIntroPrel
       {/* Bottom Shutter Door */}
       <div
         ref={bottomDoorRef}
-        className="absolute bottom-0 left-0 right-0 h-1/2 bg-[#101114]/95 backdrop-blur-md border-t border-[rgba(166,175,185,0.16)] z-20 flex flex-col justify-between p-6 will-change-transform"
+        className="absolute bottom-0 left-0 right-0 h-1/2 bg-[#09090b]/95 backdrop-blur-md z-20 flex flex-col justify-between p-6 will-change-transform"
       >
         <div className="flex justify-center items-center w-full pt-4">
-          <canvas ref={hudCanvasRef} className="w-[340px] h-[60px] opacity-80" />
+          <canvas ref={hudCanvasRef} className="w-[340px] h-[60px] opacity-85" />
         </div>
 
-        <div className="flex items-center justify-between text-xs text-[#A6AFB9]">
+        <div className="flex items-center justify-between text-xs text-zinc-400">
           <div className="flex items-center space-x-2 text-[11px]">
-            <ConsolePromptIcon className="w-3.5 h-3.5 text-[#E04D55]" strokeWidth={1.5} />
-            <span className="text-[#DEDDD5] truncate max-w-xs sm:max-w-md">{bootLog}</span>
+            <ConsolePromptIcon className="w-3.5 h-3.5 text-[#8b5cf6]" strokeWidth={1.5} />
+            <span className="text-zinc-200 truncate max-w-xs sm:max-w-md">{bootLog}</span>
           </div>
 
           <button
             onClick={skipIntro}
-            className="flex items-center space-x-1.5 min-h-[44px] px-4 py-2 border border-[rgba(166,175,185,0.28)] bg-[#181A1F] hover:bg-[#DEDDD5] hover:text-[#101114] text-[#DEDDD5] text-xs transition-colors cursor-pointer"
+            className="flex items-center space-x-1.5 min-h-[44px] px-5 py-2 rounded-full bg-white/[0.08] hover:bg-[#10b981] hover:text-[#09090b] text-[#f4f4f5] text-xs font-display font-bold transition-colors cursor-pointer"
           >
             <span>{t.preloader.skip}</span>
             <CloseCrossIcon className="w-3.5 h-3.5" strokeWidth={1.5} />
@@ -533,31 +533,29 @@ export function AnimeIntroPreloader({ identity: customIdentity }: AnimeIntroPrel
         </div>
       </div>
 
-      {/* Center Cinematic Overlay Elements & Typography */}
+      {/* Center Cinematic Overlay Elements */}
       <div className="absolute inset-0 z-30 flex flex-col items-center justify-center pointer-events-none p-6">
-        <div className="font-sans tabular-mono text-7xl sm:text-9xl md:text-[10.5rem] font-bold tracking-[-0.04em] text-[#DEDDD5]/95 select-none leading-none">
+        <div className="font-display tabular-mono text-7xl sm:text-9xl md:text-[11rem] font-bold tracking-tight text-[#f4f4f5] select-none leading-none">
           {progress.toString().padStart(2, "0")}
-          <span className="text-[#C72E36] text-4xl sm:text-6xl md:text-7xl ml-2">
+          <span className="text-[#10b981] text-4xl sm:text-6xl md:text-7xl ml-2">
             %
           </span>
         </div>
 
         <div ref={titleLockupRef} className="text-center mt-6 space-y-2.5 flex flex-col items-center">
-          <BrandMark className="w-7 h-7 text-[#DEDDD5] mb-1" />
-          <h2 className="font-sans text-2xl sm:text-4xl md:text-5xl font-bold tracking-[-0.03em] text-[#DEDDD5]">
+          <BrandMark className="w-8 h-8 text-[#f4f4f5] mb-1" />
+          <h2 className="font-display text-2xl sm:text-4xl md:text-5xl font-bold tracking-tight text-[#f4f4f5]">
             {identity.name}
           </h2>
-          <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[11px] sm:text-xs font-mono tracking-[0.18em] text-[#A6AFB9]">
-            <span>{t.preloader.architectTag}</span>
-            <span className="text-[#C72E36]">/</span>
+          <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[11px] sm:text-xs font-mono tracking-[0.18em] text-zinc-400">
+            <span className="text-[#10b981]">{t.preloader.architectTag}</span>
+            <span className="text-[#8b5cf6]">/</span>
             <span>{identity.location}</span>
           </div>
         </div>
 
-        <div className="absolute inset-0 pointer-events-none opacity-20 flex items-center justify-center">
-          <div className="w-[520px] h-[520px] border border-[rgba(166,175,185,0.16)] rounded-full flex items-center justify-center">
-            <div className="w-[360px] h-[360px] border border-[rgba(199,46,54,0.3)] border-dashed rounded-full" />
-          </div>
+        <div className="absolute inset-0 pointer-events-none opacity-25 flex items-center justify-center">
+          <div className="w-[520px] h-[520px] rounded-full bg-[radial-gradient(circle,rgba(16,185,129,0.16),rgba(139,92,246,0.12),transparent_70%)] blur-2xl" />
         </div>
       </div>
     </div>

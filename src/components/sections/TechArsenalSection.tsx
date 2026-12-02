@@ -22,117 +22,133 @@ export function TechArsenalSection({ technologies }: TechArsenalSectionProps) {
   return (
     <section
       id="arsenal"
-      className="relative w-full py-20 sm:py-28 px-5 sm:px-8 max-w-7xl mx-auto text-[#DEDDD5]"
+      className="relative w-full py-24 sm:py-32 px-5 sm:px-10 bg-[#09090b] text-[#f4f4f5] overflow-hidden"
     >
-      {/* Editorial Section Header */}
-      <div className="flex flex-col md:flex-row md:items-end justify-between pb-8 mb-10 gap-6 border-b border-[rgba(166,175,185,0.16)]">
-        <div>
-          <span className="font-mono text-[11px] uppercase tracking-[0.22em] text-[#E04D55] block mb-2.5">
-            01 // {t.arsenal.eyebrow}
-          </span>
-          <h2 className="font-sans text-3xl sm:text-5xl font-bold tracking-[-0.03em] text-[#DEDDD5] leading-[1.05]">
-            {t.arsenal.title}
-          </h2>
-        </div>
+      {/* Dynamic floating radial aura shifting smoothly per runtime color */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -top-24 left-1/4 w-[70vw] max-w-[820px] h-[520px] rounded-full blur-[120px] opacity-25 transition-colors duration-700"
+        style={{ background: activeItem.color || "#10b981" }}
+      />
 
-        <p className="text-[#A6AFB9] text-sm sm:text-base max-w-md leading-relaxed font-sans">
-          {t.arsenal.description}
-        </p>
-      </div>
-
-      {/* Consolidated Single-WebGL Stage + Editorial Capability Index */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
-        {/* Left: Single Shared Three.js Turntable Stage & Active Readout */}
-        <div className="lg:col-span-5 lg:sticky lg:top-24 space-y-5">
-          <TechStage3D item={activeItem} />
-
-          <div className="border border-[rgba(166,175,185,0.16)] bg-[#181A1F] p-5 space-y-4">
-            <div className="flex items-baseline justify-between gap-3">
-              <h3 className="font-sans text-xl font-bold text-[#DEDDD5] tracking-[-0.02em]">
-                {activeItem.name}
-              </h3>
-              <span className="font-mono text-[11px] text-[#E04D55] uppercase shrink-0">
-                {activeItem.category}
-              </span>
-            </div>
-
-            <p className="text-sm text-[#A6AFB9] leading-relaxed">{activeItem.spec}</p>
-
-            {activeItem.details && activeItem.details.length > 0 && (
-              <ul className="space-y-1.5 pt-2 border-t border-[rgba(166,175,185,0.12)] text-xs text-[#A6AFB9]">
-                {activeItem.details.map((d, dIdx) => (
-                  <li key={dIdx} className="flex items-start gap-2">
-                    <span className="text-[#C72E36] select-none">—</span>
-                    <span>{d}</span>
-                  </li>
-                ))}
-              </ul>
-            )}
-
-            <div className="pt-3 border-t border-[rgba(166,175,185,0.12)] grid grid-cols-2 sm:grid-cols-3 gap-3 font-mono text-xs">
-              {activeItem.metrics.map((m, mIdx) => (
-                <div key={mIdx}>
-                  <span className="text-[#A6AFB9] block text-[10px] uppercase">{m.label}</span>
-                  <span className="text-[#DEDDD5] tabular-mono font-medium block truncate mt-0.5">
-                    {m.value}
-                  </span>
-                </div>
-              ))}
-            </div>
+      <div className="relative z-10 max-w-[1360px] mx-auto space-y-14">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
+          <div>
+            <span className="font-mono text-[11px] uppercase tracking-[0.24em] text-[#10b981] block mb-2.5">
+              01 // {t.arsenal.eyebrow}
+            </span>
+            <h2 className="font-display text-4xl sm:text-6xl font-bold tracking-[-0.02em] text-[#f4f4f5] leading-[1.0]">
+              {t.arsenal.title}
+            </h2>
           </div>
+
+          <p className="text-zinc-400 text-sm sm:text-base max-w-md leading-relaxed font-sans">
+            {t.arsenal.description}
+          </p>
         </div>
 
-        {/* Right: Clean Hairline Capability Ledger */}
-        <div
-          role="listbox"
-          aria-label={t.arsenal.title}
-          className="lg:col-span-7 divide-y divide-[rgba(166,175,185,0.16)] border-y border-[rgba(166,175,185,0.16)]"
-        >
-          {techs.map((item, idx) => {
-            const isSelected = idx === activeIndex;
-            const leadMetric = item.metrics[0];
-            return (
-              <button
-                key={item.id}
-                type="button"
-                role="option"
-                aria-selected={isSelected}
-                onClick={() => setActiveIndex(idx)}
-                className={`w-full text-left py-5 px-4 sm:px-5 transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-3 cursor-pointer ${
-                  isSelected
-                    ? "bg-[#26282D]/70 border-l-2 border-[#C72E36]"
-                    : "hover:bg-[#181A1F]/70 border-l-2 border-transparent"
-                }`}
-              >
-                <div className="space-y-1">
-                  <div className="flex items-center gap-3">
-                    <span className="font-mono text-xs text-[#A6AFB9] tabular-mono">
-                      0{idx + 1}
-                    </span>
-                    <span className="font-sans text-lg sm:text-xl font-bold text-[#DEDDD5] tracking-[-0.015em]">
-                      {item.name}
-                    </span>
-                    <span className="font-mono text-[10px] uppercase tracking-wider text-[#A6AFB9] hidden sm:inline">
-                      // {item.category}
+        {/* Borderless Floating 3D Stage + Kinetic Runtime Index */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+          {/* Left: Single Floating 3D Turntable + Borderless Metrics */}
+          <div className="lg:col-span-5 space-y-6">
+            <TechStage3D item={activeItem} />
+
+            <div className="space-y-4 px-1">
+              <div className="flex items-baseline justify-between gap-3">
+                <h3 className="font-display text-2xl sm:text-3xl font-bold text-[#f4f4f5]">
+                  {activeItem.name}
+                </h3>
+                <span className="font-mono text-xs text-[#10b981] uppercase shrink-0">
+                  {activeItem.proficiency}% // {activeItem.category}
+                </span>
+              </div>
+
+              <p className="text-sm sm:text-base text-zinc-300 leading-relaxed font-sans">
+                {activeItem.spec}
+              </p>
+
+              {/* Animated Glow Proficiency Bar (no box) */}
+              <div className="w-full h-1.5 rounded-full bg-white/[0.08] overflow-hidden">
+                <div
+                  className="h-full rounded-full bg-gradient-to-r from-[#10b981] to-[#8b5cf6] transition-[width] duration-500 ease-out"
+                  style={{ width: `${activeItem.proficiency}%` }}
+                />
+              </div>
+
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 pt-2 font-mono text-xs">
+                {activeItem.metrics.map((m, mIdx) => (
+                  <div key={mIdx}>
+                    <span className="text-zinc-500 block text-[10px] uppercase">{m.label}</span>
+                    <span className="text-[#f4f4f5] tabular-mono font-semibold block truncate mt-0.5">
+                      {m.value}
                     </span>
                   </div>
-                  <p className="text-xs sm:text-sm text-[#A6AFB9] leading-relaxed pl-7">
-                    {item.spec}
-                  </p>
-                </div>
+                ))}
+              </div>
+            </div>
+          </div>
 
-                <div className="pl-7 sm:pl-0 sm:text-right shrink-0">
-                  <span
-                    className={`font-mono text-xs tabular-mono block ${
-                      isSelected ? "text-[#E04D55]" : "text-[#DEDDD5]"
-                    }`}
-                  >
-                    {leadMetric ? `${leadMetric.label}: ${leadMetric.value}` : `${item.proficiency}%`}
-                  </span>
-                </div>
-              </button>
-            );
-          })}
+          {/* Right: Giant Borderless Interactive Type Selector */}
+          <div
+            role="listbox"
+            aria-label={t.arsenal.title}
+            className="lg:col-span-7 flex flex-col gap-2"
+          >
+            {techs.map((item, idx) => {
+              const isSelected = idx === activeIndex;
+              const leadMetric = item.metrics[0];
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  role="option"
+                  aria-selected={isSelected}
+                  onClick={() => setActiveIndex(idx)}
+                  className={`group w-full text-left py-5 px-5 rounded-3xl transition-[transform,background-color] duration-300 ease-out flex flex-col sm:flex-row sm:items-center justify-between gap-3 cursor-pointer ${
+                    isSelected
+                      ? "bg-white/[0.06] translate-x-2"
+                      : "hover:bg-white/[0.03] hover:translate-x-1.5"
+                  }`}
+                >
+                  <div className="space-y-1">
+                    <div className="flex items-center gap-3.5">
+                      <span
+                        className={`font-mono text-xs tabular-mono ${
+                          isSelected ? "text-[#10b981] font-bold" : "text-zinc-500"
+                        }`}
+                      >
+                        0{idx + 1}
+                      </span>
+                      <span
+                        className={`font-display text-2xl sm:text-3xl font-bold tracking-tight transition-colors ${
+                          isSelected
+                            ? "text-[#10b981]"
+                            : "text-[#f4f4f5] group-hover:text-violet-300"
+                        }`}
+                      >
+                        {item.name}
+                      </span>
+                    </div>
+                    <p className="text-xs sm:text-sm text-zinc-400 pl-8 leading-relaxed">
+                      {item.spec}
+                    </p>
+                  </div>
+
+                  <div className="pl-8 sm:pl-0 sm:text-right shrink-0">
+                    <span
+                      className={`font-mono text-xs tabular-mono px-3 py-1 rounded-full ${
+                        isSelected
+                          ? "bg-[#10b981]/15 text-[#10b981]"
+                          : "text-zinc-400"
+                      }`}
+                    >
+                      {leadMetric ? `${leadMetric.label}: ${leadMetric.value}` : `${item.proficiency}%`}
+                    </span>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
         </div>
       </div>
     </section>

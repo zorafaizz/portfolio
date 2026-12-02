@@ -23,7 +23,7 @@ export function TechStage3D({ item }: TechStage3DProps) {
     lastX: 0,
     lastY: 0,
     rotY: -0.35,
-    rotX: 0.22,
+    rotX: 0.2,
     velY: 0,
     velX: 0,
   });
@@ -37,7 +37,6 @@ export function TechStage3D({ item }: TechStage3DProps) {
     return () => mq.removeEventListener?.("change", sync);
   }, []);
 
-  // Initialize single shared WebGL context for the entire Tech Arsenal section
   useEffect(() => {
     const container = containerRef.current;
     const canvas = canvasRef.current;
@@ -52,7 +51,7 @@ export function TechStage3D({ item }: TechStage3DProps) {
     try {
       scene = new THREE.Scene();
       camera = new THREE.PerspectiveCamera(40, 1, 0.1, 100);
-      camera.position.set(0, 0.25, 4.6);
+      camera.position.set(0, 0.2, 4.4);
 
       renderer = new THREE.WebGLRenderer({
         canvas,
@@ -62,16 +61,15 @@ export function TechStage3D({ item }: TechStage3DProps) {
       });
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
 
-      const ambient = new THREE.AmbientLight("#DEDDD5", 0.9);
-      scene.add(ambient);
+      scene.add(new THREE.AmbientLight("#f4f4f5", 0.9));
 
-      const keyLight = new THREE.DirectionalLight("#DEDDD5", 1.7);
-      keyLight.position.set(3, 4, 5);
-      scene.add(keyLight);
+      const emeraldLight = new THREE.DirectionalLight("#10b981", 1.8);
+      emeraldLight.position.set(3, 4, 5);
+      scene.add(emeraldLight);
 
-      const rimLight = new THREE.DirectionalLight("#C72E36", 1.35);
-      rimLight.position.set(-4, -2, -3);
-      scene.add(rimLight);
+      const violetRim = new THREE.DirectionalLight("#8b5cf6", 1.6);
+      violetRim.position.set(-4, -2, -3);
+      scene.add(violetRim);
 
       const rootGroup = new THREE.Group();
       scene.add(rootGroup);
@@ -121,7 +119,7 @@ export function TechStage3D({ item }: TechStage3DProps) {
 
         const d = dragRef.current;
         if (!d.dragging) {
-          d.rotY += (prefersReducedMotion ? 0 : 0.42 * dt) + d.velY;
+          d.rotY += (prefersReducedMotion ? 0 : 0.55 * dt) + d.velY;
           d.rotX += d.velX;
           d.velY *= 0.92;
           d.velX *= 0.92;
@@ -132,7 +130,7 @@ export function TechStage3D({ item }: TechStage3DProps) {
           rootGroupRef.current.rotation.y = d.rotY;
           rootGroupRef.current.rotation.x = d.rotX;
           if (!prefersReducedMotion) {
-            rootGroupRef.current.position.y = Math.sin(now * 0.0018) * 0.06;
+            rootGroupRef.current.position.y = Math.sin(now * 0.0022) * 0.1;
           }
         }
 
@@ -159,7 +157,6 @@ export function TechStage3D({ item }: TechStage3DProps) {
     }
   }, [prefersReducedMotion]);
 
-  // Swap 3D sculpture inside the single shared WebGL scene when selected item changes
   useEffect(() => {
     const rootGroup = rootGroupRef.current;
     if (!rootGroup) return;
@@ -170,14 +167,13 @@ export function TechStage3D({ item }: TechStage3DProps) {
       builtRef.current = null;
     }
 
-    const built = buildTechIconGroup(item.id, item.name, "#C72E36");
-    built.group.scale.setScalar(1.08);
+    const built = buildTechIconGroup(item.id, item.name, item.color || "#10b981");
+    built.group.scale.setScalar(1.18);
     rootGroup.add(built.group);
     builtRef.current = built;
 
-    // Gentle celebratory spin impulse on selection switch
-    dragRef.current.velY = 0.08;
-  }, [item.id, item.name]);
+    dragRef.current.velY = 0.14;
+  }, [item.id, item.name, item.color]);
 
   return (
     <div
@@ -197,8 +193,8 @@ export function TechStage3D({ item }: TechStage3DProps) {
         const dy = e.clientY - dragRef.current.lastY;
         dragRef.current.rotY += dx * 0.012;
         dragRef.current.rotX = Math.max(-0.65, Math.min(0.65, dragRef.current.rotX + dy * 0.01));
-        dragRef.current.velY = dx * 0.002;
-        dragRef.current.velX = dy * 0.0015;
+        dragRef.current.velY = dx * 0.0025;
+        dragRef.current.velX = dy * 0.0018;
         dragRef.current.lastX = e.clientX;
         dragRef.current.lastY = e.clientY;
       }}
@@ -211,21 +207,17 @@ export function TechStage3D({ item }: TechStage3DProps) {
       onPointerCancel={() => {
         dragRef.current.dragging = false;
       }}
-      className="relative w-full h-[290px] sm:h-[340px] lg:h-[380px] bg-[#16181D] border border-[rgba(166,175,185,0.18)] overflow-hidden cursor-grab active:cursor-grabbing touch-pan-y select-none"
+      className="relative w-full h-[340px] sm:h-[420px] lg:h-[460px] overflow-hidden cursor-grab active:cursor-grabbing touch-pan-y select-none"
     >
-      {/* Subtle chiaroscuro studio pedestal backdrop */}
+      {/* Borderless floating emerald-violet halo */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0"
+        className="pointer-events-none absolute inset-4 rounded-full blur-3xl opacity-65"
         style={{
           background:
-            "radial-gradient(circle at 50% 45%, rgba(38,40,45,0.85) 0%, rgba(16,17,20,0.95) 75%)",
+            "radial-gradient(circle, rgba(16,185,129,0.22) 0%, rgba(139,92,246,0.18) 48%, rgba(9,9,11,0) 75%)",
         }}
       />
-
-      {/* Precision crosshair ticks */}
-      <span className="pointer-events-none absolute top-3 left-3 w-3 h-3 border-t border-l border-[#C72E36]" />
-      <span className="pointer-events-none absolute bottom-3 right-3 w-3 h-3 border-b border-r border-[rgba(166,175,185,0.35)]" />
 
       <canvas
         ref={canvasRef}
@@ -234,17 +226,11 @@ export function TechStage3D({ item }: TechStage3DProps) {
       />
 
       {contextLost && (
-        <div className="absolute inset-0 z-20 flex flex-col items-center justify-center bg-[#16181D] p-6 text-center">
-          <span className="font-mono text-xs text-[#E04D55] uppercase tracking-widest">
-            WEBGL_FALLBACK // {item.name}
-          </span>
-          <span className="text-sm text-[#A6AFB9] mt-2">{item.category}</span>
+        <div className="absolute inset-0 z-20 flex flex-col items-center justify-center p-6 text-center">
+          <span className="font-display text-2xl font-bold text-[#10b981]">{item.name}</span>
+          <span className="font-mono text-xs text-zinc-400 mt-1">{item.category}</span>
         </div>
       )}
-
-      <div className="pointer-events-none absolute bottom-3 left-4 z-20 font-mono text-[10px] tracking-[0.16em] text-[#A6AFB9] uppercase">
-        DRAG TO INSPECT // {item.name}
-      </div>
     </div>
   );
 }

@@ -1,0 +1,88 @@
+{
+  "baseUrl": "https://preview.itsfaiz.my.id",
+  "timestamp": "2026-12-02T15:21:17.517Z",
+  "viewports": [
+    {
+      "viewport": "320x640",
+      "innerWidth": 320,
+      "scrollWidth": 320,
+      "overflowX": false,
+      "scrollHeight": 24803,
+      "displayFont": "fredoka, \"fredoka Fallback\", Fredoka, sans-serif",
+      "displaySize": "41.6px",
+      "bodyBg": "rgb(9, 9, 11)",
+      "bodyFont": "bricolage, \"bricolage Fallback\"",
+      "arsenalCanvases": 1,
+      "imgNaturalW": 1086,
+      "pageErrors": [],
+      "consoleErrors": []
+    },
+    {
+      "viewport": "390x844",
+      "innerWidth": 390,
+      "scrollWidth": 390,
+      "overflowX": false,
+      "scrollHeight": 22400,
+      "displayFont": "fredoka, \"fredoka Fallback\", Fredoka, sans-serif",
+      "displaySize": "50.7px",
+      "bodyBg": "rgb(9, 9, 11)",
+      "bodyFont": "bricolage, \"bricolage Fallback\"",
+      "arsenalCanvases": 1,
+      "imgNaturalW": 1086,
+      "pageErrors": [],
+      "consoleErrors": []
+    },
+    {
+      "viewport": "768x1024",
+      "innerWidth": 768,
+      "scrollWidth": 768,
+      "overflowX": false,
+      "scrollHeight": 17038,
+      "displayFont": "fredoka, \"fredoka Fallback\", Fredoka, sans-serif",
+      "displaySize": "84.48px",
+      "bodyBg": "rgb(9, 9, 11)",
+      "bodyFont": "bricolage, \"bricolage Fallback\"",
+      "arsenalCanvases": 1,
+      "imgNaturalW": 1086,
+      "pageErrors": [],
+      "consoleErrors": []
+    },
+    {
+      "viewport": "1440x900",
+      "innerWidth": 1440,
+      "scrollWidth": 1440,
+      "overflowX": false,
+      "scrollHeight": 15439,
+      "displayFont": "fredoka, \"fredoka Fallback\", Fredoka, sans-serif",
+      "displaySize": "136.8px",
+      "bodyBg": "rgb(9, 9, 11)",
+      "bodyFont": "bricolage, \"bricolage Fallback\"",
+      "arsenalCanvases": 1,
+      "imgNaturalW": 1086,
+      "pageErrors": [],
+      "consoleErrors": []
+    }
+  ],
+  "mobileHeroTouchCheck": {
+    "initialMode": "playground",
+    "initialTouchAction": "none",
+    "canvasPaintedAlphaSample": 580973,
+    "scrollYDuringPlayground": 0,
+    "scrollYAfterExplore": 1000,
+    "toggledMode": "explore",
+    "toggledTouchAction": "pan-y"
+  },
+  "interactions": {
+    "arsenalSingleCanvasAfterSwitch": 1,
+    "arsenalActiveName": "Node.js",
+    "minecraftModalOpened": true,
+    "minecraftModalClosedOnEscape": true,
+    "financialLotOutput": "0.50 Lots",
+    "cvTkjSwitched": true
+  },
+  "reducedMotionCheck": {
+    "noAnimatedCanvas": true,
+    "splitSchematicActivated": true
+  },
+  "errors": []
+}

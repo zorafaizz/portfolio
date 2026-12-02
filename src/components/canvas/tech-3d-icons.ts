@@ -142,7 +142,7 @@ function createPythonSnakeShape(): THREE.Shape {
   return s;
 }
 
-export function buildTechIconGroup(id: string, name: string, fallbackColor = "#C72E36"): Built3DIcon {
+export function buildTechIconGroup(id: string, name: string, fallbackColor = "#10b981"): Built3DIcon {
   const group = new THREE.Group();
   const geometries: THREE.BufferGeometry[] = [];
   const materials: THREE.Material[] = [];
@@ -310,8 +310,8 @@ export function buildTechIconGroup(id: string, name: string, fallbackColor = "#C
 
     const nodeMat = trackMat(
       new THREE.MeshStandardMaterial({
-        color: new THREE.Color("#26282D"),
-        emissive: new THREE.Color("#C72E36"),
+        color: new THREE.Color("#3c873a"),
+        emissive: new THREE.Color("#10b981"),
         emissiveIntensity: 0.22,
         metalness: 0.55,
         roughness: 0.25,
@@ -320,8 +320,8 @@ export function buildTechIconGroup(id: string, name: string, fallbackColor = "#C
 
     const coreMat = trackMat(
       new THREE.MeshStandardMaterial({
-        color: new THREE.Color("#A6AFB9"),
-        metalness: 0.5,
+        color: new THREE.Color("#68a063"),
+        metalness: 0.48,
         roughness: 0.22,
       })
     );

@@ -96,22 +96,22 @@ export function Navbar({ identity: customIdentity }: NavbarProps) {
   const currentLocaleObj = LOCALE_OPTIONS.find((o) => o.code === locale) || LOCALE_OPTIONS[0];
 
   return (
-    <header className="fixed top-0 inset-x-0 z-50 pointer-events-none bg-[#101114]/95 backdrop-blur-md border-b border-[rgba(166,175,185,0.16)]">
+    <header className="fixed top-0 inset-x-0 z-50 pointer-events-none bg-gradient-to-b from-[#09090b]/95 via-[#09090b]/75 to-transparent backdrop-blur-md">
       <nav className="pointer-events-auto max-w-[1440px] mx-auto w-full flex items-center justify-between gap-4 px-4 sm:px-6 lg:px-10 h-16">
         {/* Left: Brand Mark */}
         <button
           onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-          className="flex items-center gap-2.5 text-[#DEDDD5] hover:opacity-85 transition-opacity shrink-0 cursor-pointer"
+          className="flex items-center gap-2.5 text-[#f4f4f5] hover:opacity-85 transition-opacity shrink-0 cursor-pointer"
           aria-label="Back to top"
         >
-          <BrandMark className="w-5 h-5 text-[#DEDDD5]" />
-          <span className="font-sans font-bold tracking-[-0.02em] text-sm">
+          <BrandMark className="w-5 h-5 text-[#f4f4f5]" />
+          <span className="font-display font-bold tracking-tight text-base">
             {identity.shortName || "Faiz"}
           </span>
         </button>
 
         {/* Center: Editorial Section Links */}
-        <div className="hidden md:flex items-center gap-6 lg:gap-7 text-xs font-sans text-[#A6AFB9]">
+        <div className="hidden md:flex items-center gap-6 lg:gap-7 text-xs font-display font-semibold tracking-wide text-zinc-400">
           {[
             { id: "manifesto", label: t.nav.manifesto },
             { id: "arsenal", label: t.nav.arsenal },
@@ -123,14 +123,14 @@ export function Navbar({ identity: customIdentity }: NavbarProps) {
             <button
               key={item.id}
               onClick={() => scrollToSection(item.id)}
-              className="editorial-link hover:text-[#DEDDD5] transition-colors py-1 cursor-pointer"
+              className="editorial-link hover:text-[#10b981] transition-colors py-1 cursor-pointer"
             >
               {item.label}
             </button>
           ))}
           <Link
             href="/review"
-            className="editorial-link text-[#E04D55] hover:text-[#DEDDD5] font-mono text-[11px] transition-colors py-1"
+            className="editorial-link text-violet-400 hover:text-white font-mono text-[11px] transition-colors py-1"
           >
             /review
           </Link>
@@ -139,15 +139,15 @@ export function Navbar({ identity: customIdentity }: NavbarProps) {
         {/* Right: Creature Companion & Controls */}
         <div className="flex items-center gap-2 shrink-0">
           {/* Creature Companion Switcher */}
-          <div className="hidden sm:flex items-center border border-[rgba(166,175,185,0.2)] bg-[#181A1F] p-0.5 font-mono text-[10px] tracking-wider">
+          <div className="hidden sm:flex items-center rounded-full bg-white/[0.06] backdrop-blur-md p-0.5 font-mono text-[10px] tracking-wider">
             {(["dragon", "spider", "off"] as CreatureMode[]).map((m) => (
               <button
                 key={m}
                 onClick={() => cycleCreatureMode(m)}
-                className={`px-2 py-1 transition-colors cursor-pointer ${
+                className={`px-2.5 py-1 rounded-full transition-colors cursor-pointer ${
                   creatureMode === m
-                    ? "bg-[#C72E36] text-[#DEDDD5] font-medium"
-                    : "text-[#A6AFB9] hover:text-[#DEDDD5]"
+                    ? "bg-[#10b981] text-[#09090b] font-bold"
+                    : "text-zinc-300 hover:text-white"
                 }`}
                 title={m === "dragon" ? "Mecha-Dragon IK" : m === "spider" ? "Cyber-Spider IK" : "Off"}
               >
@@ -160,17 +160,17 @@ export function Navbar({ identity: customIdentity }: NavbarProps) {
           <div className="relative" ref={langRef}>
             <button
               onClick={() => setLangMenuOpen((prev) => !prev)}
-              className="flex items-center gap-1.5 min-h-[36px] px-2.5 py-1.5 border border-[rgba(166,175,185,0.2)] bg-[#181A1F] hover:border-[rgba(222,221,213,0.4)] text-[#DEDDD5] font-mono text-[10px] tracking-wider transition-colors cursor-pointer"
+              className="flex items-center gap-1.5 min-h-[36px] px-3 py-1.5 rounded-full bg-white/[0.06] hover:bg-white/[0.12] text-[#f4f4f5] font-mono text-[10px] tracking-wider transition-colors cursor-pointer"
               title={t.nav.language}
               aria-expanded={langMenuOpen}
             >
-              <GlobeMeridianIcon className="w-3 h-3 text-[#A6AFB9]" strokeWidth={1.5} />
+              <GlobeMeridianIcon className="w-3 h-3 text-[#10b981]" strokeWidth={1.5} />
               <span className="font-semibold">{currentLocaleObj.short}</span>
-              <ChevronGlyphIcon className="w-2.5 h-2.5 text-[#A6AFB9]" />
+              <ChevronGlyphIcon className="w-2.5 h-2.5 text-zinc-400" />
             </button>
 
             {langMenuOpen && (
-              <div className="absolute right-0 mt-2 w-44 border border-[rgba(166,175,185,0.22)] bg-[#101114]/95 backdrop-blur-md p-1 shadow-2xl z-50 space-y-0.5 overscroll-contain">
+              <div className="absolute right-0 mt-2 w-44 rounded-2xl bg-[#111113]/95 backdrop-blur-xl p-1.5 shadow-[0_20px_50px_rgba(0,0,0,0.85)] z-50 space-y-0.5 overscroll-contain">
                 {LOCALE_OPTIONS.map((opt) => (
                   <button
                     key={opt.code}
@@ -178,10 +178,10 @@ export function Navbar({ identity: customIdentity }: NavbarProps) {
                       setLocale(opt.code);
                       setLangMenuOpen(false);
                     }}
-                    className={`w-full flex items-center justify-between px-2.5 py-2 text-[11px] font-mono transition-colors cursor-pointer ${
+                    className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-[11px] font-mono transition-colors cursor-pointer ${
                       locale === opt.code
-                        ? "bg-[#DEDDD5] text-[#101114] font-semibold"
-                        : "text-[#A6AFB9] hover:bg-[#26282D] hover:text-[#DEDDD5]"
+                        ? "bg-[#10b981] text-[#09090b] font-bold"
+                        : "text-zinc-300 hover:bg-white/[0.08] hover:text-white"
                     }`}
                   >
                     <span>{opt.label}</span>
@@ -195,17 +195,17 @@ export function Navbar({ identity: customIdentity }: NavbarProps) {
           {/* Replay Intro Button */}
           <button
             onClick={triggerReplayIntro}
-            className="hidden md:flex items-center justify-center p-2 border border-[rgba(166,175,185,0.2)] bg-[#181A1F] hover:bg-[#DEDDD5] hover:text-[#101114] text-[#DEDDD5] transition-colors cursor-pointer"
+            className="hidden md:flex items-center justify-center w-9 h-9 rounded-full bg-white/[0.06] hover:bg-[#8b5cf6] text-[#f4f4f5] transition-colors cursor-pointer"
             title={t.nav.replayIntroShort}
             aria-label={t.nav.replayIntroShort}
           >
-            <ReplayGlyphIcon className="w-3 h-3" strokeWidth={1.5} />
+            <ReplayGlyphIcon className="w-3.5 h-3.5" strokeWidth={1.5} />
           </button>
 
           {/* Mobile Menu Toggle */}
           <button
             onClick={() => setMobileMenuOpen((prev) => !prev)}
-            className="md:hidden min-h-[40px] min-w-[40px] flex items-center justify-center border border-[rgba(166,175,185,0.22)] bg-[#181A1F] text-[#DEDDD5] transition-colors cursor-pointer"
+            className="md:hidden min-h-[40px] min-w-[40px] rounded-full flex items-center justify-center bg-white/[0.08] text-[#f4f4f5] transition-colors cursor-pointer"
             aria-label={mobileMenuOpen ? "Tutup menu navigasi" : "Buka menu navigasi"}
             aria-expanded={mobileMenuOpen}
           >
@@ -216,8 +216,8 @@ export function Navbar({ identity: customIdentity }: NavbarProps) {
 
       {/* Mobile Dropdown Navigation */}
       {mobileMenuOpen && (
-        <div className="pointer-events-auto md:hidden w-full border-b border-[rgba(166,175,185,0.2)] bg-[#101114]/95 backdrop-blur-md px-5 py-5 shadow-2xl space-y-4 overscroll-contain">
-          <div className="grid grid-cols-2 gap-2 font-sans text-xs">
+        <div className="pointer-events-auto md:hidden w-full bg-[#09090b]/95 backdrop-blur-xl px-5 py-6 shadow-2xl space-y-4 overscroll-contain">
+          <div className="grid grid-cols-2 gap-2.5 font-display text-sm font-semibold">
             {[
               { id: "manifesto", label: t.nav.manifesto },
               { id: "arsenal", label: t.nav.arsenal },
@@ -229,7 +229,7 @@ export function Navbar({ identity: customIdentity }: NavbarProps) {
               <button
                 key={item.id}
                 onClick={() => scrollToSection(item.id)}
-                className="text-left min-h-[44px] px-3 py-2.5 border border-[rgba(166,175,185,0.16)] text-[#DEDDD5] hover:border-[#C72E36] transition-colors cursor-pointer"
+                className="text-left min-h-[44px] px-4 py-2.5 rounded-2xl bg-white/[0.05] hover:bg-[#10b981] hover:text-[#09090b] text-[#f4f4f5] transition-colors cursor-pointer"
               >
                 {item.label}
               </button>
@@ -239,22 +239,22 @@ export function Navbar({ identity: customIdentity }: NavbarProps) {
           <Link
             href="/review"
             onClick={() => setMobileMenuOpen(false)}
-            className="block w-full min-h-[44px] px-3 py-2.5 border border-[#C72E36]/60 text-[#E04D55] font-mono text-xs text-center"
+            className="block w-full min-h-[44px] px-4 py-2.5 rounded-2xl bg-violet-500/15 text-violet-300 font-mono text-xs text-center"
           >
             /review — Visual Review Hub
           </Link>
 
-          <div className="flex items-center justify-between pt-3 border-t border-[rgba(166,175,185,0.14)] font-mono text-[10px]">
-            <span className="text-[#A6AFB9] uppercase tracking-widest">COMPANION</span>
-            <div className="flex gap-1">
+          <div className="flex items-center justify-between pt-2 font-mono text-[10px]">
+            <span className="text-zinc-400 uppercase tracking-widest">COMPANION</span>
+            <div className="flex gap-1.5">
               {(["dragon", "spider", "off"] as CreatureMode[]).map((m) => (
                 <button
                   key={m}
                   onClick={() => cycleCreatureMode(m)}
-                  className={`min-h-[36px] px-3 py-1 border cursor-pointer ${
+                  className={`min-h-[36px] px-3 py-1 rounded-full cursor-pointer ${
                     creatureMode === m
-                      ? "border-[#C72E36] bg-[#C72E36] text-[#DEDDD5] font-semibold"
-                      : "border-[rgba(166,175,185,0.2)] text-[#A6AFB9]"
+                      ? "bg-[#10b981] text-[#09090b] font-bold"
+                      : "bg-white/[0.06] text-zinc-300"
                   }`}
                 >
                   {m.toUpperCase()}
@@ -268,9 +268,9 @@ export function Navbar({ identity: customIdentity }: NavbarProps) {
               setMobileMenuOpen(false);
               triggerReplayIntro();
             }}
-            className="w-full min-h-[44px] flex items-center justify-center gap-2 px-3 py-2.5 bg-[#DEDDD5] text-[#101114] font-mono text-xs font-semibold uppercase tracking-wider cursor-pointer"
+            className="w-full min-h-[44px] rounded-full flex items-center justify-center gap-2 px-4 py-2.5 bg-[#f4f4f5] text-[#09090b] font-display text-xs font-bold uppercase tracking-wider cursor-pointer"
           >
-            <ReplayGlyphIcon className="w-3 h-3" strokeWidth={1.5} />
+            <ReplayGlyphIcon className="w-3.5 h-3.5" strokeWidth={1.5} />
             <span>{t.nav.replayIntroShort}</span>
           </button>
         </div>

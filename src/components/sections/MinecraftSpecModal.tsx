@@ -42,21 +42,20 @@ export function MinecraftSpecModal({ isOpen, onClose }: MinecraftSpecModalProps)
       aria-label="Minecraft Server Architecture Inspector"
     >
       <div
-        className="relative w-full max-w-4xl max-h-[90vh] flex flex-col border border-[rgba(166,175,185,0.22)] bg-[#101114] shadow-2xl text-[#DEDDD5] overflow-hidden"
+        className="relative w-full max-w-4xl max-h-[90vh] flex flex-col rounded-3xl bg-[#111113]/95 backdrop-blur-xl shadow-[0_24px_80px_rgba(0,0,0,0.85)] text-zinc-100 overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Modal Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-[rgba(166,175,185,0.16)] bg-[#16181D]">
+        <div className="flex items-center justify-between px-6 py-4 bg-zinc-950/60">
           <div className="flex items-center space-x-3">
-            <VoxelClusterIcon className="w-4 h-4 text-[#E04D55]" strokeWidth={1.5} />
+            <VoxelClusterIcon className="w-4 h-4 text-emerald-400" strokeWidth={1.5} />
             <div>
               <div className="flex items-center space-x-2">
-                <span className="font-semibold text-sm">{t.minecraftModal.title}</span>
-                <span className="text-[10px] font-mono px-1.5 py-0.5 bg-[#C72E36]/15 text-[#E04D55] border border-[#C72E36]/35">
+                <span className="font-display font-bold text-sm">{t.minecraftModal.title}</span>
+                <span className="text-[10px] font-mono px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400">
                   {t.minecraftModal.tpsBadge}
                 </span>
               </div>
-              <p className="font-mono text-[11px] text-[#A6AFB9]">
+              <p className="font-mono text-[11px] text-zinc-400">
                 {t.minecraftModal.subtitle}
               </p>
             </div>
@@ -65,20 +64,19 @@ export function MinecraftSpecModal({ isOpen, onClose }: MinecraftSpecModalProps)
           <button
             onClick={onClose}
             aria-label={t.minecraftModal.closeBtn}
-            className="min-h-[36px] min-w-[36px] flex items-center justify-center border border-[rgba(166,175,185,0.22)] hover:bg-[#DEDDD5] hover:text-[#101114] text-[#DEDDD5] transition-colors cursor-pointer"
+            className="min-h-[36px] min-w-[36px] rounded-full flex items-center justify-center bg-white/[0.08] hover:bg-emerald-500 hover:text-zinc-950 text-zinc-100 transition-colors cursor-pointer"
           >
             <CloseCrossIcon className="w-4 h-4" strokeWidth={1.5} />
           </button>
         </div>
 
-        {/* Tab Navigation */}
-        <div className="flex border-b border-[rgba(166,175,185,0.16)] bg-[#181A1F] px-6 overflow-x-auto text-xs font-mono">
+        <div className="flex bg-zinc-950/35 px-6 overflow-x-auto text-xs font-mono">
           <button
             onClick={() => setActiveTab("vanilla")}
             className={`py-3 px-4 border-b-2 font-medium transition-colors whitespace-nowrap flex items-center space-x-2 cursor-pointer ${
               activeTab === "vanilla"
-                ? "border-[#C72E36] text-[#DEDDD5]"
-                : "border-transparent text-[#A6AFB9] hover:text-[#DEDDD5]"
+                ? "border-emerald-400 text-emerald-400"
+                : "border-transparent text-zinc-400 hover:text-zinc-200"
             }`}
           >
             <RuntimeDieIcon className="w-3.5 h-3.5" strokeWidth={1.5} />
@@ -88,8 +86,8 @@ export function MinecraftSpecModal({ isOpen, onClose }: MinecraftSpecModalProps)
             onClick={() => setActiveTab("smp")}
             className={`py-3 px-4 border-b-2 font-medium transition-colors whitespace-nowrap flex items-center space-x-2 cursor-pointer ${
               activeTab === "smp"
-                ? "border-[#C72E36] text-[#DEDDD5]"
-                : "border-transparent text-[#A6AFB9] hover:text-[#DEDDD5]"
+                ? "border-emerald-400 text-emerald-400"
+                : "border-transparent text-zinc-400 hover:text-zinc-200"
             }`}
           >
             <ShieldLockIcon className="w-3.5 h-3.5" strokeWidth={1.5} />
@@ -99,8 +97,8 @@ export function MinecraftSpecModal({ isOpen, onClose }: MinecraftSpecModalProps)
             onClick={() => setActiveTab("oneblock")}
             className={`py-3 px-4 border-b-2 font-medium transition-colors whitespace-nowrap flex items-center space-x-2 cursor-pointer ${
               activeTab === "oneblock"
-                ? "border-[#C72E36] text-[#DEDDD5]"
-                : "border-transparent text-[#A6AFB9] hover:text-[#DEDDD5]"
+                ? "border-emerald-400 text-emerald-400"
+                : "border-transparent text-zinc-400 hover:text-zinc-200"
             }`}
           >
             <SlidersGlyphIcon className="w-3.5 h-3.5" strokeWidth={1.5} />
@@ -110,8 +108,8 @@ export function MinecraftSpecModal({ isOpen, onClose }: MinecraftSpecModalProps)
             onClick={() => setActiveTab("jvm")}
             className={`py-3 px-4 border-b-2 font-medium transition-colors whitespace-nowrap flex items-center space-x-2 cursor-pointer ${
               activeTab === "jvm"
-                ? "border-[#C72E36] text-[#DEDDD5]"
-                : "border-transparent text-[#A6AFB9] hover:text-[#DEDDD5]"
+                ? "border-emerald-400 text-emerald-400"
+                : "border-transparent text-zinc-400 hover:text-zinc-200"
             }`}
           >
             <ConsolePromptIcon className="w-3.5 h-3.5" strokeWidth={1.5} />
@@ -121,8 +119,8 @@ export function MinecraftSpecModal({ isOpen, onClose }: MinecraftSpecModalProps)
             onClick={() => setActiveTab("plugins")}
             className={`py-3 px-4 border-b-2 font-medium transition-colors whitespace-nowrap flex items-center space-x-2 cursor-pointer ${
               activeTab === "plugins"
-                ? "border-[#C72E36] text-[#DEDDD5]"
-                : "border-transparent text-[#A6AFB9] hover:text-[#DEDDD5]"
+                ? "border-emerald-400 text-emerald-400"
+                : "border-transparent text-zinc-400 hover:text-zinc-200"
             }`}
           >
             <DatabaseStackIcon className="w-3.5 h-3.5" strokeWidth={1.5} />
@@ -136,10 +134,10 @@ export function MinecraftSpecModal({ isOpen, onClose }: MinecraftSpecModalProps)
           {activeTab === "vanilla" && (
             <div className="space-y-6">
               <div className="grid grid-cols-1 md:grid-cols-3 gap-3 font-mono text-xs">
-                <div className="p-3 border border-[rgba(166,175,185,0.16)] bg-[#181A1F]">
-                  <span className="text-[#A6AFB9] block">TICK FREQUENCY</span>
-                  <span className="text-[#E04D55] font-semibold text-lg">20.00 TPS</span>
-                  <span className="text-[#A6AFB9] text-[11px] block mt-1">MSPT: 14.2ms / 50.0ms</span>
+                <div className="p-3.5 rounded-2xl bg-white/[0.04]">
+                  <span className="text-zinc-400 block">TICK FREQUENCY</span>
+                  <span className="text-emerald-400 font-semibold text-lg">20.00 TPS</span>
+                  <span className="text-zinc-400 text-[11px] block mt-1">MSPT: 14.2ms / 50.0ms</span>
                 </div>
                 <div className="p-3 rounded border border-white/[0.08] bg-zinc-900/60">
                   <span className="text-zinc-500 block">FORK ENGINE</span>
@@ -159,30 +157,30 @@ export function MinecraftSpecModal({ isOpen, onClose }: MinecraftSpecModalProps)
                 </h4>
                 <div className="rounded border border-white/[0.08] bg-zinc-950 p-4 font-mono text-xs text-zinc-300 overflow-x-auto space-y-1">
                   <p className="text-zinc-500"># purpur.yml & paper-world-defaults.yml optimizations</p>
-                  <p><span className="text-[#DEDDD5]">entity-activation-range:</span></p>
+                  <p><span className="text-amber-400">entity-activation-range:</span></p>
                   <p>&nbsp;&nbsp;animals: 16</p>
                   <p>&nbsp;&nbsp;monsters: 24</p>
                   <p>&nbsp;&nbsp;misc: 4</p>
                   <p>&nbsp;&nbsp;water: 8</p>
                   <p>&nbsp;&nbsp;tick-inactive-villagers: false</p>
-                  <p><span className="text-[#DEDDD5]">tick-rates:</span></p>
+                  <p><span className="text-amber-400">tick-rates:</span></p>
                   <p>&nbsp;&nbsp;sensor: 4</p>
                   <p>&nbsp;&nbsp;behavior: 4</p>
-                  <p><span className="text-[#E04D55]">redstone-implementation:</span> ALTERNATE_CURRENT</p>
-                  <p><span className="text-[#E04D55]">async-chunks:</span> true</p>
-                  <p><span className="text-[#E04D55]">max-auto-save-chunks-per-tick:</span> 8</p>
+                  <p><span className="text-emerald-400">redstone-implementation:</span> ALTERNATE_CURRENT</p>
+                  <p><span className="text-emerald-400">async-chunks:</span> true</p>
+                  <p><span className="text-emerald-400">max-auto-save-chunks-per-tick:</span> 8</p>
                 </div>
               </div>
 
-              <div className="space-y-2 text-xs text-[#A6AFB9] leading-relaxed">
+              <div className="space-y-2 text-xs text-zinc-400 leading-relaxed">
                 <p className="flex items-start space-x-2">
-                  <VerifiedMarkIcon className="w-4 h-4 text-[#E04D55] flex-shrink-0 mt-0.5" strokeWidth={1.5} />
+                  <VerifiedMarkIcon className="w-4 h-4 text-emerald-400 flex-shrink-0 mt-0.5" strokeWidth={1.5} />
                   <span>
                     <strong>Alternate Current Redstone:</strong> Menggantikan algoritma redstone vanilla yang rekursif dengan komputasi diferensial linier, memangkas lag mesin redstone masif hingga 85%.
                   </span>
                 </p>
                 <p className="flex items-start space-x-2">
-                  <VerifiedMarkIcon className="w-4 h-4 text-[#E04D55] flex-shrink-0 mt-0.5" strokeWidth={1.5} />
+                  <VerifiedMarkIcon className="w-4 h-4 text-emerald-400 flex-shrink-0 mt-0.5" strokeWidth={1.5} />
                   <span>
                     <strong>Despawn Radius Dynamism:</strong> Pembatasan jarak despawn soft (30 blocks) dan hard (56 blocks) saat mob count melebihi ambang batas per-chunk.
                   </span>
@@ -197,32 +195,32 @@ export function MinecraftSpecModal({ isOpen, onClose }: MinecraftSpecModalProps)
               <div>
                 <h4 className="font-semibold text-zinc-100 mb-2">Arsitektur Modul SMP Skala Komunitas:</h4>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div className="p-4 border border-[rgba(166,175,185,0.16)] bg-[#16181D] space-y-2">
-                    <span className="font-mono text-xs text-[#E04D55] font-semibold block">
+                  <div className="p-4 rounded-2xl bg-white/[0.04] space-y-2">
+                    <span className="font-mono text-xs text-emerald-400 font-semibold block">
                       1. SISTEM EKONOMI TERPUSAT
                     </span>
-                    <p className="text-xs text-[#A6AFB9] leading-relaxed">
+                    <p className="text-xs text-zinc-400 leading-relaxed">
                       Integrasi Vault dengan database MariaDB pool. Menyediakan pasar pemain dinamis (ChestShop / QuickShop-Hikari), lelang real-time, dan sistem pajak inflasi terkontrol untuk menjaga kestabilan mata uang game.
                     </p>
                   </div>
-                  <div className="p-4 border border-[rgba(166,175,185,0.16)] bg-[#16181D] space-y-2">
-                    <span className="font-mono text-xs text-[#E04D55] font-semibold block">
+                  <div className="p-4 rounded-2xl bg-white/[0.04] space-y-2">
+                    <span className="font-mono text-xs text-emerald-400 font-semibold block">
                       2. PROTEKSI KLAIM & PERANG WILAYAH
                     </span>
-                    <p className="text-xs text-[#A6AFB9] leading-relaxed">
+                    <p className="text-xs text-zinc-400 leading-relaxed">
                       Konfigurasi Lands / Towny Advanced. Pemain dapat membentuk aliansi bangsa, menetapkan izin sub-area, serta mengaktifkan perang terstruktur dengan perlindungan penuh terhadap griefing di luar jam perang.
                     </p>
                   </div>
-                  <div className="p-4 border border-[rgba(166,175,185,0.16)] bg-[#16181D] space-y-2">
-                    <span className="font-mono text-xs text-[#E04D55] font-semibold block">
+                  <div className="p-4 rounded-2xl bg-white/[0.04] space-y-2">
+                    <span className="font-mono text-xs text-emerald-400 font-semibold block">
                       3. HEURISTIC ANTI-CHEAT (GRIMAC)
                     </span>
-                    <p className="text-xs text-[#A6AFB9] leading-relaxed">
+                    <p className="text-xs text-zinc-400 leading-relaxed">
                       Implementasi Grim AntiCheat versi modern 100% prediksi paket pergerakan client di thread terpisah. Mendeteksi Killaura, Speed, Fly, dan BadPackets dengan nol false-positive pada koneksi latensi tinggi.
                     </p>
                   </div>
-                  <div className="p-4 border border-[rgba(166,175,185,0.16)] bg-[#16181D] space-y-2">
-                    <span className="font-mono text-xs text-[#E04D55] font-semibold block">
+                  <div className="p-4 rounded-2xl bg-white/[0.04] space-y-2">
+                    <span className="font-mono text-xs text-emerald-400 font-semibold block">
                       4. DISCORDSRV TWO-WAY SYNC
                     </span>
                     <p className="text-xs text-zinc-400 leading-relaxed">
@@ -271,20 +269,19 @@ export function MinecraftSpecModal({ isOpen, onClose }: MinecraftSpecModalProps)
                 </div>
               </div>
 
-              <div className="p-4 border border-[rgba(166,175,185,0.16)] bg-[#16181D] font-mono text-xs text-[#A6AFB9] space-y-1">
-                <span className="text-[#E04D55] block mb-1">DeluxeMenus Custom GUI Interaction:</span>
+              <div className="p-4 rounded-2xl bg-white/[0.04] font-mono text-xs text-zinc-400 space-y-1">
+                <span className="text-emerald-400 block mb-1">DeluxeMenus Custom GUI Interaction:</span>
                 <p>• Modular dynamic menus for island upgrades, size expansion, and minion automation.</p>
                 <p>• Conditional requirement checks: [has_permission], [balance &gt; 50000], [blocks_mined &gt; 1000].</p>
               </div>
             </div>
           )}
 
-          {/* TAB 4: JVM AIKAR FLAGS */}
           {activeTab === "jvm" && (
             <div className="space-y-6">
               <div>
-                <h4 className="font-semibold text-[#DEDDD5] mb-2">Java 21 LTS High-Performance JVM Launch String:</h4>
-                <div className="p-4 border border-[rgba(166,175,185,0.16)] bg-[#16181D] font-mono text-xs text-[#E04D55] break-all leading-relaxed">
+                <h4 className="font-semibold text-zinc-100 mb-2">Java 21 LTS High-Performance JVM Launch String:</h4>
+                <div className="p-4 rounded-2xl bg-zinc-950/70 font-mono text-xs text-emerald-400 break-all leading-relaxed">
                   java -Xms12G -Xmx12G -XX:+UseG1GC -XX:+ParallelRefProcEnabled -XX:MaxGCPauseMillis=200 -XX:+UnlockExperimentalVMOptions -XX:+DisableExplicitGC -XX:+AlwaysPreTouch -XX:G1NewSizePercent=30 -XX:G1MaxNewSizePercent=40 -XX:G1ReservePercent=20 -XX:G1HeapWastePercent=5 -XX:G1MixedGCCountTarget=4 -XX:InitiatingHeapOccupancyPercent=15 -XX:G1MixedGCLiveThresholdPercent=90 -XX:G1RSetUpdatingPauseTimePercent=5 -XX:SurvivorRatio=32 -XX:+PerfDisableSharedMem -XX:MaxTenuringThreshold=1 -Dusing.aikars.flags=https://mcflags.emc.gs -Daikars.new.flags=true -jar purpur.jar --nogui
                 </div>
               </div>
@@ -318,31 +315,31 @@ export function MinecraftSpecModal({ isOpen, onClose }: MinecraftSpecModalProps)
                   </thead>
                   <tbody className="divide-y divide-white/[0.06] text-zinc-300">
                     <tr>
-                      <td className="p-3 text-[#E04D55] font-semibold">LuckPerms</td>
+                      <td className="p-3 text-emerald-400 font-semibold">LuckPerms</td>
                       <td className="p-3">Permission Matrix & Role Inheritance</td>
                       <td className="p-3">MariaDB / Redis Sync</td>
                       <td className="p-3">Contextual world & server scopes</td>
                     </tr>
                     <tr>
-                      <td className="p-3 text-[#E04D55] font-semibold">Vault</td>
+                      <td className="p-3 text-emerald-400 font-semibold">Vault</td>
                       <td className="p-3">Central Economy Hooking API</td>
                       <td className="p-3">Memory Cache</td>
                       <td className="p-3">Thread-safe balance reads</td>
                     </tr>
                     <tr>
-                      <td className="p-3 text-[#E04D55] font-semibold">WorldGuard</td>
+                      <td className="p-3 text-emerald-400 font-semibold">WorldGuard</td>
                       <td className="p-3">Flag Isolation & Territory Protection</td>
                       <td className="p-3">SQLite Local</td>
                       <td className="p-3">PVP/Build/Explosion event filters</td>
                     </tr>
                     <tr>
-                      <td className="p-3 text-[#E04D55] font-semibold">DeluxeMenus</td>
+                      <td className="p-3 text-emerald-400 font-semibold">DeluxeMenus</td>
                       <td className="p-3">Interactive GUI & Shop Engine</td>
                       <td className="p-3">YAML Configs</td>
                       <td className="p-3">Asynchronous click handling</td>
                     </tr>
                     <tr>
-                      <td className="p-3 text-[#E04D55] font-semibold">GrimAC</td>
+                      <td className="p-3 text-emerald-400 font-semibold">GrimAC</td>
                       <td className="p-3">Movement Packet Simulation Anti-Cheat</td>
                       <td className="p-3">In-Memory Async</td>
                       <td className="p-3">Sub-tick precision verification</td>
@@ -354,12 +351,11 @@ export function MinecraftSpecModal({ isOpen, onClose }: MinecraftSpecModalProps)
           )}
         </div>
 
-        {/* Modal Footer */}
-        <div className="px-6 py-4 border-t border-[rgba(166,175,185,0.16)] bg-[#16181D] flex items-center justify-between text-xs font-mono text-[#A6AFB9]">
+        <div className="px-6 py-4 bg-zinc-950/60 flex items-center justify-between text-xs font-mono text-zinc-400">
           <span>{t.minecraftModal.statusFooter}</span>
           <button
             onClick={onClose}
-            className="min-h-[40px] px-4 py-1.5 border border-[rgba(166,175,185,0.28)] bg-[#26282D] hover:bg-[#DEDDD5] hover:text-[#101114] text-[#DEDDD5] font-medium transition-colors cursor-pointer"
+            className="min-h-[40px] px-5 py-1.5 rounded-full bg-white/[0.08] hover:bg-emerald-500 hover:text-zinc-950 text-zinc-100 font-medium transition-colors cursor-pointer"
           >
             {t.minecraftModal.closeBtn}
           </button>
