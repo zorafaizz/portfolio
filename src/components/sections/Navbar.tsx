@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { CreatureMode } from "@/components/canvas/CreatureFollower";
 import { PortfolioData, PORTFOLIO_DATA } from "@/lib/portfolio-data";
 import { LOCALE_OPTIONS, useLanguage } from "@/lib/i18n";
+import { isSfxEnabled, playMechanicalTick, toggleSfx } from "@/lib/sfx";
 import { BrandMark } from "@/components/icons/BrandMark";
 import {
   SignalPulseIcon,
@@ -25,6 +26,7 @@ export function Navbar({ identity: customIdentity }: NavbarProps) {
   const router = useRouter();
 
   const [creatureMode, setCreatureMode] = useState<CreatureMode>("dragon");
+  const [sfxEnabled, setSfxEnabled] = useState<boolean>(false);
   const [fps, setFps] = useState<number>(60);
   const [mobileMenuOpen, setMobileMenuOpen] = useState<boolean>(false);
   const [langMenuOpen, setLangMenuOpen] = useState<boolean>(false);
@@ -32,6 +34,7 @@ export function Navbar({ identity: customIdentity }: NavbarProps) {
   const langRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
+    setSfxEnabled(isSfxEnabled());
     if (typeof window !== "undefined") {
       const isTouch = window.matchMedia("(pointer: coarse)").matches;
       const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -39,6 +42,22 @@ export function Navbar({ identity: customIdentity }: NavbarProps) {
         setCreatureMode("off");
       }
     }
+
+    const onCreatureSync = (e: Event) => {
+      const detail = (e as CustomEvent<CreatureMode>).detail;
+      if (detail) setCreatureMode(detail);
+    };
+    const onSfxSync = (e: Event) => {
+      const detail = (e as CustomEvent<{ enabled: boolean }>).detail;
+      if (detail) setSfxEnabled(detail.enabled);
+    };
+
+    window.addEventListener("creature-mode-change", onCreatureSync);
+    window.addEventListener("sfx-state-change", onSfxSync);
+    return () => {
+      window.removeEventListener("creature-mode-change", onCreatureSync);
+      window.removeEventListener("sfx-state-change", onSfxSync);
+    };
   }, []);
 
   // Close language popover on outside click / Escape
@@ -144,6 +163,7 @@ export function Navbar({ identity: customIdentity }: NavbarProps) {
   }, [router]);
 
   const cycleCreatureMode = (targetMode: CreatureMode) => {
+    playMechanicalTick();
     setCreatureMode(targetMode);
     if (typeof window !== "undefined") {
       window.dispatchEvent(
@@ -154,13 +174,28 @@ export function Navbar({ identity: customIdentity }: NavbarProps) {
     }
   };
 
+  const handleToggleSfx = () => {
+    const next = toggleSfx();
+    setSfxEnabled(next);
+  };
+
+  const handleOpenPalette = () => {
+    setMobileMenuOpen(false);
+    playMechanicalTick();
+    if (typeof window !== "undefined") {
+      window.dispatchEvent(new CustomEvent("open-command-palette"));
+    }
+  };
+
   const triggerReplayIntro = () => {
+    playMechanicalTick();
     if (typeof window !== "undefined") {
       window.dispatchEvent(new CustomEvent("replay-portfolio-intro"));
     }
   };
 
   const scrollToSection = (id: string) => {
+    playMechanicalTick();
     setMobileMenuOpen(false);
     window.dispatchEvent(new CustomEvent("portfolio-scroll-to", { detail: `#${id}` }));
   };
@@ -248,11 +283,23 @@ export function Navbar({ identity: customIdentity }: NavbarProps) {
             )}
           </div>
 
+          {/* Compact Command Palette Trigger */}
+          <button
+            type="button"
+            data-testid="navbar-cmd-btn"
+            onClick={handleOpenPalette}
+            className="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full border border-white/[0.08] bg-zinc-900/60 hover:bg-slate-800 hover:border-sky-400/35 text-slate-300 hover:text-sky-300 transition-colors text-[10px] tracking-wide whitespace-nowrap"
+            title="FAIZ.OS Command Palette (⌘K)"
+            aria-label="Open FAIZ.OS Command Palette"
+          >
+            ⌘K
+          </button>
+
           {/* Compact Creature Switcher */}
           <div className="hidden sm:flex items-center rounded-full border border-white/[0.08] bg-zinc-900/60 p-0.5 text-[9.5px] lg:text-[10px]">
             <button
               onClick={() => cycleCreatureMode("dragon")}
-              className={`px-1.5 lg:px-2 py-0.5 rounded-full transition-colors ${
+              className={`px-1.5 py-0.5 rounded-full transition-colors ${
                 creatureMode === "dragon"
                   ? "bg-slate-800 text-sky-300 font-medium"
                   : "text-slate-400 hover:text-slate-200"
@@ -263,7 +310,7 @@ export function Navbar({ identity: customIdentity }: NavbarProps) {
             </button>
             <button
               onClick={() => cycleCreatureMode("spider")}
-              className={`px-1.5 lg:px-2 py-0.5 rounded-full transition-colors ${
+              className={`px-1.5 py-0.5 rounded-full transition-colors ${
                 creatureMode === "spider"
                   ? "bg-slate-800 text-slate-100 font-medium"
                   : "text-slate-400 hover:text-slate-200"
@@ -273,8 +320,19 @@ export function Navbar({ identity: customIdentity }: NavbarProps) {
               SPIDER
             </button>
             <button
+              onClick={() => cycleCreatureMode("overdrive")}
+              className={`px-1.5 py-0.5 rounded-full transition-colors ${
+                creatureMode === "overdrive"
+                  ? "bg-sky-400/20 text-sky-300 font-semibold"
+                  : "text-slate-400 hover:text-sky-300"
+              }`}
+              title="Overdrive: Dual Dragon + Spider IK"
+            >
+              OD
+            </button>
+            <button
               onClick={() => cycleCreatureMode("off")}
-              className={`px-1.5 lg:px-2 py-0.5 rounded-full transition-colors ${
+              className={`px-1.5 py-0.5 rounded-full transition-colors ${
                 creatureMode === "off"
                   ? "bg-zinc-800 text-zinc-300 font-medium"
                   : "text-zinc-500 hover:text-zinc-300"
@@ -284,6 +342,31 @@ export function Navbar({ identity: customIdentity }: NavbarProps) {
               OFF
             </button>
           </div>
+
+          {/* Procedural Web Audio SFX Toggle (Desktop lg+) */}
+          <button
+            type="button"
+            data-testid="navbar-sfx-btn"
+            aria-pressed={sfxEnabled}
+            onClick={handleToggleSfx}
+            className={`hidden lg:inline-flex items-center space-x-1 px-2 py-1 rounded-full border text-[10px] transition-colors whitespace-nowrap ${
+              sfxEnabled
+                ? "border-sky-400/40 bg-sky-400/15 text-sky-300 font-medium"
+                : "border-slate-200/[0.08] bg-slate-900/60 text-slate-400 hover:text-slate-200"
+            }`}
+            title={sfxEnabled ? "Mute procedural SFX" : "Enable procedural Web Audio SFX"}
+            aria-label="Toggle procedural Web Audio SFX"
+          >
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" className="w-3 h-3" aria-hidden="true">
+              <path d="M2.5 6.5h2.5l3-2.5v8l-3-2.5H2.5v-3Z" strokeLinejoin="round" />
+              {sfxEnabled ? (
+                <path d="M10.5 5.5a3.5 3.5 0 0 1 0 5M12.5 4a5.5 5.5 0 0 1 0 8" strokeLinecap="round" />
+              ) : (
+                <path d="M10.5 6l3 4M13.5 6l-3 4" strokeLinecap="round" />
+              )}
+            </svg>
+            <span>SFX</span>
+          </button>
 
           {/* Compact Replay Intro Icon Button */}
           <button
@@ -347,7 +430,7 @@ export function Navbar({ identity: customIdentity }: NavbarProps) {
           <div className="flex items-center justify-between pt-2 border-t border-white/[0.06] text-[10px]">
             <span className="text-zinc-500">IK OVERLAY:</span>
             <div className="flex gap-1">
-              {(["dragon", "spider", "off"] as CreatureMode[]).map((m) => (
+              {(["dragon", "spider", "overdrive", "off"] as CreatureMode[]).map((m) => (
                 <button
                   key={m}
                   onClick={() => cycleCreatureMode(m)}
@@ -357,10 +440,32 @@ export function Navbar({ identity: customIdentity }: NavbarProps) {
                       : "border-slate-200/[0.06] bg-slate-900 text-slate-400"
                   }`}
                 >
-                  {m.toUpperCase()}
+                  {m === "overdrive" ? "OD" : m.toUpperCase()}
                 </button>
               ))}
             </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-2">
+            <button
+              type="button"
+              onClick={handleOpenPalette}
+              className="flex items-center justify-center space-x-1.5 px-3 py-2 rounded-lg border border-slate-200/10 bg-slate-900/70 text-slate-200 hover:text-sky-300 font-medium"
+            >
+              <span>⌘K PALETTE</span>
+            </button>
+            <button
+              type="button"
+              onClick={handleToggleSfx}
+              aria-pressed={sfxEnabled}
+              className={`flex items-center justify-center space-x-1.5 px-3 py-2 rounded-lg border font-medium ${
+                sfxEnabled
+                  ? "border-sky-400/40 bg-sky-400/15 text-sky-300"
+                  : "border-slate-200/10 bg-slate-900/70 text-slate-400"
+              }`}
+            >
+              <span>SFX: {sfxEnabled ? "ON" : "MUTED"}</span>
+            </button>
           </div>
 
           <button

@@ -33,6 +33,16 @@ export function StickyDomains({ domains: customDomains }: StickyDomainsProps) {
       : PORTFOLIO_DATA.domains;
 
   useEffect(() => {
+    const onOpenMinecraftModal = () => {
+      setIsMinecraftModalOpen(true);
+    };
+    window.addEventListener("open-minecraft-modal", onOpenMinecraftModal);
+    return () => {
+      window.removeEventListener("open-minecraft-modal", onOpenMinecraftModal);
+    };
+  }, []);
+
+  useEffect(() => {
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {

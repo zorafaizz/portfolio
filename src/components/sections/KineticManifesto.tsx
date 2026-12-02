@@ -82,8 +82,8 @@ export function KineticManifesto({
         rotateX: 0,
         filter: "blur(0px)",
         color: (_i: number, target: HTMLSpanElement) => {
-          if (target.getAttribute("data-keyword") !== "true") return "#f1f5f9";
-          return target.getAttribute("data-accent") === "chrome" ? "#bae6fd" : "#38bdf8";
+          if (target.getAttribute("data-keyword") !== "true") return "#07090d";
+          return target.getAttribute("data-accent") === "chrome" ? "#334155" : "#0284c7";
         },
       });
       return;
@@ -92,8 +92,8 @@ export function KineticManifesto({
     const ctx = gsap.context(() => {
       // Reveal cleanly as Manifesto enters viewport so landing on #manifesto is immediately legible
       gsap.set(validWords, {
-        color: "#64748b",
-        opacity: 0.42,
+        color: "#94a3b8",
+        opacity: 0.45,
         yPercent: 22,
         rotateX: -28,
         transformOrigin: "50% 100%",
@@ -114,8 +114,8 @@ export function KineticManifesto({
         rotateX: 0,
         yPercent: 0,
         color: (_index: number, target: HTMLSpanElement) => {
-          if (target.getAttribute("data-keyword") !== "true") return "#f1f5f9";
-          return target.getAttribute("data-accent") === "chrome" ? "#bae6fd" : "#38bdf8";
+          if (target.getAttribute("data-keyword") !== "true") return "#07090d";
+          return target.getAttribute("data-accent") === "chrome" ? "#334155" : "#0284c7";
         },
         stagger: 0.035,
         ease: "power2.out",
@@ -133,19 +133,23 @@ export function KineticManifesto({
     <section
       id="manifesto"
       ref={sectionRef}
-      className="relative w-full min-h-[100svh] bg-[#07090d] select-none flex overflow-hidden"
+      data-theme-surface="light"
+      className="relative w-full min-h-[100svh] bg-[#e8eef5] text-[#07090d] border-y border-slate-900/10 select-none flex overflow-hidden"
     >
-      {/* Subtle glacier frost & chrome mist behind manifesto */}
+      {/* Brushed studio chrome & cool ice radial highlight */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_65%_55%_at_30%_50%,rgba(56,189,248,0.07)_0%,rgba(203,213,225,0.04)_45%,transparent_75%)]"
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_68%_58%_at_28%_45%,rgba(2,132,199,0.09)_0%,rgba(255,255,255,0.65)_48%,transparent_78%)]"
       />
       <div className="relative z-10 w-full flex-1 flex flex-col justify-between py-20 sm:py-24 px-6 sm:px-10 lg:px-16">
         {/* Header */}
-      <div className="flex items-center pb-6 border-b border-slate-200/[0.06] font-mono text-xs text-slate-500">
-        <span className="flex items-center space-x-2 text-slate-200 font-medium">
-          <ConsolePromptIcon className="w-3.5 h-3.5 text-sky-400" strokeWidth={1.5} />
+      <div className="flex items-center justify-between pb-6 border-b border-slate-900/10 font-mono text-xs text-slate-500">
+        <span className="flex items-center space-x-2 text-[#07090d] font-medium">
+          <ConsolePromptIcon className="w-3.5 h-3.5 text-sky-600" strokeWidth={1.5} />
           <span>{t.manifesto.headerTag}</span>
+        </span>
+        <span className="hidden sm:inline-block tracking-[0.18em] uppercase text-[10px] text-slate-600">
+          GLACIER // CHROME SURFACE
         </span>
       </div>
 

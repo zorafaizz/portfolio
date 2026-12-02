@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
+import { playWordmarkBlast } from "@/lib/sfx";
 
 interface WordmarkParticle {
   x: number;
@@ -209,6 +210,7 @@ export function InteractiveWordmark() {
       pointer.active = true;
       pointer.blastWaveTime = performance.now();
       pointer.blastX = pt.x;
+      playWordmarkBlast();
 
       if (blasts.length >= 6) blasts.shift();
       blasts.push({
@@ -237,9 +239,79 @@ export function InteractiveWordmark() {
       }
     };
 
+    let dragonBlastCount = 0;
+    const onDragonBreath = (e: Event) => {
+      const detail = (
+        e as CustomEvent<{
+          clientX: number;
+          clientY: number;
+          pointerX?: number;
+          pointerY?: number;
+          dirX: number;
+          dirY: number;
+          strength?: number;
+        }>
+      ).detail;
+      if (!detail || !inViewport) return;
+
+      const rect = canvas.getBoundingClientRect();
+      // Only react if dragon breath origin or pointer is reasonably near/over the wordmark
+      const refX = detail.clientX - rect.left;
+      const refY = detail.clientY - rect.top;
+      const ptrX = (detail.pointerX ?? detail.clientX) - rect.left;
+      const ptrY = (detail.pointerY ?? detail.clientY) - rect.top;
+      const originX =
+        Math.abs(ptrX - width * 0.5) < Math.abs(refX - width * 0.5) ? ptrX : refX;
+      const originY =
+        Math.abs(ptrY - height * 0.5) < Math.abs(refY - height * 0.5) ? ptrY : refY;
+
+      if (
+        originX < -180 ||
+        originX > width + 180 ||
+        originY < -180 ||
+        originY > height + 180
+      ) {
+        return;
+      }
+
+      dragonBlastCount += 1;
+      canvas.setAttribute("data-dragon-blast", String(dragonBlastCount));
+
+      if (blasts.length >= 6) blasts.shift();
+      blasts.push({
+        x: Math.max(0, Math.min(width, originX)),
+        y: Math.max(0, Math.min(height, originY)),
+        radius: 14,
+        maxRadius: Math.max(240, Math.min(width * 0.52, 360)),
+        alpha: 0.92,
+      });
+
+      const blastRadius = 360;
+      const blastRadiusSq = blastRadius * blastRadius;
+      const strength = detail.strength ?? 22;
+      const dirX = detail.dirX ?? 0;
+      const dirY = detail.dirY ?? 0;
+
+      for (let i = 0; i < particles.length; i++) {
+        const p = particles[i];
+        const dx = p.x - originX;
+        const dy = p.y - originY;
+        const dSq = dx * dx + dy * dy;
+        if (dSq < blastRadiusSq && dSq > 0.01) {
+          const d = Math.sqrt(dSq);
+          const norm = 1 - d / blastRadius;
+          const radial = norm * strength * 0.72;
+          p.vx += (dx / d) * radial + dirX * norm * 13 + (Math.random() - 0.5) * 4;
+          p.vy += (dy / d) * radial + dirY * norm * 13 + (Math.random() - 0.5) * 4;
+          p.energy = Math.min(1, p.energy + norm * 1.1);
+        }
+      }
+    };
+
     canvas.addEventListener("pointermove", onPointerMove, { passive: true });
     canvas.addEventListener("pointerleave", onPointerLeave, { passive: true });
     canvas.addEventListener("pointerdown", onPointerDown, { passive: true });
+    window.addEventListener("dragon-breath-impulse", onDragonBreath);
 
     let prevTime = performance.now();
 
@@ -351,6 +423,7 @@ export function InteractiveWordmark() {
       canvas.removeEventListener("pointermove", onPointerMove);
       canvas.removeEventListener("pointerleave", onPointerLeave);
       canvas.removeEventListener("pointerdown", onPointerDown);
+      window.removeEventListener("dragon-breath-impulse", onDragonBreath);
     };
   }, [prefersReducedMotion]);
 

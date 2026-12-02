@@ -10,6 +10,7 @@ import { SmoothScroll } from "@/components/motion/SmoothScroll";
 import { ScrollProgressBeam } from "@/components/motion/ScrollProgressBeam";
 import { AnimeIntroPreloader } from "@/components/motion/AnimeIntroPreloader";
 import { Navbar } from "@/components/sections/Navbar";
+import { CommandPalette } from "@/components/motion/CommandPalette";
 import { CreatureFollower } from "@/components/canvas/CreatureFollower";
 import { LandoRevealHero } from "@/components/canvas/LandoRevealHero";
 import { VelocityMarquee } from "@/components/motion/VelocityMarquee";
@@ -53,6 +54,7 @@ function PortfolioContent({ baseData, assets }: PortfolioShellProps) {
       >
         <AnimeIntroPreloader identity={data.identity} />
         <Navbar identity={data.identity} />
+        <CommandPalette />
         <CreatureFollower />
         <LandoRevealHero identity={data.identity} assets={assets} />
         <VelocityMarquee items={data.marqueeItems} />

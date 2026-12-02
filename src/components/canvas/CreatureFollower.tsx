@@ -1,8 +1,9 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
+import { playDragonRoar, playSpiderZap } from "@/lib/sfx";
 
-export type CreatureMode = "dragon" | "spider" | "off";
+export type CreatureMode = "dragon" | "spider" | "overdrive" | "off";
 
 interface Point2D {
   x: number;
@@ -278,12 +279,30 @@ export function CreatureFollower() {
       lastActivityTime = performance.now();
 
       const activeMode = modeRef.current;
-      if (activeMode === "dragon") {
+      if (activeMode === "dragon" || activeMode === "overdrive") {
         dragonRoarTimer = 0.72;
+        playDragonRoar();
         const head = dragonSpine[0];
         const refNeck = dragonSpine[3];
         const heading = Math.atan2(head.y - refNeck.y, head.x - refNeck.x);
-        // Directional cryo-plasma breath cone (34 particles: frost white, ice cyan, chrome, subtle amber spark)
+        const breathOriginX = head.x + Math.cos(heading) * 32;
+        const breathOriginY = head.y + Math.sin(heading) * 32;
+
+        window.dispatchEvent(
+          new CustomEvent("dragon-breath-impulse", {
+            detail: {
+              clientX: breathOriginX,
+              clientY: breathOriginY,
+              pointerX: e.clientX,
+              pointerY: e.clientY,
+              dirX: Math.cos(heading),
+              dirY: Math.sin(heading),
+              strength: 24,
+            },
+          })
+        );
+
+        // Directional cryo-plasma breath cone (34 particles: frost white, ice cyan, chrome)
         for (let k = 0; k < 34; k++) {
           const spread = (Math.random() - 0.5) * 0.56;
           const spd = 230 + Math.random() * 340;
@@ -296,8 +315,8 @@ export function CreatureFollower() {
               ? [125, 211, 252]
               : [56, 189, 248];
           spawnParticle(
-            head.x + Math.cos(heading) * 32,
-            head.y + Math.sin(heading) * 32,
+            breathOriginX,
+            breathOriginY,
             Math.cos(heading + spread) * spd,
             Math.sin(heading + spread) * spd,
             0.46 + Math.random() * 0.36,
@@ -309,8 +328,8 @@ export function CreatureFollower() {
         }
         if (shockwaves.length < 18) {
           shockwaves.push({
-            x: head.x + Math.cos(heading) * 30,
-            y: head.y + Math.sin(heading) * 30,
+            x: breathOriginX,
+            y: breathOriginY,
             radius: 10,
             maxRadius: 110,
             alpha: 0.95,
@@ -318,7 +337,9 @@ export function CreatureFollower() {
             isViolet: false,
           });
         }
-      } else if (activeMode === "spider") {
+      }
+      if (activeMode === "spider" || activeMode === "overdrive") {
+        playSpiderZap();
         webShot.active = true;
         webShot.targetX = e.clientX;
         webShot.targetY = e.clientY;
@@ -368,6 +389,16 @@ export function CreatureFollower() {
       isVisible = !document.hidden;
     };
     document.addEventListener("visibilitychange", onVisibilityChange);
+
+    let lastScrollY = window.scrollY;
+    let scrollVelY = 0;
+    const onWindowScroll = () => {
+      const currY = window.scrollY;
+      const dy = currY - lastScrollY;
+      lastScrollY = currY;
+      scrollVelY = Math.max(-42, Math.min(42, scrollVelY + dy * 0.25));
+    };
+    window.addEventListener("scroll", onWindowScroll, { passive: true });
 
     let prevTime = performance.now();
 
@@ -437,6 +468,7 @@ export function CreatureFollower() {
 
       const dt = Math.min(Math.max((time - prevTime) / 1000, 0.001), 0.08);
       prevTime = time;
+      scrollVelY *= Math.pow(0.04, dt);
 
       ctx.clearRect(0, 0, width, height);
 
@@ -455,23 +487,35 @@ export function CreatureFollower() {
 
       const idleTime = time - lastActivityTime;
       const effectiveTarget = { ...target };
-      if (!hasPointerActivity || idleTime > 3500) {
+      const spiderTarget = { ...target };
+      if (!hasPointerActivity || idleTime > 4500) {
         const tSec = time * 0.001;
         effectiveTarget.x =
           width * 0.5 + Math.sin(tSec * 0.65) * (width * 0.34) + Math.cos(tSec * 1.4) * 75;
         effectiveTarget.y =
           height * 0.48 + Math.cos(tSec * 0.55) * (height * 0.28) + Math.sin(tSec * 1.2) * 52;
+        spiderTarget.x =
+          width * 0.5 - Math.sin(tSec * 0.55) * (width * 0.28) + Math.cos(tSec * 1.1) * 55;
+        spiderTarget.y =
+          height * 0.52 - Math.cos(tSec * 0.48) * (height * 0.22) + Math.sin(tSec * 0.9) * 40;
+      } else if (idleTime > 650) {
+        // Dragon Idle Orbit Mode around active cursor
+        const orbitBlend = Math.min(1, (idleTime - 650) / 450);
+        const orbitAngle = time * 0.0022;
+        const orbitRadius = 96 * orbitBlend;
+        effectiveTarget.x = target.x + Math.cos(orbitAngle) * orbitRadius;
+        effectiveTarget.y = target.y + Math.sin(orbitAngle) * orbitRadius * 0.72;
       }
 
       // ====================================================
       // MODE 1: APEX ANATOMICAL OBSIDIAN DRAGON v4 (52 SEGMENTS)
       // ====================================================
-      if (currentMode === "dragon") {
+      if (currentMode === "dragon" || currentMode === "overdrive") {
         const headTargetDistX = effectiveTarget.x - dragonSpine[0].x;
         const headTargetDistY = effectiveTarget.y - dragonSpine[0].y;
 
         dragonVel.x += (headTargetDistX * 0.062 - dragonVel.x) * 0.16;
-        dragonVel.y += (headTargetDistY * 0.062 - dragonVel.y) * 0.16;
+        dragonVel.y += (headTargetDistY * 0.062 + scrollVelY * 0.14 - dragonVel.y) * 0.16;
 
         dragonSpine[0].x += dragonVel.x;
         dragonSpine[0].y += dragonVel.y;
@@ -536,7 +580,7 @@ export function CreatureFollower() {
         const flankAng = dragonAngles[18] + Math.PI;
         const flapAmp = 0.28 + Math.min(currentSpeed * 0.015, 0.16);
         const flap = Math.sin(time * 0.0072);
-        const diveFold = Math.min(currentSpeed / 22, 1);
+        const diveFold = Math.min(Math.max(currentSpeed / 22, Math.abs(scrollVelY) / 16), 1);
 
         const toWorldWing = (fwd: number, lat: number, side: number): Point2D => {
           const cosF = Math.cos(wingFwdAng);
@@ -947,12 +991,16 @@ export function CreatureFollower() {
 
         updateBarbel(barbelLeft, worldSnoutL);
         updateBarbel(barbelRight, worldSnoutR);
-      } else if (currentMode === "spider") {
+      }
+
+      if (currentMode === "spider" || currentMode === "overdrive") {
         // ====================================================
         // MODE 2: APEX TACTICAL CYBER-ARACHNID (8-LEG 3-JOINT IK)
         // ====================================================
-        const dx = effectiveTarget.x - spiderPos.x;
-        const dy = effectiveTarget.y - spiderPos.y;
+        const activeSpiderTarget =
+          currentMode === "overdrive" ? spiderTarget : effectiveTarget;
+        const dx = activeSpiderTarget.x - spiderPos.x;
+        const dy = activeSpiderTarget.y - spiderPos.y;
         const dist = Math.hypot(dx, dy);
 
         if (dist > 2) {
@@ -1287,6 +1335,7 @@ export function CreatureFollower() {
       window.removeEventListener("pointermove", onPointerMove);
       window.removeEventListener("touchmove", onTouchMove);
       window.removeEventListener("pointerdown", onPointerDown);
+      window.removeEventListener("scroll", onWindowScroll);
       document.removeEventListener("visibilitychange", onVisibilityChange);
     };
   }, [mode]);

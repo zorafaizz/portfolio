@@ -696,6 +696,36 @@ export function LandoRevealHero({ identity: customIdentity, assets }: LandoRevea
     stampPoint(rect.width * 0.5, rect.height * 0.45, 700, rect.width);
   };
 
+  useEffect(() => {
+    let timers: number[] = [];
+    const onXrayPulse = () => {
+      if (prefersReducedMotion) {
+        setReducedRevealOpen((prev) => !prev);
+        return;
+      }
+      if (window.scrollY > 120) {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+      const container = containerRef.current;
+      if (!container) return;
+      const rect = container.getBoundingClientRect();
+      timers.forEach((id) => window.clearTimeout(id));
+      timers = [0, 1, 2, 3].map((step) =>
+        window.setTimeout(() => {
+          const rx = 0.22 + step * 0.185;
+          const ry = 0.34 + (step % 2 === 0 ? 0.08 : -0.06);
+          stampPoint(rect.width * rx, rect.height * ry, 520, rect.width);
+        }, step * 95)
+      );
+    };
+
+    window.addEventListener("hero-xray-pulse", onXrayPulse);
+    return () => {
+      window.removeEventListener("hero-xray-pulse", onXrayPulse);
+      timers.forEach((id) => window.clearTimeout(id));
+    };
+  }, [prefersReducedMotion]);
+
   const isId = locale === "id";
   const touchClass = heroMode === "playground" ? "touch-none" : "touch-pan-y";
 
