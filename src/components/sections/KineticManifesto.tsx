@@ -17,7 +17,6 @@ export function KineticManifesto({
 }: KineticManifestoProps) {
   const { t } = useLanguage();
   const sectionRef = useRef<HTMLDivElement | null>(null);
-  const containerRef = useRef<HTMLDivElement | null>(null);
   const wordRefs = useRef<(HTMLSpanElement | null)[]>([]);
 
   const paragraphs =
@@ -65,10 +64,8 @@ export function KineticManifesto({
     gsap.registerPlugin(ScrollTrigger);
 
     const section = sectionRef.current;
-    const container = containerRef.current;
     const validWords = wordRefs.current.filter(Boolean) as HTMLSpanElement[];
-
-    if (!section || !container || validWords.length === 0) return;
+    if (!section || validWords.length === 0) return;
 
     const prefersReduced =
       typeof window !== "undefined" &&
@@ -77,45 +74,34 @@ export function KineticManifesto({
     if (prefersReduced) {
       gsap.set(validWords, {
         opacity: 1,
-        yPercent: 0,
-        rotateX: 0,
+        y: 0,
         color: (_i: number, target: HTMLSpanElement) =>
-          target.getAttribute("data-keyword") === "true" ? "#10b981" : "#f3f2ee",
+          target.getAttribute("data-keyword") === "true" ? "#A32027" : "#101114",
       });
       return;
     }
 
     const ctx = gsap.context(() => {
-      // Crisp 3D rotation starting state without muddy blur
+      // Direction A Bone surface contrast scrub without scroll-trapping pin lock
       gsap.set(validWords, {
-        color: "rgba(243, 242, 238, 0.14)",
-        opacity: 1,
-        rotateX: -38,
-        yPercent: 28,
-        transformOrigin: "50% 100%",
-        transformPerspective: 1000,
+        color: "rgba(16, 17, 20, 0.24)",
+        y: 10,
       });
 
-      const tl = gsap.timeline({
-        scrollTrigger: {
-          trigger: section,
-          start: "top top",
-          end: "+=130%",
-          pin: true,
-          scrub: 0.5,
-          anticipatePin: 1,
-        },
-      });
-
-      tl.to(validWords, {
-        rotateX: 0,
-        yPercent: 0,
+      gsap.to(validWords, {
+        y: 0,
         color: (_index: number, target: HTMLSpanElement) => {
           const isKey = target.getAttribute("data-keyword") === "true";
-          return isKey ? "#10b981" : "#f3f2ee";
+          return isKey ? "#A32027" : "#101114";
         },
-        stagger: 0.035,
+        stagger: 0.025,
         ease: "power2.out",
+        scrollTrigger: {
+          trigger: section,
+          start: "top 74%",
+          end: "bottom 65%",
+          scrub: 0.45,
+        },
       });
     }, section);
 
@@ -129,29 +115,25 @@ export function KineticManifesto({
     <section
       id="manifesto"
       ref={sectionRef}
-      className="relative w-full min-h-[100svh] bg-[#050506] select-none flex"
+      className="relative w-full bg-[#DEDDD5] text-[#101114] border-b border-[rgba(16,17,20,0.14)] selection:bg-[#101114] selection:text-[#DEDDD5]"
     >
-      <div className="w-full max-w-7xl mx-auto flex-1 flex flex-col justify-between py-20 sm:py-24 px-5 sm:px-8">
-        {/* Quiet Corner Editorial Header */}
-        <div className="flex items-center justify-between pb-6 font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.28em] text-zinc-500">
-          <span>MANIFESTO</span>
+      <div className="w-full max-w-7xl mx-auto py-20 sm:py-28 px-5 sm:px-8 space-y-12">
+        {/* Editorial Rule Header */}
+        <div className="flex items-center justify-between pb-5 border-b border-[rgba(16,17,20,0.14)] font-mono text-[11px] uppercase tracking-[0.22em] text-[#26282D]">
+          <span>00.5 // MANIFESTO</span>
           <span>
             {t.manifesto.headerRightA} / {t.manifesto.headerRightB}
           </span>
         </div>
 
-        {/* Pinned Scrollytelling Kinetic Display */}
-        <div
-          ref={containerRef}
-          className="my-auto py-8 space-y-8 sm:space-y-10 max-w-6xl"
-          style={{ perspective: "1000px" }}
-        >
+        {/* High-Contrast Satoshi Editorial Spread */}
+        <div className="space-y-8 sm:space-y-10 max-w-5xl">
           {paragraphs.map((paragraph, pIdx) => {
             const words = paragraph.split(" ");
             return (
               <p
                 key={pIdx}
-                className="font-display text-2xl sm:text-4xl md:text-5xl lg:text-[3.35rem] font-bold tracking-[-0.025em] leading-[1.16] select-none"
+                className="font-sans text-[1.5rem] sm:text-3xl md:text-[2.35rem] lg:text-[2.75rem] font-bold tracking-[-0.025em] leading-[1.22]"
               >
                 {words.map((word, wIdx) => {
                   const currentIndex = wordGlobalIndex++;
@@ -163,7 +145,7 @@ export function KineticManifesto({
                         wordRefs.current[currentIndex] = el;
                       }}
                       data-keyword={isKey ? "true" : "false"}
-                      className="inline-block mr-[0.26em] will-change-transform cursor-default"
+                      className="inline-block mr-[0.25em] will-change-transform"
                     >
                       {word}
                     </span>
@@ -172,11 +154,6 @@ export function KineticManifesto({
               </p>
             );
           })}
-        </div>
-
-        <div className="pt-4 flex items-center justify-between font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.26em] text-zinc-500">
-          <span>00 / 05</span>
-          <span>SCROLL ↓</span>
         </div>
       </div>
     </section>

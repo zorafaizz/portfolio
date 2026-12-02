@@ -9,48 +9,77 @@ export function SmoothScroll({ children }: { children: React.ReactNode }) {
   const lenisRef = useRef<Lenis | null>(null);
 
   useEffect(() => {
-    // Register ScrollTrigger plugin
     gsap.registerPlugin(ScrollTrigger);
 
-    const lenis = new Lenis({
-      duration: 1.2,
-      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-      orientation: "vertical",
-      gestureOrientation: "vertical",
-      smoothWheel: true,
-      wheelMultiplier: 1,
-      touchMultiplier: 1.5,
-    });
+    const prefersReducedMotion =
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-    lenisRef.current = lenis;
+    let lenis: Lenis | null = null;
+    let updateTicker: ((time: number) => void) | null = null;
 
-    // Synchronize Lenis scroll with GSAP ScrollTrigger
-    lenis.on("scroll", ScrollTrigger.update);
+    if (!prefersReducedMotion) {
+      lenis = new Lenis({
+        duration: 1.15,
+        easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+        orientation: "vertical",
+        gestureOrientation: "vertical",
+        smoothWheel: true,
+        wheelMultiplier: 1,
+        touchMultiplier: 1.4,
+      });
 
-    const updateTicker = (time: number) => {
-      lenis.raf(time * 1000);
+      lenisRef.current = lenis;
+      lenis.on("scroll", ScrollTrigger.update);
+
+      updateTicker = (time: number) => {
+        lenis?.raf(time * 1000);
+      };
+
+      gsap.ticker.add(updateTicker);
+      gsap.ticker.lagSmoothing(0);
+    }
+
+    const handleScrollTo = (e: Event) => {
+      const target = (e as CustomEvent<string>).detail;
+      if (!target) return;
+      const el = document.querySelector(target) as HTMLElement | null;
+      if (!el) return;
+
+      if (lenis && !prefersReducedMotion) {
+        lenis.scrollTo(el, { duration: 1.05 });
+      } else {
+        el.scrollIntoView({
+          behavior: prefersReducedMotion ? "auto" : "smooth",
+          block: "start",
+        });
+      }
     };
 
-    gsap.ticker.add(updateTicker);
-    gsap.ticker.lagSmoothing(0);
-
-    // Refresh ScrollTrigger once fonts and layout settle
-    const refreshTimer = setTimeout(() => {
+    const handleRefresh = () => {
       ScrollTrigger.sort();
       ScrollTrigger.refresh();
-    }, 300);
+    };
+
+    window.addEventListener("portfolio-scroll-to", handleScrollTo);
+    window.addEventListener("orientationchange", handleRefresh);
+
+    const refreshTimer = setTimeout(handleRefresh, 300);
 
     if (typeof document !== "undefined" && "fonts" in document) {
-      document.fonts.ready.then(() => {
-        ScrollTrigger.sort();
-        ScrollTrigger.refresh();
-      });
+      document.fonts.ready.then(handleRefresh);
     }
 
     return () => {
       clearTimeout(refreshTimer);
-      gsap.ticker.remove(updateTicker);
-      lenis.destroy();
+      window.removeEventListener("portfolio-scroll-to", handleScrollTo);
+      window.removeEventListener("orientationchange", handleRefresh);
+      if (updateTicker) {
+        gsap.ticker.remove(updateTicker);
+      }
+      if (lenis) {
+        lenis.destroy();
+      }
       lenisRef.current = null;
     };
   }, []);

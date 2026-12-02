@@ -69,7 +69,13 @@ export function CreatureFollower() {
     const ctx = canvas.getContext("2d", { alpha: true });
     if (!ctx) return;
 
-    let animFrame: number;
+    // Lifecycle guard: stop RAF & clear canvas completely when CreatureFollower is disabled
+    if (mode === "off") {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      return;
+    }
+
+    let animFrame = 0;
     let width = (canvas.width = window.innerWidth);
     let height = (canvas.height = window.innerHeight);
 
@@ -324,7 +330,7 @@ export function CreatureFollower() {
           ctx.stroke();
 
           // Inner hydraulic line
-          ctx.strokeStyle = "rgba(16, 185, 129, 0.4)";
+          ctx.strokeStyle = "rgba(199, 46, 54, 0.45)";
           ctx.lineWidth = 0.8;
           ctx.beginPath();
           ctx.moveTo(shoulderPos.x, shoulderPos.y);
@@ -332,7 +338,7 @@ export function CreatureFollower() {
           ctx.stroke();
 
           // Joint servo rings
-          ctx.fillStyle = "#10b981";
+          ctx.fillStyle = "#C72E36";
           ctx.beginPath();
           ctx.arc(elbowPos.x, elbowPos.y, 2.2, 0, Math.PI * 2);
           ctx.fill();
@@ -342,7 +348,7 @@ export function CreatureFollower() {
           const talonLength = 11;
           for (const spread of [-0.45, 0, 0.45]) {
             const talonAngle = footAngle + spread;
-            ctx.strokeStyle = "#e4e4e7";
+            ctx.strokeStyle = "#DEDDD5";
             ctx.lineWidth = 1.3;
             ctx.beginPath();
             ctx.moveTo(clawTargetRef.x, clawTargetRef.y);
@@ -412,14 +418,14 @@ export function CreatureFollower() {
           }
           ctx.lineTo(0, isLeft ? 15 : -15);
           ctx.closePath();
-          ctx.fillStyle = "rgba(16, 185, 129, 0.065)";
+          ctx.fillStyle = "rgba(199, 46, 54, 0.08)";
           ctx.fill();
-          ctx.strokeStyle = "rgba(228, 228, 231, 0.3)";
+          ctx.strokeStyle = "rgba(222, 221, 213, 0.32)";
           ctx.lineWidth = 1;
           ctx.stroke();
 
           // 5. Gambar Tulang Rangka Bahu, Siku & Jari
-          ctx.strokeStyle = "rgba(244, 244, 245, 0.75)";
+          ctx.strokeStyle = "rgba(222, 221, 213, 0.78)";
           ctx.lineWidth = 1.8;
           ctx.beginPath();
           ctx.moveTo(0, 0);
@@ -427,7 +433,7 @@ export function CreatureFollower() {
           ctx.lineTo(carpusX, carpusY);
           ctx.stroke();
 
-          ctx.strokeStyle = "rgba(228, 228, 231, 0.5)";
+          ctx.strokeStyle = "rgba(166, 175, 185, 0.55)";
           ctx.lineWidth = 1.2;
           for (let f = 0; f < 5; f++) {
             ctx.beginPath();
@@ -435,13 +441,13 @@ export function CreatureFollower() {
             ctx.lineTo(fingerTips[f].x, fingerTips[f].y);
             ctx.stroke();
 
-            ctx.fillStyle = "#10b981";
+            ctx.fillStyle = "#C72E36";
             ctx.beginPath();
             ctx.arc(fingerTips[f].x, fingerTips[f].y, 1.5, 0, Math.PI * 2);
             ctx.fill();
           }
 
-          ctx.fillStyle = "#10b981";
+          ctx.fillStyle = "#E04D55";
           ctx.beginPath();
           ctx.arc(elbowX, elbowY, 2.5, 0, Math.PI * 2);
           ctx.arc(carpusX, carpusY, 2, 0, Math.PI * 2);
@@ -465,15 +471,15 @@ export function CreatureFollower() {
           ctx.rotate(ang);
 
           // Vertebral ring
-          ctx.strokeStyle = i % 2 === 0 ? "rgba(228, 228, 231, 0.65)" : "rgba(161, 161, 170, 0.4)";
+          ctx.strokeStyle = i % 2 === 0 ? "rgba(222, 221, 213, 0.65)" : "rgba(166, 175, 185, 0.42)";
           ctx.lineWidth = 1.2;
           ctx.beginPath();
           ctx.ellipse(0, 0, segRadius * 0.7, segRadius * 0.45, 0, 0, Math.PI * 2);
           ctx.stroke();
 
           // Lempengan Armor Dorsal di tiap ruas
-          ctx.fillStyle = "#18181b";
-          ctx.strokeStyle = "rgba(228, 228, 231, 0.5)";
+          ctx.fillStyle = "#26282D";
+          ctx.strokeStyle = "rgba(222, 221, 213, 0.5)";
           ctx.lineWidth = 1;
           ctx.beginPath();
           ctx.moveTo(-segRadius * 0.4, 0);
@@ -486,7 +492,7 @@ export function CreatureFollower() {
           // Rusuk melengkung
           if (i >= 3 && i <= 34) {
             const ribWidth = segRadius * 2.3;
-            ctx.strokeStyle = "rgba(255, 255, 255, 0.38)";
+            ctx.strokeStyle = "rgba(222, 221, 213, 0.36)";
             ctx.lineWidth = 1;
             ctx.beginPath();
             ctx.moveTo(-segRadius * 0.25, -ribWidth);
@@ -501,8 +507,8 @@ export function CreatureFollower() {
 
           // Tail glaive blade di ujung ekor
           if (i >= 42) {
-            ctx.fillStyle = "#111113";
-            ctx.strokeStyle = "#10b981";
+            ctx.fillStyle = "#101114";
+            ctx.strokeStyle = "#C72E36";
             ctx.lineWidth = 1.4;
             ctx.beginPath();
             ctx.moveTo(0, -18);
@@ -523,7 +529,7 @@ export function CreatureFollower() {
         for (let i = 1; i < DRAGON_SEGMENTS; i++) {
           ctx.lineTo(dragonSpine[i].x, dragonSpine[i].y);
         }
-        ctx.strokeStyle = "rgba(16, 185, 129, 0.55)";
+        ctx.strokeStyle = "rgba(199, 46, 54, 0.58)";
         ctx.lineWidth = 1.6;
         ctx.stroke();
 
@@ -545,9 +551,9 @@ export function CreatureFollower() {
         ctx.lineTo(16, 10);
         ctx.lineTo(-4, 7);
         ctx.closePath();
-        ctx.fillStyle = "#111113";
+        ctx.fillStyle = "#101114";
         ctx.fill();
-        ctx.strokeStyle = "rgba(228, 228, 231, 0.6)";
+        ctx.strokeStyle = "rgba(222, 221, 213, 0.62)";
         ctx.lineWidth = 1.2;
         ctx.stroke();
         ctx.restore();
@@ -567,20 +573,20 @@ export function CreatureFollower() {
         ctx.lineTo(-14, 18);
         ctx.lineTo(14, 10);
         ctx.closePath();
-        ctx.fillStyle = "#111113";
+        ctx.fillStyle = "#101114";
         ctx.fill();
-        ctx.strokeStyle = "#e4e4e7";
+        ctx.strokeStyle = "#DEDDD5";
         ctx.lineWidth = 1.5;
         ctx.stroke();
 
-        // Dual emerald sensor optics
-        ctx.fillStyle = "#10b981";
+        // Dual crimson sensor optics
+        ctx.fillStyle = "#E04D55";
         ctx.beginPath();
         ctx.arc(8, -5, 2.2, 0, Math.PI * 2);
         ctx.arc(8, 5, 2.2, 0, Math.PI * 2);
         ctx.fill();
 
-        ctx.strokeStyle = "rgba(16, 185, 129, 0.4)";
+        ctx.strokeStyle = "rgba(199, 46, 54, 0.48)";
         ctx.lineWidth = 0.8;
         ctx.beginPath();
         ctx.moveTo(8, -12);
@@ -620,7 +626,7 @@ export function CreatureFollower() {
           for (let b = 1; b < nodes.length; b++) {
             ctx.lineTo(nodes[b].x, nodes[b].y);
           }
-          ctx.strokeStyle = "rgba(16, 185, 129, 0.55)";
+          ctx.strokeStyle = "rgba(199, 46, 54, 0.55)";
           ctx.lineWidth = 1;
           ctx.stroke();
         };
@@ -658,7 +664,7 @@ export function CreatureFollower() {
             shockwaves.splice(s, 1);
             continue;
           }
-          ctx.strokeStyle = `rgba(16, 185, 129, ${sw.alpha})`;
+          ctx.strokeStyle = `rgba(199, 46, 54, ${sw.alpha})`;
           ctx.lineWidth = 1;
           ctx.beginPath();
           ctx.arc(sw.x, sw.y, sw.radius, 0, Math.PI * 2);
@@ -744,7 +750,7 @@ export function CreatureFollower() {
           );
 
           // Outer Heavy Frame
-          ctx.strokeStyle = "rgba(228, 228, 231, 0.6)";
+          ctx.strokeStyle = "rgba(222, 221, 213, 0.62)";
           ctx.lineWidth = 2.0;
           ctx.beginPath();
           ctx.moveTo(baseWorld.x, baseWorld.y);
@@ -754,7 +760,7 @@ export function CreatureFollower() {
           ctx.stroke();
 
           // Inner Hydraulic Line
-          ctx.strokeStyle = "rgba(16, 185, 129, 0.45)";
+          ctx.strokeStyle = "rgba(199, 46, 54, 0.48)";
           ctx.lineWidth = 0.8;
           ctx.beginPath();
           ctx.moveTo(hipPos.x, hipPos.y);
@@ -763,13 +769,13 @@ export function CreatureFollower() {
           ctx.stroke();
 
           // Joint servo rings
-          ctx.fillStyle = "#10b981";
+          ctx.fillStyle = "#C72E36";
           ctx.beginPath();
           ctx.arc(hipPos.x, hipPos.y, 2, 0, Math.PI * 2);
           ctx.arc(kneeWorld.x, kneeWorld.y, 2.2, 0, Math.PI * 2);
           ctx.fill();
 
-          ctx.fillStyle = "#e4e4e7";
+          ctx.fillStyle = "#DEDDD5";
           ctx.beginPath();
           ctx.arc(leg.currentFoot.x, leg.currentFoot.y, 2.2, 0, Math.PI * 2);
           ctx.fill();
@@ -783,18 +789,18 @@ export function CreatureFollower() {
         // Abdomen dengan Indikator Reaktor di Punggung
         ctx.beginPath();
         ctx.ellipse(-20, 0, 19, 15, 0, 0, Math.PI * 2);
-        ctx.fillStyle = "#111113";
+        ctx.fillStyle = "#101114";
         ctx.fill();
-        ctx.strokeStyle = "rgba(228, 228, 231, 0.65)";
+        ctx.strokeStyle = "rgba(222, 221, 213, 0.65)";
         ctx.lineWidth = 1.5;
         ctx.stroke();
 
         // Glowing Core Reactor
-        ctx.fillStyle = "#10b981";
+        ctx.fillStyle = "#E04D55";
         ctx.beginPath();
         ctx.arc(-20, 0, 4.5, 0, Math.PI * 2);
         ctx.fill();
-        ctx.strokeStyle = "rgba(16, 185, 129, 0.5)";
+        ctx.strokeStyle = "rgba(199, 46, 54, 0.55)";
         ctx.lineWidth = 1;
         ctx.stroke();
 
@@ -806,9 +812,9 @@ export function CreatureFollower() {
         ctx.lineTo(-8, 9);
         ctx.lineTo(8, 10);
         ctx.closePath();
-        ctx.fillStyle = "#18181b";
+        ctx.fillStyle = "#26282D";
         ctx.fill();
-        ctx.strokeStyle = "#e4e4e7";
+        ctx.strokeStyle = "#DEDDD5";
         ctx.lineWidth = 1.4;
         ctx.stroke();
 
@@ -817,7 +823,7 @@ export function CreatureFollower() {
         ctx.save();
         ctx.translate(14, -3);
         ctx.rotate(0.3 + pincerTwitch);
-        ctx.strokeStyle = "rgba(228, 228, 231, 0.8)";
+        ctx.strokeStyle = "rgba(222, 221, 213, 0.82)";
         ctx.lineWidth = 1.2;
         ctx.beginPath();
         ctx.moveTo(0, 0);
@@ -829,7 +835,7 @@ export function CreatureFollower() {
         ctx.save();
         ctx.translate(14, 3);
         ctx.rotate(-0.3 - pincerTwitch);
-        ctx.strokeStyle = "rgba(228, 228, 231, 0.8)";
+        ctx.strokeStyle = "rgba(222, 221, 213, 0.82)";
         ctx.lineWidth = 1.2;
         ctx.beginPath();
         ctx.moveTo(0, 0);
@@ -839,10 +845,10 @@ export function CreatureFollower() {
         ctx.restore();
 
         // Multi-Point Sensor Eyes Array
-        ctx.fillStyle = "#10b981";
+        ctx.fillStyle = "#E04D55";
         ctx.fillRect(8, -5, 2.5, 2.5);
         ctx.fillRect(8, 2.5, 2.5, 2.5);
-        ctx.fillStyle = "#f59e0b";
+        ctx.fillStyle = "#A6AFB9";
         ctx.fillRect(5, -7, 2, 2);
         ctx.fillRect(5, 5, 2, 2);
 
@@ -852,6 +858,9 @@ export function CreatureFollower() {
 
     animFrame = requestAnimationFrame(renderLoop);
 
+    // ====================================================
+    // CLEANUP LIFECYCLE ON MODE CHANGE OR UNMOUNT
+    // ====================================================
     return () => {
       cancelAnimationFrame(animFrame);
       window.removeEventListener("resize", handleResize);
@@ -859,7 +868,7 @@ export function CreatureFollower() {
       window.removeEventListener("touchmove", onTouchMove);
       document.removeEventListener("visibilitychange", onVisibilityChange);
     };
-  }, []);
+  }, [mode]);
 
   return (
     <canvas

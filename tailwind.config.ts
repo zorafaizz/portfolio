@@ -10,25 +10,35 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        background: "#050506",
-        foreground: "#f3f2ee",
-        surface: {
-          DEFAULT: "#0c0c0e",
-          hover: "#141417",
-          elevated: "#18181c",
+        background: "#101114",
+        foreground: "#DEDDD5",
+        graphite: "#101114",
+        gunmetal: "#26282D",
+        bone: "#DEDDD5",
+        crimson: {
+          DEFAULT: "#C72E36",
+          bright: "#E04D55",
+          deep: "#A32027",
         },
-        border: "rgba(243, 242, 238, 0.09)",
-        "border-hover": "rgba(243, 242, 238, 0.22)",
+        titanium: "#A6AFB9",
+        surface: {
+          DEFAULT: "#181A1F",
+          hover: "#26282D",
+          elevated: "#2E3138",
+        },
+        border: "rgba(166, 175, 185, 0.16)",
+        "border-hover": "rgba(222, 221, 213, 0.28)",
         telemetry: {
-          emerald: "#10b981",
-          amber: "#f59e0b",
-          silver: "#e4e4e7",
-          muted: "#8e8e93",
+          crimson: "#C72E36",
+          emerald: "#E04D55",
+          amber: "#DEDDD5",
+          silver: "#DEDDD5",
+          muted: "#A6AFB9",
         },
       },
       fontFamily: {
-        display: ["var(--font-display)", "Syne", "sans-serif"],
-        sans: ["var(--font-sans)", "Space Grotesk", "system-ui", "sans-serif"],
+        display: ["var(--font-sans)", "Satoshi", "system-ui", "sans-serif"],
+        sans: ["var(--font-sans)", "Satoshi", "system-ui", "sans-serif"],
         mono: ["var(--font-mono)", "JetBrains Mono", "monospace"],
       },
       keyframes: {

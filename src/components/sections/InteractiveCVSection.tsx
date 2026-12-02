@@ -42,22 +42,18 @@ export function InteractiveCVSection({ customCv }: InteractiveCVSectionProps) {
       gsap.fromTo(
         sheet,
         {
-          rotateX: 25,
-          scale: 0.9,
-          opacity: 0.5,
-          transformPerspective: 1200,
-          transformOrigin: "50% 0%",
+          y: 28,
+          opacity: 0.75,
         },
         {
-          rotateX: 0,
-          scale: 1,
+          y: 0,
           opacity: 1,
           ease: "power2.out",
           scrollTrigger: {
             trigger: section,
-            start: "top 75%",
-            end: "top 25%",
-            scrub: 0.6,
+            start: "top 80%",
+            end: "top 35%",
+            scrub: 0.45,
           },
         }
       );
@@ -74,51 +70,51 @@ export function InteractiveCVSection({ customCv }: InteractiveCVSectionProps) {
     <section
       id="cv"
       ref={sectionRef}
-      className="relative w-full py-24 sm:py-32 px-5 sm:px-8 max-w-7xl mx-auto"
+      className="relative w-full py-20 sm:py-28 px-5 sm:px-8 max-w-7xl mx-auto text-[#DEDDD5]"
     >
       {/* Editorial Section Header & Controls */}
-      <div className="flex flex-col md:flex-row md:items-end justify-between pb-10 border-b border-white/[0.09] mb-12 gap-6">
+      <div className="flex flex-col md:flex-row md:items-end justify-between pb-8 border-b border-[rgba(166,175,185,0.16)] mb-10 gap-6">
         <div>
-          <span className="font-mono text-[11px] uppercase tracking-[0.28em] text-zinc-500 block mb-3">
-            04 — {t.cv.eyebrow}
+          <span className="font-mono text-[11px] uppercase tracking-[0.22em] text-[#E04D55] block mb-2.5">
+            04 // {t.cv.eyebrow}
           </span>
-          <h2 className="font-display text-4xl sm:text-6xl font-extrabold tracking-[-0.035em] text-[#f3f2ee] uppercase leading-[0.94]">
+          <h2 className="font-sans text-3xl sm:text-5xl font-bold tracking-[-0.03em] text-[#DEDDD5] leading-[1.05]">
             {t.cv.title}
           </h2>
-          <p className="text-zinc-400 text-sm sm:text-base max-w-md mt-3 leading-relaxed font-sans">
+          <p className="text-[#A6AFB9] text-sm sm:text-base max-w-md mt-3 leading-relaxed font-sans">
             {t.cv.description}
           </p>
         </div>
 
-        {/* Live Controls: Monochrome Template Switcher & Print CTA */}
+        {/* Live Controls: Template Switcher & Print CTA */}
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-          <div className="flex items-center border border-white/[0.1] bg-[#050506] p-1 font-mono text-[11px]">
+          <div className="flex items-center border border-[rgba(166,175,185,0.22)] bg-[#181A1F] p-1 font-mono text-[11px]">
             <button
               onClick={() => setTemplate("ats")}
-              className={`px-3 py-1.5 transition-colors ${
+              className={`min-h-[38px] px-3 py-1.5 transition-colors cursor-pointer ${
                 template === "ats"
-                  ? "bg-[#f3f2ee] text-[#050506] font-bold"
-                  : "text-zinc-400 hover:text-[#f3f2ee]"
+                  ? "bg-[#C72E36] text-[#DEDDD5] font-bold"
+                  : "text-[#A6AFB9] hover:text-[#DEDDD5]"
               }`}
             >
               {t.cv.templates.ats}
             </button>
             <button
               onClick={() => setTemplate("silicon")}
-              className={`px-3 py-1.5 transition-colors ${
+              className={`min-h-[38px] px-3 py-1.5 transition-colors cursor-pointer ${
                 template === "silicon"
-                  ? "bg-[#f3f2ee] text-[#050506] font-bold"
-                  : "text-zinc-400 hover:text-[#f3f2ee]"
+                  ? "bg-[#C72E36] text-[#DEDDD5] font-bold"
+                  : "text-[#A6AFB9] hover:text-[#DEDDD5]"
               }`}
             >
               {t.cv.templates.silicon}
             </button>
             <button
               onClick={() => setTemplate("tkj")}
-              className={`px-3 py-1.5 transition-colors ${
+              className={`min-h-[38px] px-3 py-1.5 transition-colors cursor-pointer ${
                 template === "tkj"
-                  ? "bg-[#f3f2ee] text-[#050506] font-bold"
-                  : "text-zinc-400 hover:text-[#f3f2ee]"
+                  ? "bg-[#C72E36] text-[#DEDDD5] font-bold"
+                  : "text-[#A6AFB9] hover:text-[#DEDDD5]"
               }`}
             >
               {t.cv.templates.tkj}
@@ -127,7 +123,7 @@ export function InteractiveCVSection({ customCv }: InteractiveCVSectionProps) {
 
           <button
             onClick={handlePrintPDF}
-            className="flex items-center justify-center gap-2 px-4 py-2.5 bg-[#f3f2ee] hover:bg-white text-[#050506] font-mono text-xs font-semibold uppercase tracking-wider transition-colors"
+            className="flex items-center justify-center gap-2 min-h-[46px] px-5 py-2.5 bg-[#DEDDD5] hover:bg-[#C72E36] text-[#101114] hover:text-[#DEDDD5] font-mono text-xs font-semibold uppercase tracking-wider transition-colors cursor-pointer"
           >
             <PrinterGlyphIcon className="w-3.5 h-3.5" strokeWidth={1.5} />
             <span>{t.cv.printBtn}</span>
@@ -135,17 +131,17 @@ export function InteractiveCVSection({ customCv }: InteractiveCVSectionProps) {
         </div>
       </div>
 
-      {/* 3D Animated CV Sheet Container */}
-      <div className="flex justify-center" style={{ perspective: "1200px" }}>
+      {/* Flat Editorial CV Sheet Container */}
+      <div className="flex justify-center">
         <div
           ref={docSheetRef}
           id="cv-printable-document"
-          className={`w-full max-w-4xl rounded-xl transition-all duration-300 shadow-2xl overflow-hidden will-change-transform ${
+          className={`w-full max-w-4xl transition-colors duration-300 shadow-2xl overflow-hidden ${
             template === "ats"
-              ? "bg-[#fafafa] text-[#09090b] border border-zinc-300"
+              ? "bg-[#DEDDD5] text-[#101114] border border-[rgba(16,17,20,0.22)]"
               : template === "silicon"
-              ? "bg-[#0d0d10] text-[#f4f4f5] border border-white/[0.12]"
-              : "bg-[#090b0e] text-[#f4f4f5] border border-amber-500/30 font-mono"
+              ? "bg-[#16181D] text-[#DEDDD5] border border-[rgba(166,175,185,0.22)]"
+              : "bg-[#101114] text-[#DEDDD5] border border-[#C72E36]/45 font-mono"
           }`}
         >
           {/* ==================================================== */}
@@ -309,33 +305,33 @@ export function InteractiveCVSection({ customCv }: InteractiveCVSectionProps) {
                   <p className="text-zinc-200">{cv.personal.email}</p>
                   <p>{cv.personal.phone}</p>
                   <p>{cv.personal.location}</p>
-                  <p className="text-emerald-400">{cv.personal.github}</p>
+                  <p className="text-[#E04D55]">{cv.personal.github}</p>
                 </div>
               </div>
 
               {/* Summary */}
-              <div className="p-4 rounded-lg border border-white/[0.06] bg-zinc-900/40 text-xs sm:text-sm text-zinc-300 leading-relaxed">
+              <div className="p-4 border border-[rgba(166,175,185,0.16)] bg-[#101114]/70 text-xs sm:text-sm text-[#DEDDD5]/90 leading-relaxed">
                 {cv.personal.summary}
               </div>
 
               {/* Experience */}
               <div className="space-y-4">
-                <div className="flex items-center space-x-2 font-mono text-xs text-zinc-400 pb-2 border-b border-white/[0.06]">
-                  <StackPlanesIcon className="w-3.5 h-3.5 text-emerald-400" strokeWidth={1.5} />
-                  <span className="uppercase font-semibold text-zinc-200">{t.cv.siliconExperience}</span>
+                <div className="flex items-center space-x-2 font-mono text-xs text-[#A6AFB9] pb-2 border-b border-[rgba(166,175,185,0.14)]">
+                  <StackPlanesIcon className="w-3.5 h-3.5 text-[#E04D55]" strokeWidth={1.5} />
+                  <span className="uppercase font-semibold text-[#DEDDD5]">{t.cv.siliconExperience}</span>
                 </div>
                 <div className="space-y-6">
                   {cv.experience.map((exp, idx) => (
-                    <div key={idx} className="p-4 rounded-lg border border-white/[0.06] bg-zinc-950/40 space-y-2">
+                    <div key={idx} className="p-4 border border-[rgba(166,175,185,0.16)] bg-[#101114]/50 space-y-2">
                       <div className="flex flex-col sm:flex-row sm:items-baseline justify-between">
-                        <span className="font-semibold text-zinc-100 text-sm">{exp.role}</span>
-                        <span className="font-mono text-xs text-zinc-400">{exp.period}</span>
+                        <span className="font-semibold text-[#DEDDD5] text-sm">{exp.role}</span>
+                        <span className="font-mono text-xs text-[#A6AFB9]">{exp.period}</span>
                       </div>
-                      <div className="font-mono text-xs text-emerald-400">{exp.organization}</div>
-                      <div className="space-y-1.5 pt-1 text-xs text-zinc-400">
+                      <div className="font-mono text-xs text-[#E04D55]">{exp.organization}</div>
+                      <div className="space-y-1.5 pt-1 text-xs text-[#A6AFB9]">
                         {exp.highlights.map((h, hIdx) => (
                           <div key={hIdx} className="flex items-start space-x-2">
-                            <VerifiedMarkIcon className="w-3.5 h-3.5 text-emerald-500/80 mt-0.5 flex-shrink-0" strokeWidth={1.5} />
+                            <VerifiedMarkIcon className="w-3.5 h-3.5 text-[#E04D55] mt-0.5 flex-shrink-0" strokeWidth={1.5} />
                             <span>{h}</span>
                           </div>
                         ))}
@@ -347,19 +343,19 @@ export function InteractiveCVSection({ customCv }: InteractiveCVSectionProps) {
 
               {/* Projects Grid */}
               <div className="space-y-4">
-                <div className="flex items-center space-x-2 font-mono text-xs text-zinc-400 pb-2 border-b border-white/[0.06]">
-                  <CodeBracketIcon className="w-3.5 h-3.5 text-emerald-400" strokeWidth={1.5} />
-                  <span className="uppercase font-semibold text-zinc-200">{t.cv.siliconProjects}</span>
+                <div className="flex items-center space-x-2 font-mono text-xs text-[#A6AFB9] pb-2 border-b border-[rgba(166,175,185,0.14)]">
+                  <CodeBracketIcon className="w-3.5 h-3.5 text-[#E04D55]" strokeWidth={1.5} />
+                  <span className="uppercase font-semibold text-[#DEDDD5]">{t.cv.siliconProjects}</span>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   {cv.projects.map((proj, idx) => (
-                    <div key={idx} className="p-4 rounded-lg border border-white/[0.06] bg-zinc-900/30 flex flex-col justify-between">
+                    <div key={idx} className="p-4 border border-[rgba(166,175,185,0.16)] bg-[#181A1F] flex flex-col justify-between">
                       <div>
-                        <span className="font-semibold text-zinc-100 text-xs sm:text-sm block">{proj.title}</span>
-                        <span className="font-mono text-[11px] text-zinc-500 block mb-2">{proj.role} // {proj.period}</span>
-                        <p className="text-xs text-zinc-400 leading-relaxed">{proj.summary}</p>
+                        <span className="font-semibold text-[#DEDDD5] text-xs sm:text-sm block">{proj.title}</span>
+                        <span className="font-mono text-[11px] text-[#A6AFB9] block mb-2">{proj.role} // {proj.period}</span>
+                        <p className="text-xs text-[#A6AFB9] leading-relaxed">{proj.summary}</p>
                       </div>
-                      <div className="mt-4 pt-3 border-t border-white/[0.04] font-mono text-[10px] text-emerald-400">
+                      <div className="mt-4 pt-3 border-t border-[rgba(166,175,185,0.12)] font-mono text-[10px] text-[#E04D55]">
                         METRICS: {proj.metrics}
                       </div>
                     </div>
@@ -392,17 +388,17 @@ export function InteractiveCVSection({ customCv }: InteractiveCVSectionProps) {
           {/* TEMPLATE 3: TKJ & SYSTEMS SPEC-SHEET (Technical Spec) */}
           {/* ==================================================== */}
           {template === "tkj" && (
-            <div className="p-8 sm:p-12 space-y-6 font-mono text-xs text-zinc-300 leading-relaxed">
+            <div className="p-8 sm:p-12 space-y-6 font-mono text-xs text-[#DEDDD5] leading-relaxed">
               {/* Telemetry Header */}
-              <div className="p-4 rounded border border-amber-500/30 bg-amber-500/5 space-y-2">
-                <div className="flex items-center justify-between text-amber-400 text-sm font-semibold">
+              <div className="p-4 border border-[#C72E36]/45 bg-[#181A1F] space-y-2">
+                <div className="flex items-center justify-between text-[#E04D55] text-sm font-semibold">
                   <span>SPEC-SHEET // TKJ-SYS-012</span>
                   <span>STATUS: ROOT_VERIFIED</span>
                 </div>
-                <div className="text-zinc-200 text-lg font-bold">
+                <div className="text-[#DEDDD5] text-lg font-bold">
                   {cv.personal.name} // {cv.personal.title}
                 </div>
-                <div className="text-[11px] text-zinc-400 flex flex-wrap gap-4">
+                <div className="text-[11px] text-[#A6AFB9] flex flex-wrap gap-4">
                   <span>HOST: LINUX 6.8.0-GENERIC</span>
                   <span>IP_STACK: DUAL_STACK_V4_V6</span>
                   <span>LOCATION: JAKARTA_ID</span>
@@ -410,25 +406,25 @@ export function InteractiveCVSection({ customCv }: InteractiveCVSectionProps) {
               </div>
 
               {/* Summary Spec */}
-              <div className="border border-white/[0.08] p-4 rounded bg-zinc-950">
-                <span className="text-zinc-500 block text-[10px] mb-1">{t.cv.tkjAbstract}</span>
-                <p className="text-zinc-300 text-xs">{cv.personal.summary}</p>
+              <div className="border border-[rgba(166,175,185,0.18)] p-4 bg-[#16181D]">
+                <span className="text-[#A6AFB9] block text-[10px] mb-1">{t.cv.tkjAbstract}</span>
+                <p className="text-[#DEDDD5] text-xs">{cv.personal.summary}</p>
               </div>
 
               {/* Operational Experience Table */}
-              <div className="border border-white/[0.08] rounded overflow-hidden">
-                <div className="bg-zinc-900 px-4 py-2 border-b border-white/[0.08] text-zinc-400 font-semibold text-[11px]">
+              <div className="border border-[rgba(166,175,185,0.18)] overflow-hidden">
+                <div className="bg-[#26282D] px-4 py-2 border-b border-[rgba(166,175,185,0.18)] text-[#DEDDD5] font-semibold text-[11px]">
                   {t.cv.tkjExperience}
                 </div>
-                <div className="divide-y divide-white/[0.06]">
+                <div className="divide-y divide-[rgba(166,175,185,0.12)]">
                   {cv.experience.map((exp, idx) => (
                     <div key={idx} className="p-4 space-y-1.5">
-                      <div className="flex justify-between items-baseline text-zinc-100 font-bold">
+                      <div className="flex justify-between items-baseline text-[#DEDDD5] font-bold">
                         <span>{exp.role}</span>
-                        <span className="text-zinc-500 text-[10px]">{exp.period}</span>
+                        <span className="text-[#A6AFB9] text-[10px]">{exp.period}</span>
                       </div>
-                      <span className="text-amber-400 text-[11px] block">{exp.organization}</span>
-                      <div className="space-y-1 text-zinc-400 text-[11px] pt-1">
+                      <span className="text-[#E04D55] text-[11px] block">{exp.organization}</span>
+                      <div className="space-y-1 text-[#A6AFB9] text-[11px] pt-1">
                         {exp.highlights.map((h, hIdx) => (
                           <p key={hIdx}>&gt; {h}</p>
                         ))}
@@ -440,15 +436,15 @@ export function InteractiveCVSection({ customCv }: InteractiveCVSectionProps) {
 
               {/* Network & Infrastructure Protocols */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div className="p-4 border border-white/[0.08] rounded bg-zinc-950">
-                  <span className="text-amber-400 font-semibold block mb-2">{t.cv.tkjNetwork}</span>
+                <div className="p-4 border border-[rgba(166,175,185,0.18)] bg-[#16181D]">
+                  <span className="text-[#E04D55] font-semibold block mb-2">{t.cv.tkjNetwork}</span>
                   <p>• WireGuard kernel-accelerated VPN mesh</p>
                   <p>• Unbound recursive DNS-over-HTTPS</p>
                   <p>• MikroTik RouterOS & Cisco VLAN switching</p>
                   <p>• Stateful firewalling: iptables + UFW</p>
                 </div>
-                <div className="p-4 border border-white/[0.08] rounded bg-zinc-950">
-                  <span className="text-emerald-400 font-semibold block mb-2">{t.cv.tkjGame}</span>
+                <div className="p-4 border border-[rgba(166,175,185,0.18)] bg-[#16181D]">
+                  <span className="text-[#DEDDD5] font-semibold block mb-2">{t.cv.tkjGame}</span>
                   <p>• Purpur / Folia 20.00 TPS constant</p>
                   <p>• JVM Aikar G1GC garbage collection flags</p>
                   <p>• MariaDB async connection pooling</p>

@@ -3,24 +3,31 @@
 @tailwind utilities;
 
 :root {
-  --background: #050506;
-  --foreground: #f3f2ee;
-  --surface: #0c0c0e;
-  --surface-hover: #141417;
-  --border: rgba(243, 242, 238, 0.09);
-  --border-hover: rgba(243, 242, 238, 0.22);
+  --background: #101114;
+  --foreground: #DEDDD5;
+  --graphite: #101114;
+  --gunmetal: #26282D;
+  --bone: #DEDDD5;
+  --crimson: #C72E36;
+  --crimson-bright: #E04D55;
+  --crimson-deep: #A32027;
+  --titanium: #A6AFB9;
+  --surface: #181A1F;
+  --surface-hover: #26282D;
+  --border: rgba(166, 175, 185, 0.16);
+  --border-hover: rgba(222, 221, 213, 0.28);
 }
 
 html {
-  background-color: #050506;
-  color: #f3f2ee;
+  background-color: #101114;
+  color: #DEDDD5;
   color-scheme: dark;
   scroll-behavior: auto;
 }
 
 body {
-  background-color: #050506;
-  color: #f3f2ee;
+  background-color: #101114;
+  color: #DEDDD5;
   overflow-x: clip;
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
@@ -56,33 +63,28 @@ html.lenis body {
 }
 
 ::-webkit-scrollbar-track {
-  background: #050506;
+  background: #101114;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #27272a;
+  background: #26282D;
   border-radius: 0px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #52525b;
+  background: #A6AFB9;
 }
 
 /* Custom text selection */
 ::selection {
-  background-color: #f3f2ee;
-  color: #050506;
+  background-color: #DEDDD5;
+  color: #101114;
 }
 
-/* Editorial kinetic typography strokes & motion utilities */
-.text-stroke-bone {
-  color: transparent;
-  -webkit-text-stroke: 1px rgba(243, 242, 238, 0.34);
-}
-
-.text-stroke-bone-strong {
-  color: transparent;
-  -webkit-text-stroke: 1.5px rgba(243, 242, 238, 0.65);
+/* Accessible keyboard focus indicator across Graphite & Bone surfaces */
+:focus-visible {
+  outline: 2px solid #E04D55;
+  outline-offset: 3px;
 }
 
 .editorial-link {
@@ -120,11 +122,16 @@ html.lenis body {
 
 /* Anti-aliasing and precision layout helpers */
 .hairline-border {
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(166, 175, 185, 0.16);
 }
 
 .hairline-border:hover {
-  border-color: rgba(255, 255, 255, 0.18);
+  border-color: rgba(222, 221, 213, 0.32);
+}
+
+.tabular-mono {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
 }
 
 /* Print Isolation Stylesheet for Clean A4 CV PDF Export */

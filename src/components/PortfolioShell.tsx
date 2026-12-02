@@ -11,9 +11,7 @@ import { AnimeIntroPreloader } from "@/components/motion/AnimeIntroPreloader";
 import { Navbar } from "@/components/sections/Navbar";
 import { CreatureFollower } from "@/components/canvas/CreatureFollower";
 import { LandoRevealHero } from "@/components/canvas/LandoRevealHero";
-import { VelocityMarquee } from "@/components/motion/VelocityMarquee";
 import { KineticManifesto } from "@/components/sections/KineticManifesto";
-import { KineticChapterDivider } from "@/components/motion/KineticChapterDivider";
 import { TechArsenalSection } from "@/components/sections/TechArsenalSection";
 import { StickyDomains } from "@/components/sections/StickyDomains";
 import { EngineeringTimeline } from "@/components/sections/EngineeringTimeline";
@@ -46,28 +44,29 @@ function PortfolioContent({ baseData, assets }: PortfolioShellProps) {
   return (
     <SmoothScroll>
       <main
-        className="relative min-h-screen bg-[#050506] text-[#f3f2ee] selection:bg-[#f3f2ee] selection:text-[#050506] overflow-x-clip"
+        className="relative min-h-screen bg-[#101114] text-[#DEDDD5] selection:bg-[#DEDDD5] selection:text-[#101114] overflow-x-clip"
         style={{ "--cms-accent": assets.accentColor } as React.CSSProperties}
       >
         <div className="film-grain" aria-hidden="true" />
         <AnimeIntroPreloader identity={data.identity} />
         <Navbar identity={data.identity} />
         <CreatureFollower />
+        {/* 00. Direction C: Chiaroscuro Stage Hero */}
         <LandoRevealHero identity={data.identity} assets={assets} />
-        <VelocityMarquee items={data.marqueeItems} />
+        {/* 01. Direction A Spread: Warm Bone Manifesto */}
         <KineticManifesto
           paragraphs={data.manifestoParagraphs}
           highlightKeywords={data.highlightKeywords}
         />
-        <KineticChapterDivider chapterKey="arsenal" chapters={data.chapters} />
+        {/* 02. Graphite Turntable: Consolidated Single-WebGL Tech Arsenal */}
         <TechArsenalSection technologies={data.technologies} />
-        <KineticChapterDivider chapterKey="domains" chapters={data.chapters} />
+        {/* 03. Gunmetal Architecture Split: Sticky Domains + Live Tools */}
         <StickyDomains domains={data.domains} />
-        <KineticChapterDivider chapterKey="timeline" chapters={data.chapters} />
+        {/* 04. Warm Bone Ledger: Engineering Timeline */}
         <EngineeringTimeline timeline={data.timeline} />
-        <KineticChapterDivider chapterKey="cv" chapters={data.chapters} />
+        {/* 05. Graphite Dossier: Interactive CV & Print */}
         <InteractiveCVSection customCv={data.cv} />
-        <KineticChapterDivider chapterKey="specs" chapters={data.chapters} />
+        {/* 06. Understated Telemetry Closing Footer */}
         <Footer data={data} />
       </main>
     </SmoothScroll>
