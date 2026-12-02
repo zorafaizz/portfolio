@@ -57,6 +57,16 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Sesi tidak diotorisasi." }, { status: 401 });
   }
 
+  if (process.env.VERCEL) {
+    return NextResponse.json(
+      {
+        error:
+          "Upload file ke disk lokal tidak tersedia di Vercel Serverless (filesystem read-only). Gunakan URL gambar eksternal (HTTPS) melalui pengaturan aset CMS.",
+      },
+      { status: 501 }
+    );
+  }
+
   try {
     const formData = await req.formData();
     const file = formData.get("file") as File | null;

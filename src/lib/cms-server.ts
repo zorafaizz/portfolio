@@ -1,4 +1,5 @@
 import fs from "fs";
+import os from "os";
 import path from "path";
 import crypto from "crypto";
 import { PORTFOLIO_DATA, PortfolioData } from "./portfolio-data";
@@ -28,7 +29,10 @@ export interface SnapshotMeta {
   label: string;
 }
 
-const DATA_DIR = path.join(process.cwd(), "src", "data");
+const IS_VERCEL = Boolean(process.env.VERCEL);
+const DATA_DIR = IS_VERCEL
+  ? path.join(os.tmpdir(), "portfolio-cms-data")
+  : path.join(process.cwd(), "src", "data");
 const STORE_PATH = path.join(DATA_DIR, "cms-store.json");
 const BACKUP_PATH = path.join(DATA_DIR, "cms-store.json.bak");
 const SNAPSHOTS_DIR = path.join(DATA_DIR, "snapshots");
@@ -46,11 +50,15 @@ function hashPassword(password: string, salt: string): string {
 }
 
 function ensureDirectories() {
-  if (!fs.existsSync(DATA_DIR)) {
-    fs.mkdirSync(DATA_DIR, { recursive: true });
-  }
-  if (!fs.existsSync(SNAPSHOTS_DIR)) {
-    fs.mkdirSync(SNAPSHOTS_DIR, { recursive: true });
+  try {
+    if (!fs.existsSync(DATA_DIR)) {
+      fs.mkdirSync(DATA_DIR, { recursive: true });
+    }
+    if (!fs.existsSync(SNAPSHOTS_DIR)) {
+      fs.mkdirSync(SNAPSHOTS_DIR, { recursive: true });
+    }
+  } catch {
+    // Serverless read-only fallback: ignore directory creation errors
   }
 }
 
@@ -128,26 +136,30 @@ export function getCMSStore(): CMSStoreData {
     return parsed;
   } catch (err) {
     // Attempt recovery from backup file
-    if (fs.existsSync(BACKUP_PATH)) {
-      try {
+    try {
+      if (fs.existsSync(BACKUP_PATH)) {
         const bakRaw = fs.readFileSync(BACKUP_PATH, "utf-8");
         const bakParsed = JSON.parse(bakRaw) as CMSStoreData;
-        fs.writeFileSync(STORE_PATH, bakRaw, "utf-8");
+        try {
+          fs.writeFileSync(STORE_PATH, bakRaw, "utf-8");
+        } catch {}
         return bakParsed;
-      } catch {}
-    }
+      }
+    } catch {}
 
     // Attempt recovery from latest snapshot
-    const snapshots = listSnapshots();
-    if (snapshots.length > 0) {
-      try {
+    try {
+      const snapshots = listSnapshots();
+      if (snapshots.length > 0) {
         const latestSnapPath = path.join(SNAPSHOTS_DIR, snapshots[0].filename);
         const snapRaw = fs.readFileSync(latestSnapPath, "utf-8");
         const snapParsed = JSON.parse(snapRaw) as CMSStoreData;
-        fs.writeFileSync(STORE_PATH, snapRaw, "utf-8");
+        try {
+          fs.writeFileSync(STORE_PATH, snapRaw, "utf-8");
+        } catch {}
         return snapParsed;
-      } catch {}
-    }
+      }
+    } catch {}
 
     // Ultimate fallback: Reinitialize clean store
     return initializeStore();
