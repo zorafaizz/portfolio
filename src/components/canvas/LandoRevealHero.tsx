@@ -4,8 +4,7 @@ import React, { useEffect, useRef, useState, useCallback } from "react";
 import Image from "next/image";
 import { ScrambleText } from "@/components/motion/ScrambleText";
 import { PORTFOLIO_DATA, PortfolioData } from "@/lib/portfolio-data";
-import { useLanguage } from "@/lib/i18n";
-import { Terminal, Activity, ArrowDownRight } from "lucide-react";
+import { Terminal, Activity } from "lucide-react";
 
 interface TrailPoint {
   x: number;
@@ -24,7 +23,6 @@ interface LandoRevealHeroProps {
 }
 
 export function LandoRevealHero({ identity: customIdentity, assets }: LandoRevealHeroProps) {
-  const { t } = useLanguage();
   const identity = customIdentity || PORTFOLIO_DATA.identity;
   const heroBgSrc = assets?.heroBg || "/bg.jpg";
   const xRayPortraitSrc = assets?.xRayPortrait || "/tp.png";
@@ -321,7 +319,7 @@ export function LandoRevealHero({ identity: customIdentity, assets }: LandoRevea
   return (
     <div
       ref={containerRef}
-      className="relative w-full min-h-[92vh] flex flex-col justify-between overflow-hidden border-b border-white/[0.08] bg-[#09090b] select-none touch-pan-y"
+      className="relative w-full min-h-[100svh] flex flex-col justify-between overflow-hidden border-b border-white/[0.08] bg-[#09090b] select-none touch-pan-y"
     >
       <div className="absolute inset-0 z-0 pointer-events-none flex items-center justify-center overflow-hidden">
         <div className="absolute inset-0 opacity-20 filter grayscale contrast-125 mix-blend-luminosity">
@@ -402,14 +400,16 @@ export function LandoRevealHero({ identity: customIdentity, assets }: LandoRevea
       </div>
 
       {/* Bottom Bar */}
-      <div className="relative z-10 w-full border-t border-white/[0.08] bg-zinc-950/60 backdrop-blur-sm px-6 py-3.5 max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-xs font-mono text-zinc-500">
-        <div className="flex items-center space-x-2 text-zinc-400">
-          <ArrowDownRight className="w-4 h-4 text-emerald-400" strokeWidth={1.5} />
-          <span className="text-zinc-400">{t.hero.xrayHint}</span>
-        </div>
+      <div className="relative z-10 w-full border-t border-white/[0.06] bg-zinc-950/50 backdrop-blur-sm">
+        <div className="max-w-7xl mx-auto px-6 py-3.5 flex items-center justify-between gap-2 text-[11px] font-mono tracking-[0.2em] uppercase text-zinc-500">
+          <span className="inline-flex items-center gap-2 text-zinc-400">
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400/80" />
+            <span>{identity.handle}</span>
+          </span>
 
-        <div className="flex items-center space-x-3 text-zinc-400 text-[11px]">
-          <span>{identity.location}</span>
+          <div className="flex items-center space-x-3 text-zinc-400">
+            <span>{identity.location}</span>
+          </div>
         </div>
       </div>
 

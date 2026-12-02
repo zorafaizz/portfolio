@@ -133,9 +133,10 @@ export function KineticManifesto({
     <section
       id="manifesto"
       ref={sectionRef}
-      className="relative w-full min-h-screen flex flex-col justify-between py-20 px-6 max-w-7xl mx-auto border-b border-white/[0.08] select-none"
+      className="relative w-full min-h-[100svh] bg-[#09090b] border-b border-white/[0.06] select-none flex"
     >
-      {/* Header */}
+      <div className="w-full max-w-7xl mx-auto flex-1 flex flex-col justify-between py-20 sm:py-24 px-6">
+        {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-6 border-b border-white/[0.06] gap-3 font-mono text-xs text-zinc-500">
         <span className="flex items-center space-x-2 text-zinc-200 font-medium">
           <Terminal className="w-3.5 h-3.5 text-emerald-400" strokeWidth={1.5} />
@@ -182,12 +183,13 @@ export function KineticManifesto({
         })}
       </div>
 
-      <div className="pt-4 border-t border-white/[0.06] flex items-center justify-between font-mono text-[11px] text-zinc-500">
-        <span>{t.manifesto.footerText}</span>
+      <div className="pt-4 border-t border-white/[0.06] flex items-center justify-between font-mono text-[11px] tracking-[0.2em] text-zinc-500">
+        <span>00 // 05</span>
         <span className="flex items-center space-x-1.5 text-emerald-400">
           <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
           <span>SCROLL</span>
         </span>
+      </div>
       </div>
     </section>
   );

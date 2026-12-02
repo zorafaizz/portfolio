@@ -480,7 +480,7 @@ export function AnimeIntroPreloader({ identity: customIdentity }: AnimeIntroPrel
   return (
     <div
       ref={containerRef}
-      className="fixed inset-0 z-50 pointer-events-auto select-none overflow-hidden font-mono bg-[#050507]"
+      className="fixed inset-0 w-full h-[100dvh] min-h-[100svh] z-50 pointer-events-auto select-none overflow-hidden font-mono bg-[#050507]"
     >
       {/* 3D WebGL Particle Dragon Canvas */}
       <canvas
