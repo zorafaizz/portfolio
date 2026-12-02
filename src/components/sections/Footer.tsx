@@ -3,7 +3,14 @@
 import React, { useState } from "react";
 import { PORTFOLIO_DATA, PortfolioData } from "@/lib/portfolio-data";
 import { useLanguage } from "@/lib/i18n";
-import { Terminal, Shield, Copy, Check, Mail, MapPin } from "lucide-react";
+import { BrandMark } from "@/components/icons/BrandMark";
+import {
+  ShieldLockIcon,
+  CopyGlyphIcon,
+  CheckGlyphIcon,
+  MailGlyphIcon,
+  PinGlyphIcon,
+} from "@/components/icons/CustomIcons";
 
 interface FooterProps {
   data?: PortfolioData;
@@ -42,7 +49,7 @@ export function Footer({ data: customData }: FooterProps) {
       <div className="mb-16">
         <div className="flex items-center justify-between pb-4 border-b border-white/[0.08] mb-8">
           <div className="flex items-center space-x-2">
-            <Terminal className="w-4 h-4 text-emerald-400" strokeWidth={1.5} />
+            <BrandMark className="w-4 h-4 text-zinc-200" />
             <span className="text-zinc-200 font-semibold uppercase tracking-wider">
               {t.footer.specTitle}
             </span>
@@ -53,12 +60,12 @@ export function Footer({ data: customData }: FooterProps) {
           >
             {copied ? (
               <>
-                <Check className="w-3.5 h-3.5 text-emerald-400" strokeWidth={1.5} />
+                <CheckGlyphIcon className="w-3.5 h-3.5 text-emerald-400" strokeWidth={1.5} />
                 <span className="text-emerald-400">{t.footer.copiedBtn}</span>
               </>
             ) : (
               <>
-                <Copy className="w-3.5 h-3.5 text-zinc-400" strokeWidth={1.5} />
+                <CopyGlyphIcon className="w-3.5 h-3.5 text-zinc-400" strokeWidth={1.5} />
                 <span>{t.footer.copyBtn}</span>
               </>
             )}
@@ -123,12 +130,12 @@ export function Footer({ data: customData }: FooterProps) {
             href={`mailto:${data.cv.personal.email}`}
             className="flex items-center space-x-1.5 px-3 py-1.5 rounded border border-white/[0.08] bg-zinc-900/60 hover:bg-zinc-800 text-zinc-300 transition-colors"
           >
-            <Mail className="w-3.5 h-3.5 text-zinc-400" strokeWidth={1.5} />
+            <MailGlyphIcon className="w-3.5 h-3.5 text-zinc-400" strokeWidth={1.5} />
             <span>{data.cv.personal.email}</span>
           </a>
 
           <div className="flex items-center space-x-1.5 text-zinc-500 px-2 py-1">
-            <MapPin className="w-3.5 h-3.5 text-zinc-400" strokeWidth={1.5} />
+            <PinGlyphIcon className="w-3.5 h-3.5 text-zinc-400" strokeWidth={1.5} />
             <span>{data.identity.location}</span>
           </div>
         </div>
@@ -137,7 +144,7 @@ export function Footer({ data: customData }: FooterProps) {
       {/* Telemetry Status Bar Bottom */}
       <div className="mt-8 pt-4 border-t border-white/[0.04] flex flex-col sm:flex-row items-center justify-between gap-2 text-[10px] text-zinc-600">
         <div className="flex items-center space-x-2">
-          <Shield className="w-3 h-3 text-emerald-500" strokeWidth={1.5} />
+          <ShieldLockIcon className="w-3 h-3 text-emerald-500" strokeWidth={1.5} />
           <span className="text-zinc-400">{t.footer.integrity}</span>
         </div>
         <div>

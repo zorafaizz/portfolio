@@ -186,29 +186,27 @@ export function KineticChapterDivider({ chapterKey, chapters }: KineticChapterDi
   return (
     <div
       ref={sectionRef}
-      className="relative w-full h-[100dvh] min-h-[100svh] flex flex-col justify-between overflow-hidden bg-[#070709] border-y border-white/[0.06] select-none"
+      className="relative w-full h-[100dvh] min-h-[100svh] flex flex-col justify-between overflow-x-clip bg-[#09090b] select-none"
     >
-      {/* Subtle Obsidian Radial Atmospheric Depth */}
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(255,255,255,0.035)_0%,rgba(9,9,11,0)_68%)]" />
+      {/* Seamless Edge-to-Edge Atmospheric Spotlight */}
+      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,rgba(16,185,129,0.055)_0%,rgba(9,9,11,0)_65%)]" />
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-[#09090b] to-transparent" />
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-[#09090b] to-transparent" />
 
-      {/* Architectural Side Framing Hairlines */}
-      <div className="pointer-events-none absolute inset-y-0 left-4 sm:left-8 lg:left-12 w-px bg-white/[0.04]" />
-      <div className="pointer-events-none absolute inset-y-0 right-4 sm:right-8 lg:right-12 w-px bg-white/[0.04]" />
-
-      {/* Top Minimal Chrome */}
-      <div className="relative z-20 w-full px-6 sm:px-10 lg:px-14 pt-20 sm:pt-24 flex items-center justify-between font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.28em]">
+      {/* Whisper-Quiet Top Edge Markers */}
+      <div className="relative z-20 w-full px-5 sm:px-10 pt-20 sm:pt-24 flex items-center justify-between font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.28em]">
         <span className="text-zinc-500">{chapter.number} / 05</span>
         <span className="text-zinc-400/80">{chapter.tag.replace(/_/g, " ")}</span>
       </div>
 
-      {/* Center Monumental Display Lockup */}
+      {/* Center Monumental Full-Bleed Display Lockup */}
       <div
-        className="relative z-20 my-auto w-full px-4 sm:px-8 lg:px-12 flex flex-col items-center justify-center overflow-hidden"
+        className="relative z-20 my-auto w-full px-3 sm:px-8 flex flex-col items-center justify-center"
         style={{ perspective: "1000px" }}
       >
         <div
           ref={numberRef}
-          className="absolute text-[44vw] sm:text-[34vw] md:text-[26vw] leading-none font-mono font-bold text-white/[0.03] tracking-tighter select-none pointer-events-none will-change-transform"
+          className="absolute text-[56vw] sm:text-[42vw] md:text-[32vw] leading-none font-mono font-bold text-white/[0.025] tracking-tighter select-none pointer-events-none will-change-transform"
         >
           {chapter.number}
         </div>
@@ -219,22 +217,22 @@ export function KineticChapterDivider({ chapterKey, chapters }: KineticChapterDi
         />
 
         <div ref={element1Ref} className="w-full text-center will-change-transform z-10">
-          <span className="block text-[clamp(2.5rem,11vw,9.75rem)] leading-[0.9] font-semibold tracking-[-0.045em] text-zinc-100 uppercase">
+          <span className="block text-[clamp(2.85rem,13vw,12.5rem)] leading-[0.88] font-semibold tracking-[-0.045em] text-zinc-100 uppercase">
             {chapter.titleLeft}
           </span>
         </div>
 
         <div ref={element2Ref} className="w-full text-center will-change-transform z-10 mt-1 sm:mt-2">
-          <span className="block text-[clamp(2.5rem,11vw,9.75rem)] leading-[0.92] font-extralight tracking-[-0.04em] text-zinc-400/90 uppercase">
+          <span className="block text-[clamp(2.85rem,13vw,12.5rem)] leading-[0.9] font-extralight tracking-[-0.04em] text-zinc-400/85 uppercase">
             {chapter.titleRight}
           </span>
         </div>
       </div>
 
-      {/* Bottom Quiet Framing + Scrubbed Progress Hairline */}
-      <div className="relative z-20 w-full px-6 sm:px-10 lg:px-14 pb-8 sm:pb-10 flex items-center justify-between font-mono text-[10px] sm:text-[11px] tracking-[0.24em] text-zinc-600">
+      {/* Whisper-Quiet Bottom Edge Markers + Scrubbed Progress Hairline */}
+      <div className="relative z-20 w-full px-5 sm:px-10 pb-7 sm:pb-10 flex items-center justify-between font-mono text-[10px] sm:text-[11px] tracking-[0.24em] text-zinc-600">
         <span className="text-zinc-500/70">{chapter.kanji}</span>
-        <div className="w-20 sm:w-32 h-px bg-white/[0.1] overflow-hidden relative">
+        <div className="w-20 sm:w-28 h-px bg-white/[0.08] overflow-hidden relative">
           <div
             ref={progressRef}
             className="h-full w-full bg-zinc-200/80 origin-left scale-x-0 will-change-transform"

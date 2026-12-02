@@ -6,11 +6,11 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { PORTFOLIO_DATA, CVData } from "@/lib/portfolio-data";
 import { useLanguage } from "@/lib/i18n";
 import {
-  Printer,
-  CheckCircle2,
-  Layers,
-  Code2,
-} from "lucide-react";
+  PrinterGlyphIcon,
+  VerifiedMarkIcon,
+  StackPlanesIcon,
+  CodeBracketIcon,
+} from "@/components/icons/CustomIcons";
 
 type CVTemplate = "ats" | "silicon" | "tkj";
 
@@ -133,7 +133,7 @@ export function InteractiveCVSection({ customCv }: InteractiveCVSectionProps) {
             onClick={handlePrintPDF}
             className="flex items-center justify-center space-x-2 px-4 py-2 rounded-lg border border-emerald-500/30 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 font-mono text-xs font-semibold transition-all duration-150 shadow-lg"
           >
-            <Printer className="w-3.5 h-3.5" strokeWidth={1.5} />
+            <PrinterGlyphIcon className="w-3.5 h-3.5" strokeWidth={1.5} />
             <span>{t.cv.printBtn}</span>
           </button>
         </div>
@@ -326,7 +326,7 @@ export function InteractiveCVSection({ customCv }: InteractiveCVSectionProps) {
               {/* Experience */}
               <div className="space-y-4">
                 <div className="flex items-center space-x-2 font-mono text-xs text-zinc-400 pb-2 border-b border-white/[0.06]">
-                  <Layers className="w-3.5 h-3.5 text-emerald-400" strokeWidth={1.5} />
+                  <StackPlanesIcon className="w-3.5 h-3.5 text-emerald-400" strokeWidth={1.5} />
                   <span className="uppercase font-semibold text-zinc-200">{t.cv.siliconExperience}</span>
                 </div>
                 <div className="space-y-6">
@@ -340,7 +340,7 @@ export function InteractiveCVSection({ customCv }: InteractiveCVSectionProps) {
                       <div className="space-y-1.5 pt-1 text-xs text-zinc-400">
                         {exp.highlights.map((h, hIdx) => (
                           <div key={hIdx} className="flex items-start space-x-2">
-                            <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500/80 mt-0.5 flex-shrink-0" strokeWidth={1.5} />
+                            <VerifiedMarkIcon className="w-3.5 h-3.5 text-emerald-500/80 mt-0.5 flex-shrink-0" strokeWidth={1.5} />
                             <span>{h}</span>
                           </div>
                         ))}
@@ -353,7 +353,7 @@ export function InteractiveCVSection({ customCv }: InteractiveCVSectionProps) {
               {/* Projects Grid */}
               <div className="space-y-4">
                 <div className="flex items-center space-x-2 font-mono text-xs text-zinc-400 pb-2 border-b border-white/[0.06]">
-                  <Code2 className="w-3.5 h-3.5 text-emerald-400" strokeWidth={1.5} />
+                  <CodeBracketIcon className="w-3.5 h-3.5 text-emerald-400" strokeWidth={1.5} />
                   <span className="uppercase font-semibold text-zinc-200">{t.cv.siliconProjects}</span>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">

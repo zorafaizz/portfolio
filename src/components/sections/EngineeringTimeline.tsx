@@ -6,10 +6,10 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { PORTFOLIO_DATA, TimelineMilestone } from "@/lib/portfolio-data";
 import { useLanguage } from "@/lib/i18n";
 import {
-  GitCommit,
-  CheckCircle2,
-  Activity,
-} from "lucide-react";
+  BranchNodeIcon,
+  VerifiedMarkIcon,
+  SignalPulseIcon,
+} from "@/components/icons/CustomIcons";
 
 interface EngineeringTimelineProps {
   timeline?: TimelineMilestone[];
@@ -98,7 +98,7 @@ export function EngineeringTimeline({ timeline }: EngineeringTimelineProps) {
 
         {/* Telemetry Stat Pill */}
         <div className="font-mono text-xs text-zinc-400 flex items-center space-x-2.5 border border-white/[0.06] px-3 py-2 rounded-lg bg-zinc-900/40 shrink-0">
-          <GitCommit className="w-4 h-4 text-emerald-400" strokeWidth={1.5} />
+          <BranchNodeIcon className="w-4 h-4 text-emerald-400" strokeWidth={1.5} />
           <span>{t.timeline.pill}</span>
         </div>
       </div>
@@ -139,7 +139,7 @@ export function EngineeringTimeline({ timeline }: EngineeringTimelineProps) {
                     <span className="text-emerald-400">{milestone.epoch}</span>
                   </div>
                   <div className="inline-flex items-center space-x-2 text-zinc-500 text-[11px] bg-zinc-900/60 px-2.5 py-1 rounded border border-white/[0.04]">
-                    <Activity className="w-3.5 h-3.5 text-zinc-400" strokeWidth={1.5} />
+                    <SignalPulseIcon className="w-3.5 h-3.5 text-zinc-400" strokeWidth={1.5} />
                     <span>{milestone.category}</span>
                   </div>
                 </div>
@@ -166,7 +166,7 @@ export function EngineeringTimeline({ timeline }: EngineeringTimelineProps) {
                         key={aIdx}
                         className="flex items-start space-x-2 text-xs text-zinc-400 leading-relaxed p-2.5 rounded bg-zinc-950/40 border border-white/[0.04]"
                       >
-                        <CheckCircle2
+                        <VerifiedMarkIcon
                           className="w-3.5 h-3.5 text-emerald-400 mt-0.5 flex-shrink-0"
                           strokeWidth={1.5}
                         />

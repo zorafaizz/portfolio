@@ -6,16 +6,15 @@ import { useLanguage } from "@/lib/i18n";
 import { MinecraftSpecModal } from "@/components/sections/MinecraftSpecModal";
 import { FinancialTerminal } from "@/components/sections/FinancialTerminal";
 import {
-  Layers,
-  Server,
-  Bot,
-  Network,
-  TrendingUp,
-  ExternalLink,
-  CheckCircle2,
-  Cpu,
-  ArrowRight,
-} from "lucide-react";
+  StackPlanesIcon,
+  VoxelClusterIcon,
+  NeuralRouterIcon,
+  WireTunnelIcon,
+  OrderflowIcon,
+  ExternalArrowIcon,
+  VerifiedMarkIcon,
+  ArrowEastIcon,
+} from "@/components/icons/CustomIcons";
 
 interface StickyDomainsProps {
   domains?: DomainItem[];
@@ -62,15 +61,15 @@ export function StickyDomains({ domains: customDomains }: StickyDomainsProps) {
   const getDomainIcon = (id: string) => {
     switch (id) {
       case "minecraft-architecture":
-        return <Server className="w-5 h-5 text-emerald-400" strokeWidth={1.5} />;
+        return <VoxelClusterIcon className="w-5 h-5 text-emerald-400" strokeWidth={1.5} />;
       case "ai-llm-automation":
-        return <Bot className="w-5 h-5 text-amber-400" strokeWidth={1.5} />;
+        return <NeuralRouterIcon className="w-5 h-5 text-amber-400" strokeWidth={1.5} />;
       case "network-infrastructure-tkj":
-        return <Network className="w-5 h-5 text-zinc-200" strokeWidth={1.5} />;
+        return <WireTunnelIcon className="w-5 h-5 text-zinc-200" strokeWidth={1.5} />;
       case "financial-markets-telemetry":
-        return <TrendingUp className="w-5 h-5 text-emerald-400" strokeWidth={1.5} />;
+        return <OrderflowIcon className="w-5 h-5 text-emerald-400" strokeWidth={1.5} />;
       default:
-        return <Layers className="w-5 h-5 text-zinc-400" strokeWidth={1.5} />;
+        return <StackPlanesIcon className="w-5 h-5 text-zinc-400" strokeWidth={1.5} />;
     }
   };
 
@@ -148,9 +147,9 @@ export function StickyDomains({ domains: customDomains }: StickyDomainsProps) {
                   onClick={() => setIsMinecraftModalOpen(true)}
                   className="w-full py-3 px-4 rounded-lg border border-emerald-500/30 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 font-mono text-xs font-medium flex items-center justify-center space-x-2 transition-all duration-150"
                 >
-                  <Server className="w-4 h-4" strokeWidth={1.5} />
+                  <VoxelClusterIcon className="w-4 h-4" strokeWidth={1.5} />
                   <span>{t.domains.openMinecraftModal}</span>
-                  <ExternalLink className="w-3.5 h-3.5" strokeWidth={1.5} />
+                  <ExternalArrowIcon className="w-3.5 h-3.5" strokeWidth={1.5} />
                 </button>
               )}
             </div>
@@ -222,7 +221,7 @@ export function StickyDomains({ domains: customDomains }: StickyDomainsProps) {
                       onClick={() => setIsMinecraftModalOpen(true)}
                       className="w-full py-2.5 px-4 rounded-lg border border-emerald-500/30 bg-emerald-500/10 text-emerald-400 font-mono text-xs flex items-center justify-center space-x-2"
                     >
-                      <Server className="w-4 h-4" strokeWidth={1.5} />
+                      <VoxelClusterIcon className="w-4 h-4" strokeWidth={1.5} />
                       <span>{t.domains.openMinecraftModalMobile}</span>
                     </button>
                   </div>
@@ -238,7 +237,7 @@ export function StickyDomains({ domains: customDomains }: StickyDomainsProps) {
                   >
                     <div>
                       <h4 className="text-lg font-medium text-zinc-100 flex items-center space-x-2">
-                        <ArrowRight className="w-4 h-4 text-emerald-400 flex-shrink-0" strokeWidth={1.5} />
+                        <ArrowEastIcon className="w-4 h-4 text-emerald-400 flex-shrink-0" strokeWidth={1.5} />
                         <span>{sub.title}</span>
                       </h4>
                       <p className="text-xs text-zinc-400 mt-1 leading-relaxed">{sub.description}</p>
@@ -248,7 +247,7 @@ export function StickyDomains({ domains: customDomains }: StickyDomainsProps) {
                     <div className="space-y-1.5 pt-2">
                       {sub.features.map((feat, fIdx) => (
                         <div key={fIdx} className="flex items-start space-x-2 text-xs text-zinc-400 leading-relaxed">
-                          <CheckCircle2 className="w-3.5 h-3.5 text-zinc-500 mt-0.5 flex-shrink-0" strokeWidth={1.5} />
+                          <VerifiedMarkIcon className="w-3.5 h-3.5 text-zinc-500 mt-0.5 flex-shrink-0" strokeWidth={1.5} />
                           <span>{feat}</span>
                         </div>
                       ))}

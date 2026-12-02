@@ -5,7 +5,15 @@ import { useRouter } from "next/navigation";
 import { CreatureMode } from "@/components/canvas/CreatureFollower";
 import { PortfolioData, PORTFOLIO_DATA } from "@/lib/portfolio-data";
 import { LOCALE_OPTIONS, useLanguage } from "@/lib/i18n";
-import { Terminal, Activity, Play, Menu, X, Globe, ChevronDown } from "lucide-react";
+import { BrandMark } from "@/components/icons/BrandMark";
+import {
+  SignalPulseIcon,
+  ReplayGlyphIcon,
+  MenuBarsIcon,
+  CloseCrossIcon,
+  GlobeMeridianIcon,
+  ChevronGlyphIcon,
+} from "@/components/icons/CustomIcons";
 
 interface NavbarProps {
   identity?: PortfolioData["identity"];
@@ -120,7 +128,7 @@ export function Navbar({ identity: customIdentity }: NavbarProps) {
             onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
             className="flex items-center space-x-2 text-zinc-100 hover:text-white transition-colors whitespace-nowrap"
           >
-            <Terminal className="w-3.5 h-3.5 text-emerald-400" strokeWidth={1.5} />
+            <BrandMark className="w-4 h-4 text-zinc-100" />
             <span className="font-semibold tracking-tight">
               {identity.shortName ? `${identity.shortName.toUpperCase()}.SYS` : "FAIZ.SYS"}
             </span>
@@ -163,9 +171,9 @@ export function Navbar({ identity: customIdentity }: NavbarProps) {
               title={t.nav.language}
               aria-expanded={langMenuOpen}
             >
-              <Globe className="w-3 h-3 text-emerald-400" strokeWidth={1.5} />
+              <GlobeMeridianIcon className="w-3 h-3 text-emerald-400" strokeWidth={1.5} />
               <span className="font-semibold">{currentLocaleObj.short}</span>
-              <ChevronDown className="w-2.5 h-2.5 text-zinc-400" />
+              <ChevronGlyphIcon className="w-2.5 h-2.5 text-zinc-400" />
             </button>
 
             {langMenuOpen && (
@@ -235,12 +243,12 @@ export function Navbar({ identity: customIdentity }: NavbarProps) {
             title={t.nav.replayIntroShort}
             aria-label={t.nav.replayIntroShort}
           >
-            <Play className="w-3 h-3 text-emerald-400" strokeWidth={1.5} />
+            <ReplayGlyphIcon className="w-3 h-3 text-emerald-400" strokeWidth={1.5} />
           </button>
 
           {/* FPS Pill (Wide screens only) */}
           <div className="hidden xl:flex items-center space-x-1.5 text-[10px] text-zinc-400 px-2.5 py-1 rounded-full border border-white/[0.06] bg-zinc-900/40 whitespace-nowrap">
-            <Activity className="w-3 h-3 text-emerald-400" strokeWidth={1.5} />
+            <SignalPulseIcon className="w-3 h-3 text-emerald-400" strokeWidth={1.5} />
             <span>
               <strong className="text-zinc-200">{fps}</strong> FPS
             </span>
@@ -253,7 +261,7 @@ export function Navbar({ identity: customIdentity }: NavbarProps) {
             aria-label={mobileMenuOpen ? "Tutup menu navigasi" : "Buka menu navigasi"}
             aria-expanded={mobileMenuOpen}
           >
-            {mobileMenuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
+            {mobileMenuOpen ? <CloseCrossIcon className="w-4 h-4" /> : <MenuBarsIcon className="w-4 h-4" />}
           </button>
         </div>
       </nav>
@@ -306,7 +314,7 @@ export function Navbar({ identity: customIdentity }: NavbarProps) {
             }}
             className="w-full flex items-center justify-center space-x-2 px-3 py-2 rounded-lg border border-emerald-500/30 bg-emerald-500/10 text-emerald-400 font-medium"
           >
-            <Play className="w-3 h-3" strokeWidth={1.5} />
+            <ReplayGlyphIcon className="w-3 h-3" strokeWidth={1.5} />
             <span>{t.nav.replayIntroShort}</span>
           </button>
         </div>

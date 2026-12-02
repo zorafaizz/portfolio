@@ -182,7 +182,7 @@ const UI_STRINGS: Record<Locale, UIStrings> = {
     hero: {
       clearance: "ACCESS",
       xrayTitle: "X-RAY",
-      xrayHint: "Gerakkan kursor atau sentuh buat liat blueprint sistem",
+      xrayHint: "Sentuh atau geser kursor untuk blueprint",
       host: "HOST",
       location: "BASE",
     },
@@ -191,13 +191,13 @@ const UI_STRINGS: Record<Locale, UIStrings> = {
       headerRightA: "TKJ NETWORKING",
       headerRightB: "FULL-STACK BUILDER",
       footerFocus: "FOCUS:",
-      footerText: "Scroll ke bawah buat liat stack & arsitekturnya.",
+      footerText: "00 // 05",
     },
     arsenal: {
       eyebrow: "RUNTIMES & STACK",
       title: "Tech Arsenal",
       description:
-        "Bahasa low-level, backend asinkron, dan JVM tuned yang gue pake sehari-hari.",
+        "Stack utama yang gw pakai harian—dari CLI Rust sampai JVM tuned.",
       primaryLabel: "PRIMARY",
       serverLabel: "SERVER",
       proficiencyLabel: "Proficiency",
@@ -214,9 +214,9 @@ const UI_STRINGS: Record<Locale, UIStrings> = {
     },
     domains: {
       eyebrow: "CORE DOMAINS",
-      title: "Empat Pilar Utama",
+      title: "Core Systems",
       description:
-        "Minecraft 20 TPS, LLM router otonom, jaringan TKJ (WireGuard & DoH), plus quant market telemetry.",
+        "Empat sistem utama yang gw bangun dan jalankan di production.",
       activeFocus: "Active Domain",
       domainCounter: "Domain",
       topologyLabel: "Architecture Stack:",
@@ -243,7 +243,7 @@ const UI_STRINGS: Record<Locale, UIStrings> = {
       jvmTitle: "Command Launch Java 21 LTS Anti-Lag:",
       pluginsTitle: "Matriks Dependensi & Hierarki Plugin Inti:",
       closeBtn: "Tutup Inspektor",
-      statusFooter: "STATUS: UDAH DIAUDIT PAKAI SPARK PROFILER",
+      statusFooter: "STATUS: TERUJI VIA SPARK PROFILER",
     },
     financial: {
       title: "Quantitative Risk & SMC Engine",
@@ -272,7 +272,7 @@ const UI_STRINGS: Record<Locale, UIStrings> = {
       eyebrow: "LAB CHRONOLOGY",
       title: "Engineering Timeline",
       description:
-        "Perjalanan dari lab SMK TKJ sampe server 20 TPS, AI router, dan quant research.",
+        "Jejak proyek dari lab TKJ sampai cluster 20 TPS, AI router, dan quant.",
       pill: "4 Production Epochs",
       findingsLabel: "Key Implementations:",
       stackLabel: "Stack:",
@@ -281,7 +281,7 @@ const UI_STRINGS: Record<Locale, UIStrings> = {
       eyebrow: "CURRICULUM VITAE",
       title: "CV & Kredensial",
       description:
-        "Pilih template CV lalu export langsung ke PDF A4.",
+        "Pilih format CV dan export langsung ke PDF A4.",
       templates: {
         ats: "ATS CLEAN",
         silicon: "SILICON DARK",

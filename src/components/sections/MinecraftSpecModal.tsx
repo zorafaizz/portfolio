@@ -2,7 +2,16 @@
 
 import React, { useState, useEffect } from "react";
 import { useLanguage } from "@/lib/i18n";
-import { X, Server, Cpu, Shield, Database, Terminal, CheckCircle2, Sliders } from "lucide-react";
+import {
+  CloseCrossIcon,
+  VoxelClusterIcon,
+  RuntimeDieIcon,
+  ShieldLockIcon,
+  DatabaseStackIcon,
+  ConsolePromptIcon,
+  VerifiedMarkIcon,
+  SlidersGlyphIcon,
+} from "@/components/icons/CustomIcons";
 
 interface MinecraftSpecModalProps {
   isOpen: boolean;
@@ -39,7 +48,7 @@ export function MinecraftSpecModal({ isOpen, onClose }: MinecraftSpecModalProps)
         {/* Modal Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-white/[0.08] bg-zinc-950/80">
           <div className="flex items-center space-x-3">
-            <Server className="w-4 h-4 text-emerald-400" strokeWidth={1.5} />
+            <VoxelClusterIcon className="w-4 h-4 text-emerald-400" strokeWidth={1.5} />
             <div>
               <div className="flex items-center space-x-2">
                 <span className="font-semibold text-sm">{t.minecraftModal.title}</span>
@@ -57,7 +66,7 @@ export function MinecraftSpecModal({ isOpen, onClose }: MinecraftSpecModalProps)
             onClick={onClose}
             className="p-1.5 rounded-lg border border-white/[0.08] hover:bg-zinc-800 text-zinc-400 hover:text-zinc-100 transition-colors"
           >
-            <X className="w-4 h-4" strokeWidth={1.5} />
+            <CloseCrossIcon className="w-4 h-4" strokeWidth={1.5} />
           </button>
         </div>
 
@@ -71,7 +80,7 @@ export function MinecraftSpecModal({ isOpen, onClose }: MinecraftSpecModalProps)
                 : "border-transparent text-zinc-400 hover:text-zinc-200"
             }`}
           >
-            <Cpu className="w-3.5 h-3.5" strokeWidth={1.5} />
+            <RuntimeDieIcon className="w-3.5 h-3.5" strokeWidth={1.5} />
             <span>{t.minecraftModal.tabs.vanilla}</span>
           </button>
           <button
@@ -82,7 +91,7 @@ export function MinecraftSpecModal({ isOpen, onClose }: MinecraftSpecModalProps)
                 : "border-transparent text-zinc-400 hover:text-zinc-200"
             }`}
           >
-            <Shield className="w-3.5 h-3.5" strokeWidth={1.5} />
+            <ShieldLockIcon className="w-3.5 h-3.5" strokeWidth={1.5} />
             <span>{t.minecraftModal.tabs.smp}</span>
           </button>
           <button
@@ -93,7 +102,7 @@ export function MinecraftSpecModal({ isOpen, onClose }: MinecraftSpecModalProps)
                 : "border-transparent text-zinc-400 hover:text-zinc-200"
             }`}
           >
-            <Sliders className="w-3.5 h-3.5" strokeWidth={1.5} />
+            <SlidersGlyphIcon className="w-3.5 h-3.5" strokeWidth={1.5} />
             <span>{t.minecraftModal.tabs.oneblock}</span>
           </button>
           <button
@@ -104,7 +113,7 @@ export function MinecraftSpecModal({ isOpen, onClose }: MinecraftSpecModalProps)
                 : "border-transparent text-zinc-400 hover:text-zinc-200"
             }`}
           >
-            <Terminal className="w-3.5 h-3.5" strokeWidth={1.5} />
+            <ConsolePromptIcon className="w-3.5 h-3.5" strokeWidth={1.5} />
             <span>{t.minecraftModal.tabs.jvm}</span>
           </button>
           <button
@@ -115,7 +124,7 @@ export function MinecraftSpecModal({ isOpen, onClose }: MinecraftSpecModalProps)
                 : "border-transparent text-zinc-400 hover:text-zinc-200"
             }`}
           >
-            <Database className="w-3.5 h-3.5" strokeWidth={1.5} />
+            <DatabaseStackIcon className="w-3.5 h-3.5" strokeWidth={1.5} />
             <span>{t.minecraftModal.tabs.plugins}</span>
           </button>
         </div>
@@ -166,13 +175,13 @@ export function MinecraftSpecModal({ isOpen, onClose }: MinecraftSpecModalProps)
 
               <div className="space-y-2 text-xs text-zinc-400 leading-relaxed">
                 <p className="flex items-start space-x-2">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-400 flex-shrink-0 mt-0.5" strokeWidth={1.5} />
+                  <VerifiedMarkIcon className="w-4 h-4 text-emerald-400 flex-shrink-0 mt-0.5" strokeWidth={1.5} />
                   <span>
                     <strong>Alternate Current Redstone:</strong> Menggantikan algoritma redstone vanilla yang rekursif dengan komputasi diferensial linier, memangkas lag mesin redstone masif hingga 85%.
                   </span>
                 </p>
                 <p className="flex items-start space-x-2">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-400 flex-shrink-0 mt-0.5" strokeWidth={1.5} />
+                  <VerifiedMarkIcon className="w-4 h-4 text-emerald-400 flex-shrink-0 mt-0.5" strokeWidth={1.5} />
                   <span>
                     <strong>Despawn Radius Dynamism:</strong> Pembatasan jarak despawn soft (30 blocks) dan hard (56 blocks) saat mob count melebihi ambang batas per-chunk.
                   </span>

@@ -4,7 +4,7 @@ import React from "react";
 import { PORTFOLIO_DATA, TechItem } from "@/lib/portfolio-data";
 import { useLanguage } from "@/lib/i18n";
 import { Icon3DCard } from "@/components/canvas/Icon3DCard";
-import { Cpu, Zap, Layers } from "lucide-react";
+import { RuntimeDieIcon, SignalPulseIcon, StackPlanesIcon } from "@/components/icons/CustomIcons";
 
 interface TechArsenalSectionProps {
   technologies?: TechItem[];
@@ -41,11 +41,11 @@ export function TechArsenalSection({ technologies }: TechArsenalSectionProps) {
         {/* Status Quick Spec */}
         <div className="font-mono text-xs text-zinc-400 flex flex-wrap gap-4 border border-white/[0.06] px-3 py-2 rounded-lg bg-zinc-900/40 shrink-0">
           <div className="flex items-center space-x-1.5">
-            <Zap className="w-3.5 h-3.5 text-amber-400" strokeWidth={1.5} />
+            <SignalPulseIcon className="w-3.5 h-3.5 text-amber-400" strokeWidth={1.5} />
             <span><strong className="text-zinc-200">RUST + NODE.JS</strong></span>
           </div>
           <div className="flex items-center space-x-1.5">
-            <Layers className="w-3.5 h-3.5 text-emerald-400" strokeWidth={1.5} />
+            <StackPlanesIcon className="w-3.5 h-3.5 text-emerald-400" strokeWidth={1.5} />
             <span><strong className="text-zinc-200">JAVA 21 JVM</strong></span>
           </div>
         </div>
@@ -61,7 +61,7 @@ export function TechArsenalSection({ technologies }: TechArsenalSectionProps) {
         <div className="relative rounded-lg border border-dashed border-white/[0.12] bg-zinc-950/40 p-5 flex flex-col justify-between">
           <div>
             <div className="inline-flex items-center space-x-1.5 font-mono text-[10px] uppercase text-emerald-400 border border-emerald-500/20 px-2 py-0.5 rounded bg-emerald-500/10">
-              <Cpu className="w-3 h-3 text-emerald-400" strokeWidth={1.5} />
+              <RuntimeDieIcon className="w-3 h-3 text-emerald-400" strokeWidth={1.5} />
               <span>{t.arsenal.orchestrationBadge}</span>
             </div>
             <h3 className="text-xl font-semibold tracking-tight text-zinc-100 mt-2">

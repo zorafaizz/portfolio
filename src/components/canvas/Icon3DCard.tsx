@@ -5,7 +5,7 @@ import * as THREE from "three";
 import { TechItem } from "@/lib/portfolio-data";
 import { useLanguage } from "@/lib/i18n";
 import { buildTechIconGroup } from "@/components/canvas/tech-3d-icons";
-import { Cpu, CheckCircle2 } from "lucide-react";
+import { RuntimeDieIcon, VerifiedMarkIcon } from "@/components/icons/CustomIcons";
 
 interface Icon3DCardProps {
   item: TechItem;
@@ -165,7 +165,7 @@ export function Icon3DCard({ item, index }: Icon3DCardProps) {
         <div className="flex items-start justify-between gap-4">
           <div>
             <div className="inline-flex items-center space-x-1.5 font-mono text-[10px] uppercase text-zinc-500 border border-white/[0.06] px-2 py-0.5 rounded bg-zinc-900/80">
-              <Cpu className="w-3 h-3 text-zinc-400" strokeWidth={1.5} />
+              <RuntimeDieIcon className="w-3 h-3 text-zinc-400" strokeWidth={1.5} />
               <span>{item.category}</span>
             </div>
             <h3 className="text-xl font-semibold tracking-tight text-zinc-100 mt-2">
@@ -184,7 +184,7 @@ export function Icon3DCard({ item, index }: Icon3DCardProps) {
         <div className="mt-4 space-y-2">
           {item.details.map((detail, dIdx) => (
             <div key={dIdx} className="flex items-start space-x-2 text-xs text-zinc-400 leading-relaxed">
-              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500/80 mt-0.5 flex-shrink-0" strokeWidth={1.5} />
+              <VerifiedMarkIcon className="w-3.5 h-3.5 text-emerald-500/80 mt-0.5 flex-shrink-0" strokeWidth={1.5} />
               <span>{detail}</span>
             </div>
           ))}

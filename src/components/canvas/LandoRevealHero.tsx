@@ -4,7 +4,8 @@ import React, { useEffect, useRef, useState, useCallback } from "react";
 import Image from "next/image";
 import { ScrambleText } from "@/components/motion/ScrambleText";
 import { PORTFOLIO_DATA, PortfolioData } from "@/lib/portfolio-data";
-import { Terminal, Activity } from "lucide-react";
+import { BrandMark } from "@/components/icons/BrandMark";
+import { ConsolePromptIcon, SignalPulseIcon } from "@/components/icons/CustomIcons";
 
 interface TrailPoint {
   x: number;
@@ -319,7 +320,7 @@ export function LandoRevealHero({ identity: customIdentity, assets }: LandoRevea
   return (
     <div
       ref={containerRef}
-      className="relative w-full min-h-[100svh] flex flex-col justify-between overflow-hidden border-b border-white/[0.08] bg-[#09090b] select-none touch-pan-y"
+      className="relative w-full min-h-[100svh] flex flex-col justify-between overflow-hidden bg-[#09090b] select-none touch-pan-y"
     >
       <div className="absolute inset-0 z-0 pointer-events-none flex items-center justify-center overflow-hidden">
         <div className="absolute inset-0 opacity-20 filter grayscale contrast-125 mix-blend-luminosity">
@@ -354,7 +355,7 @@ export function LandoRevealHero({ identity: customIdentity, assets }: LandoRevea
 
         <div className="flex items-center gap-4 text-[11px] text-zinc-400">
           <div className="flex items-center space-x-1.5">
-            <Activity className="w-3.5 h-3.5 text-emerald-400" strokeWidth={1.5} />
+            <SignalPulseIcon className="w-3.5 h-3.5 text-emerald-400" strokeWidth={1.5} />
             <span>TPS <strong className="text-zinc-200">{identity.telemetry.currentTPS}</strong></span>
           </div>
         </div>
@@ -364,7 +365,7 @@ export function LandoRevealHero({ identity: customIdentity, assets }: LandoRevea
       <div className="relative z-10 w-full max-w-7xl mx-auto px-6 py-10 flex flex-col justify-center flex-grow">
         <div className="max-w-4xl space-y-5">
           <div className="inline-flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-mono tracking-wider uppercase text-zinc-400 border border-white/[0.08] px-3 py-1 rounded bg-zinc-900/60 backdrop-blur-sm">
-            <Terminal className="w-3.5 h-3.5 text-emerald-400" strokeWidth={1.5} />
+            <ConsolePromptIcon className="w-3.5 h-3.5 text-emerald-400" strokeWidth={1.5} />
             <span>{identity.education.status}</span>
             <span className="text-zinc-600">/</span>
             <span className="text-zinc-200 font-medium">{identity.education.major}</span>
@@ -400,10 +401,10 @@ export function LandoRevealHero({ identity: customIdentity, assets }: LandoRevea
       </div>
 
       {/* Bottom Bar */}
-      <div className="relative z-10 w-full border-t border-white/[0.06] bg-zinc-950/50 backdrop-blur-sm">
-        <div className="max-w-7xl mx-auto px-6 py-3.5 flex items-center justify-between gap-2 text-[11px] font-mono tracking-[0.2em] uppercase text-zinc-500">
+      <div className="relative z-10 w-full bg-gradient-to-t from-[#09090b] to-transparent">
+        <div className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between gap-2 text-[11px] font-mono tracking-[0.2em] uppercase text-zinc-500">
           <span className="inline-flex items-center gap-2 text-zinc-400">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400/80" />
+            <BrandMark className="w-3.5 h-3.5 text-zinc-300" />
             <span>{identity.handle}</span>
           </span>
 

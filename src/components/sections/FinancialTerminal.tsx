@@ -3,14 +3,14 @@
 import React, { useState, useMemo } from "react";
 import { useLanguage } from "@/lib/i18n";
 import {
-  TrendingUp,
-  Activity,
-  Sliders,
-  ShieldCheck,
-  CheckCircle2,
-  AlertCircle,
-  BarChart3,
-} from "lucide-react";
+  OrderflowIcon,
+  SignalPulseIcon,
+  SlidersGlyphIcon,
+  ShieldLockIcon,
+  VerifiedMarkIcon,
+  AlertTriangleIcon,
+  ChartBarsIcon,
+} from "@/components/icons/CustomIcons";
 
 export function FinancialTerminal() {
   const { t } = useLanguage();
@@ -44,7 +44,7 @@ export function FinancialTerminal() {
       {/* Terminal Title Bar */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between px-6 py-4 border-b border-white/[0.08] bg-zinc-950/80 gap-3">
         <div className="flex items-center space-x-3">
-          <Activity className="w-4 h-4 text-emerald-400" strokeWidth={1.5} />
+          <SignalPulseIcon className="w-4 h-4 text-emerald-400" strokeWidth={1.5} />
           <div>
             <div className="flex items-center space-x-2">
               <span className="font-mono text-xs font-semibold tracking-wider text-zinc-200">
@@ -87,7 +87,7 @@ export function FinancialTerminal() {
               : "border-transparent text-zinc-400 hover:text-zinc-200"
           }`}
         >
-          <TrendingUp className="w-3.5 h-3.5" strokeWidth={1.5} />
+          <OrderflowIcon className="w-3.5 h-3.5" strokeWidth={1.5} />
           <span>{t.financial.tabs.smc}</span>
         </button>
         <button
@@ -98,7 +98,7 @@ export function FinancialTerminal() {
               : "border-transparent text-zinc-400 hover:text-zinc-200"
           }`}
         >
-          <Sliders className="w-3.5 h-3.5" strokeWidth={1.5} />
+          <SlidersGlyphIcon className="w-3.5 h-3.5" strokeWidth={1.5} />
           <span>{t.financial.tabs.calculator}</span>
         </button>
         <button
@@ -109,7 +109,7 @@ export function FinancialTerminal() {
               : "border-transparent text-zinc-400 hover:text-zinc-200"
           }`}
         >
-          <BarChart3 className="w-3.5 h-3.5" strokeWidth={1.5} />
+          <ChartBarsIcon className="w-3.5 h-3.5" strokeWidth={1.5} />
           <span>{t.financial.tabs.crypto}</span>
         </button>
       </div>
@@ -159,7 +159,7 @@ export function FinancialTerminal() {
 
             <div className="p-4 rounded-lg border border-white/[0.08] bg-zinc-950 font-mono text-xs text-zinc-400 space-y-2">
               <div className="flex items-center space-x-2 text-zinc-200 font-semibold">
-                <ShieldCheck className="w-4 h-4 text-emerald-400" strokeWidth={1.5} />
+                <ShieldLockIcon className="w-4 h-4 text-emerald-400" strokeWidth={1.5} />
                 <span>ATURAN INVALIDASI (ZERO HOPE TRADING):</span>
               </div>
               <p>• Jika penutupan candle menembus Swing Invalidation Point, posisi otomatis ditutup via hard Stop Loss tanpa campur tangan manual.</p>
@@ -240,12 +240,12 @@ export function FinancialTerminal() {
                     <span className="text-zinc-400">{t.financial.calcTelemetryTitle}</span>
                     {riskAnalysis.isApproved ? (
                       <span className="inline-flex items-center space-x-1 text-emerald-400 text-[10px] px-2 py-0.5 rounded bg-emerald-500/10 border border-emerald-500/20">
-                        <CheckCircle2 className="w-3 h-3" strokeWidth={1.5} />
+                        <VerifiedMarkIcon className="w-3 h-3" strokeWidth={1.5} />
                         <span>{t.financial.calcApproved}</span>
                       </span>
                     ) : (
                       <span className="inline-flex items-center space-x-1 text-amber-400 text-[10px] px-2 py-0.5 rounded bg-amber-500/10 border border-amber-500/20">
-                        <AlertCircle className="w-3 h-3" strokeWidth={1.5} />
+                        <AlertTriangleIcon className="w-3 h-3" strokeWidth={1.5} />
                         <span>{t.financial.calcRejected}</span>
                       </span>
                     )}

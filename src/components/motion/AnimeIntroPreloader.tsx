@@ -3,7 +3,12 @@
 import React, { useEffect, useState, useRef, useCallback } from "react";
 import * as THREE from "three";
 import gsap from "gsap";
-import { Terminal, Radio, X } from "lucide-react";
+import { BrandMark } from "@/components/icons/BrandMark";
+import {
+  ConsolePromptIcon,
+  BroadcastGlyphIcon,
+  CloseCrossIcon,
+} from "@/components/icons/CustomIcons";
 import { PORTFOLIO_DATA, PortfolioData } from "@/lib/portfolio-data";
 import { useLanguage } from "@/lib/i18n";
 
@@ -500,7 +505,7 @@ export function AnimeIntroPreloader({ identity: customIdentity }: AnimeIntroPrel
           </span>
 
           <div className="text-[11px] text-zinc-500 hidden sm:flex items-center space-x-2">
-            <Radio className="w-3.5 h-3.5 text-emerald-400" strokeWidth={1.5} />
+            <BroadcastGlyphIcon className="w-3.5 h-3.5 text-emerald-400" strokeWidth={1.5} />
             <span>SYSTEM_BOOT</span>
           </div>
         </div>
@@ -517,7 +522,7 @@ export function AnimeIntroPreloader({ identity: customIdentity }: AnimeIntroPrel
 
         <div className="flex items-center justify-between text-xs text-zinc-500">
           <div className="flex items-center space-x-2 text-[11px]">
-            <Terminal className="w-3.5 h-3.5 text-emerald-400" strokeWidth={1.5} />
+            <ConsolePromptIcon className="w-3.5 h-3.5 text-emerald-400" strokeWidth={1.5} />
             <span className="text-zinc-200 truncate max-w-xs sm:max-w-md">{bootLog}</span>
           </div>
 
@@ -526,7 +531,7 @@ export function AnimeIntroPreloader({ identity: customIdentity }: AnimeIntroPrel
             className="flex items-center space-x-1.5 px-3 py-1.5 rounded border border-white/[0.12] bg-zinc-900/90 hover:bg-zinc-800 text-zinc-200 text-xs transition-colors shadow-lg cursor-pointer"
           >
             <span>{t.preloader.skip}</span>
-            <X className="w-3.5 h-3.5 text-zinc-400" strokeWidth={1.5} />
+            <CloseCrossIcon className="w-3.5 h-3.5 text-zinc-400" strokeWidth={1.5} />
           </button>
         </div>
       </div>
@@ -540,7 +545,8 @@ export function AnimeIntroPreloader({ identity: customIdentity }: AnimeIntroPrel
           </span>
         </div>
 
-        <div ref={titleLockupRef} className="text-center mt-6 space-y-2">
+        <div ref={titleLockupRef} className="text-center mt-6 space-y-2 flex flex-col items-center">
+          <BrandMark className="w-7 h-7 text-zinc-100 mb-1" />
           <h2 className="text-2xl sm:text-4xl md:text-5xl font-semibold tracking-tighter text-zinc-100">
             {identity.name.toUpperCase()}
           </h2>
