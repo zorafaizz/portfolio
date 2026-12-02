@@ -3,10 +3,9 @@
 import React, { useEffect, useRef, useState, useCallback } from "react";
 import Image from "next/image";
 import gsap from "gsap";
-import { ScrambleText } from "@/components/motion/ScrambleText";
 import { PORTFOLIO_DATA, PortfolioData } from "@/lib/portfolio-data";
 import { BrandMark } from "@/components/icons/BrandMark";
-import { ConsolePromptIcon, SignalPulseIcon } from "@/components/icons/CustomIcons";
+import { ConsolePromptIcon } from "@/components/icons/CustomIcons";
 import { MagneticButton } from "@/components/motion/MagneticButton";
 import { HeroShaderBackdrop } from "@/components/canvas/HeroShaderBackdrop";
 import { useLanguage } from "@/lib/i18n";
@@ -481,7 +480,7 @@ export function LandoRevealHero({ identity: customIdentity, assets }: LandoRevea
             ctx.restore();
           }
 
-          // Live target reticle & telemetry coordinates inside revealed aperture
+          // Live target reticle inside revealed aperture
           if (pointerPosRef.current.active) {
             const px = pointerPosRef.current.x;
             const py = pointerPosRef.current.y;
@@ -499,10 +498,6 @@ export function LandoRevealHero({ identity: customIdentity, assets }: LandoRevea
             ctx.moveTo(px, py + 8);
             ctx.lineTo(px, py + 24);
             ctx.stroke();
-
-            ctx.fillStyle = "rgba(52, 211, 153, 0.85)";
-            ctx.font = '10px "JetBrains Mono", monospace';
-            ctx.fillText(`X:${Math.round(px)} Y:${Math.round(py)}`, px + 18, py - 12);
             ctx.restore();
           }
 
@@ -766,29 +761,8 @@ export function LandoRevealHero({ identity: customIdentity, assets }: LandoRevea
         </div>
       )}
 
-      {/* Hero Top Status Strip */}
-      <div className="hero-stagger relative z-10 w-full px-6 sm:px-10 lg:px-16 pt-24 pb-2 flex flex-wrap items-center justify-between gap-3 font-mono text-xs text-zinc-400">
-        <div className="flex items-center space-x-3">
-          <span className="inline-flex items-center gap-2 text-emerald-400 tracking-[0.2em] uppercase text-[11px]">
-            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shadow-[0_0_10px_rgba(16,185,129,0.85)]" />
-            ONLINE
-          </span>
-          <span className="text-zinc-700">/</span>
-          <span className="text-zinc-400 tracking-[0.16em]">
-            <ScrambleText text={identity.education.fieldCode} />
-          </span>
-        </div>
-
-        <div className="flex items-center gap-4 text-[11px] text-zinc-400">
-          <div className="flex items-center space-x-1.5">
-            <SignalPulseIcon className="w-3.5 h-3.5 text-emerald-400" strokeWidth={1.5} />
-            <span>TPS <strong className="text-zinc-200">{identity.telemetry.currentTPS}</strong></span>
-          </div>
-        </div>
-      </div>
-
       {/* Main Kinetic Typography Display */}
-      <div className="relative z-10 w-full px-6 sm:px-10 lg:px-16 py-8 sm:py-10 flex flex-col justify-center flex-grow">
+      <div className="relative z-10 w-full px-6 sm:px-10 lg:px-16 pt-28 pb-8 sm:pt-32 sm:pb-10 flex flex-col justify-center flex-grow">
         <div className="max-w-5xl space-y-5">
           <div className="hero-stagger inline-flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11px] font-mono tracking-[0.2em] uppercase text-zinc-400 pb-2 border-b border-white/[0.08]">
             <ConsolePromptIcon className="w-3.5 h-3.5 text-emerald-400" strokeWidth={1.5} />

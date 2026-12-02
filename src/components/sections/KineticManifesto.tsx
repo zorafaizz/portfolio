@@ -142,13 +142,10 @@ export function KineticManifesto({
       />
       <div className="relative z-10 w-full flex-1 flex flex-col justify-between py-20 sm:py-24 px-6 sm:px-10 lg:px-16">
         {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-6 border-b border-white/[0.06] gap-3 font-mono text-xs text-zinc-500">
+      <div className="flex items-center pb-6 border-b border-white/[0.06] font-mono text-xs text-zinc-500">
         <span className="flex items-center space-x-2 text-zinc-200 font-medium">
           <ConsolePromptIcon className="w-3.5 h-3.5 text-emerald-400" strokeWidth={1.5} />
           <span>{t.manifesto.headerTag}</span>
-        </span>
-        <span className="text-[11px] text-zinc-400">
-          {t.manifesto.headerRightA} // {t.manifesto.headerRightB}
         </span>
       </div>
 
@@ -190,13 +187,6 @@ export function KineticManifesto({
         })}
       </div>
 
-      <div className="pt-4 border-t border-white/[0.06] flex items-center justify-between font-mono text-[11px] tracking-[0.2em] text-zinc-500">
-        <span>00 // 05</span>
-        <span className="flex items-center space-x-1.5 text-emerald-400">
-          <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-          <span>SCROLL</span>
-        </span>
-      </div>
       </div>
     </section>
   );

@@ -181,10 +181,6 @@ export function Navbar({ identity: customIdentity }: NavbarProps) {
               {identity.shortName ? `${identity.shortName.toUpperCase()}.SYS` : "FAIZ.SYS"}
             </span>
           </button>
-          <span className="text-zinc-600 hidden xl:inline">/</span>
-          <span className="text-zinc-500 text-[11px] hidden xl:inline whitespace-nowrap">
-            {identity.education.fieldCode}
-          </span>
         </div>
 
         {/* Center: Section Links */}

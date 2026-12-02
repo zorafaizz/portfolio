@@ -91,11 +91,7 @@ const FRAGMENT_SHADER = `
     float edgeDist = length((vUv - 0.5) * vec2(1.15, 1.0));
     col *= smoothstep(1.05, 0.22, edgeDist);
 
-    // Subtle film micro-grain
-    float grain = (hash(gl_FragCoord.xy + fract(uTime) * 100.0) - 0.5) * 0.018;
-    col = clamp(col + grain, 0.0, 1.0);
-
-    gl_FragColor = vec4(col, 0.92);
+    gl_FragColor = vec4(clamp(col, 0.0, 1.0), 0.92);
   }
 `;
 

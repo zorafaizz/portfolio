@@ -282,9 +282,8 @@ export function KineticChapterDivider({ chapterKey, chapters }: KineticChapterDi
         </div>
       </div>
 
-      {/* Whisper-Quiet Bottom Edge Markers + Scrubbed Progress Hairline */}
-      <div className="relative z-20 w-full px-5 sm:px-10 pb-7 sm:pb-10 flex items-center justify-between font-mono text-[10px] sm:text-[11px] tracking-[0.24em] text-zinc-600">
-        <span className="text-zinc-500/70">{chapter.kanji}</span>
+      {/* Scrubbed Progress Hairline */}
+      <div className="relative z-20 w-full px-5 sm:px-10 pb-7 sm:pb-10 flex items-center justify-end font-mono text-[10px] sm:text-[11px] tracking-[0.24em] text-zinc-600">
         <div className="flex items-center gap-3">
           <span ref={percentRef} className="text-emerald-400/80 tabular-nums">
             00%

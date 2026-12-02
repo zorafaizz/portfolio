@@ -5,6 +5,7 @@ import { PORTFOLIO_DATA, PortfolioData } from "@/lib/portfolio-data";
 import { useLanguage } from "@/lib/i18n";
 import { BrandMark } from "@/components/icons/BrandMark";
 import { MagneticButton } from "@/components/motion/MagneticButton";
+import { InteractiveWordmark } from "@/components/canvas/InteractiveWordmark";
 import {
   ShieldLockIcon,
   CopyGlyphIcon,
@@ -159,27 +160,13 @@ export function Footer({ data: customData }: FooterProps) {
         </div>
       </div>
 
-      {/* Holographic Closing Wordmark Signature + Horizon Glow */}
-      <div className="relative mt-14 pt-14 pb-2 overflow-hidden select-none">
+      {/* Interactive Physics Particle Wordmark + Horizon Glow */}
+      <div className="relative mt-14 pt-8 pb-2 overflow-hidden select-none">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_70%_75%_at_50%_100%,rgba(16,185,129,0.14)_0%,rgba(139,92,246,0.07)_36%,transparent_68%)]"
         />
-        <div
-          aria-label="FAIZ.SYS"
-          className="relative z-10 flex items-center justify-center font-display text-[clamp(3.2rem,17vw,12rem)] font-extrabold tracking-[-0.04em] leading-[0.86] text-zinc-800/80"
-        >
-          {"FAIZ.SYS".split("").map((ch, i) => (
-            <span
-              key={i}
-              className={`kinetic-char cursor-default ${
-                ch === "." ? "text-emerald-500/80" : ""
-              }`}
-            >
-              {ch}
-            </span>
-          ))}
-        </div>
+        <InteractiveWordmark />
       </div>
     </footer>
   );
