@@ -485,7 +485,7 @@ export function AnimeIntroPreloader({ identity: customIdentity }: AnimeIntroPrel
   return (
     <div
       ref={containerRef}
-      className="fixed inset-0 w-full h-[100dvh] min-h-[100svh] z-50 pointer-events-auto select-none overflow-hidden font-mono bg-[#050507]"
+      className="fixed inset-0 w-full h-[100dvh] min-h-[100svh] z-50 pointer-events-auto select-none overflow-hidden font-mono bg-[#050506]"
     >
       {/* 3D WebGL Particle Dragon Canvas */}
       <canvas
@@ -496,17 +496,14 @@ export function AnimeIntroPreloader({ identity: customIdentity }: AnimeIntroPrel
       {/* Top Shutter Door */}
       <div
         ref={topDoorRef}
-        className="absolute top-0 left-0 right-0 h-1/2 bg-[#08080a]/90 backdrop-blur-md border-b border-emerald-500/25 z-20 flex flex-col justify-between p-6 will-change-transform shadow-2xl"
+        className="absolute top-0 left-0 right-0 h-1/2 bg-[#050506]/92 backdrop-blur-md border-b border-white/[0.1] z-20 flex flex-col justify-between p-6 will-change-transform"
       >
-        <div className="flex items-center justify-between text-xs text-zinc-500">
-          <span className="inline-flex items-center space-x-1.5 px-2.5 py-0.5 rounded border border-emerald-500/30 bg-emerald-500/10 text-emerald-400">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-            <span>{t.preloader.badge}</span>
-          </span>
+        <div className="flex items-center justify-between text-[11px] uppercase tracking-[0.24em] text-zinc-500">
+          <span className="text-zinc-300">{t.preloader.badge}</span>
 
-          <div className="text-[11px] text-zinc-500 hidden sm:flex items-center space-x-2">
-            <BroadcastGlyphIcon className="w-3.5 h-3.5 text-emerald-400" strokeWidth={1.5} />
-            <span>SYSTEM_BOOT</span>
+          <div className="hidden sm:flex items-center space-x-2 text-zinc-400">
+            <BroadcastGlyphIcon className="w-3.5 h-3.5 text-zinc-400" strokeWidth={1.5} />
+            <span>BOOT</span>
           </div>
         </div>
       </div>
@@ -514,54 +511,52 @@ export function AnimeIntroPreloader({ identity: customIdentity }: AnimeIntroPrel
       {/* Bottom Shutter Door */}
       <div
         ref={bottomDoorRef}
-        className="absolute bottom-0 left-0 right-0 h-1/2 bg-[#08080a]/90 backdrop-blur-md border-t border-emerald-500/25 z-20 flex flex-col justify-between p-6 will-change-transform shadow-2xl"
+        className="absolute bottom-0 left-0 right-0 h-1/2 bg-[#050506]/92 backdrop-blur-md border-t border-white/[0.1] z-20 flex flex-col justify-between p-6 will-change-transform"
       >
         <div className="flex justify-center items-center w-full pt-4">
-          <canvas ref={hudCanvasRef} className="w-[340px] h-[60px] opacity-80" />
+          <canvas ref={hudCanvasRef} className="w-[340px] h-[60px] opacity-75" />
         </div>
 
         <div className="flex items-center justify-between text-xs text-zinc-500">
           <div className="flex items-center space-x-2 text-[11px]">
-            <ConsolePromptIcon className="w-3.5 h-3.5 text-emerald-400" strokeWidth={1.5} />
-            <span className="text-zinc-200 truncate max-w-xs sm:max-w-md">{bootLog}</span>
+            <ConsolePromptIcon className="w-3.5 h-3.5 text-zinc-400" strokeWidth={1.5} />
+            <span className="text-zinc-300 truncate max-w-xs sm:max-w-md">{bootLog}</span>
           </div>
 
           <button
             onClick={skipIntro}
-            className="flex items-center space-x-1.5 px-3 py-1.5 rounded border border-white/[0.12] bg-zinc-900/90 hover:bg-zinc-800 text-zinc-200 text-xs transition-colors shadow-lg cursor-pointer"
+            className="flex items-center space-x-1.5 px-3.5 py-1.5 border border-white/[0.14] bg-[#050506] hover:bg-[#f3f2ee] hover:text-[#050506] text-zinc-200 text-xs transition-colors cursor-pointer"
           >
             <span>{t.preloader.skip}</span>
-            <CloseCrossIcon className="w-3.5 h-3.5 text-zinc-400" strokeWidth={1.5} />
+            <CloseCrossIcon className="w-3.5 h-3.5" strokeWidth={1.5} />
           </button>
         </div>
       </div>
 
-      {/* Center Cinematic Overlay Elements & Kinetic Typography */}
+      {/* Center Cinematic Overlay Elements & Kinetic Display Typography */}
       <div className="absolute inset-0 z-30 flex flex-col items-center justify-center pointer-events-none p-6">
-        <div className="font-mono text-7xl sm:text-9xl md:text-[11rem] font-bold tracking-tighter text-zinc-100/90 select-none">
+        <div className="font-display text-7xl sm:text-9xl md:text-[11rem] font-extrabold tracking-[-0.04em] text-[#f3f2ee]/95 select-none leading-none">
           {progress.toString().padStart(2, "0")}
-          <span className="text-emerald-400 text-4xl sm:text-6xl md:text-7xl font-light ml-2">
+          <span className="text-stroke-bone-strong text-4xl sm:text-6xl md:text-7xl ml-2">
             %
           </span>
         </div>
 
-        <div ref={titleLockupRef} className="text-center mt-6 space-y-2 flex flex-col items-center">
-          <BrandMark className="w-7 h-7 text-zinc-100 mb-1" />
-          <h2 className="text-2xl sm:text-4xl md:text-5xl font-semibold tracking-tighter text-zinc-100">
+        <div ref={titleLockupRef} className="text-center mt-6 space-y-2.5 flex flex-col items-center">
+          <BrandMark className="w-7 h-7 text-[#f3f2ee] mb-1" />
+          <h2 className="font-display text-2xl sm:text-4xl md:text-5xl font-extrabold tracking-[-0.03em] text-[#f3f2ee]">
             {identity.name.toUpperCase()}
           </h2>
-          <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-xs sm:text-sm font-mono text-zinc-400">
-            <span className="text-emerald-400 font-medium">{t.preloader.architectTag}</span>
-            <span className="text-zinc-600">//</span>
-            <span>{identity.education.fieldCode}</span>
-            <span className="text-zinc-600">//</span>
-            <span className="text-zinc-300">{identity.telemetry.currentTPS}</span>
+          <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[11px] sm:text-xs font-mono uppercase tracking-[0.22em] text-zinc-400">
+            <span>{t.preloader.architectTag}</span>
+            <span className="text-zinc-700">/</span>
+            <span>{identity.location}</span>
           </div>
         </div>
 
-        <div className="absolute inset-0 pointer-events-none opacity-20 flex items-center justify-center">
+        <div className="absolute inset-0 pointer-events-none opacity-15 flex items-center justify-center">
           <div className="w-[520px] h-[520px] border border-white/[0.08] rounded-full flex items-center justify-center">
-            <div className="w-[360px] h-[360px] border border-emerald-500/25 border-dashed rounded-full" />
+            <div className="w-[360px] h-[360px] border border-white/[0.08] border-dashed rounded-full" />
           </div>
         </div>
       </div>

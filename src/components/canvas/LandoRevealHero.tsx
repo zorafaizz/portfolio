@@ -2,10 +2,11 @@
 
 import React, { useEffect, useRef, useState, useCallback } from "react";
 import Image from "next/image";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ScrambleText } from "@/components/motion/ScrambleText";
 import { PORTFOLIO_DATA, PortfolioData } from "@/lib/portfolio-data";
 import { BrandMark } from "@/components/icons/BrandMark";
-import { ConsolePromptIcon, SignalPulseIcon } from "@/components/icons/CustomIcons";
 
 interface TrailPoint {
   x: number;
@@ -34,7 +35,55 @@ export function LandoRevealHero({ identity: customIdentity, assets }: LandoRevea
   const containerRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const headlineRef = useRef<HTMLHeadingElement | null>(null);
+  const heroInnerRef = useRef<HTMLDivElement | null>(null);
+  const line1Ref = useRef<HTMLSpanElement | null>(null);
+  const line2Ref = useRef<HTMLSpanElement | null>(null);
   const [, setImagesLoaded] = useState(false);
+
+  // GSAP Hero Entrance & Scroll Parallax
+  useEffect(() => {
+    gsap.registerPlugin(ScrollTrigger);
+    const container = containerRef.current;
+    const inner = heroInnerRef.current;
+    const l1 = line1Ref.current;
+    const l2 = line2Ref.current;
+    if (!container || !inner || !l1) return;
+
+    const prefersReduced =
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (prefersReduced) return;
+
+    const ctx = gsap.context(() => {
+      const targets = l2 ? [l1, l2] : [l1];
+      gsap.fromTo(
+        targets,
+        { yPercent: 105, opacity: 0 },
+        {
+          yPercent: 0,
+          opacity: 1,
+          duration: 1.0,
+          ease: "power4.out",
+          stagger: 0.1,
+          clearProps: "transform",
+        }
+      );
+
+      gsap.to(inner, {
+        yPercent: -14,
+        opacity: 0.35,
+        ease: "none",
+        scrollTrigger: {
+          trigger: container,
+          start: "top top",
+          end: "bottom top",
+          scrub: true,
+        },
+      });
+    }, container);
+
+    return () => ctx.revert();
+  }, []);
 
   // References for fluid trail points and pointer
   const pointsRef = useRef<TrailPoint[]>([]);
@@ -320,7 +369,7 @@ export function LandoRevealHero({ identity: customIdentity, assets }: LandoRevea
   return (
     <div
       ref={containerRef}
-      className="relative w-full min-h-[100svh] flex flex-col justify-between overflow-hidden bg-[#09090b] select-none touch-pan-y"
+      className="relative w-full min-h-[100svh] flex flex-col justify-between overflow-hidden bg-[#050506] select-none touch-pan-y"
     >
       <div className="absolute inset-0 z-0 pointer-events-none flex items-center justify-center overflow-hidden">
         <div className="absolute inset-0 opacity-20 filter grayscale contrast-125 mix-blend-luminosity">
@@ -333,84 +382,69 @@ export function LandoRevealHero({ identity: customIdentity, assets }: LandoRevea
           />
         </div>
 
-        <div className="absolute inset-0 bg-gradient-to-t from-[#09090b] via-[#09090b]/70 to-[#09090b]/80" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#050506] via-[#050506]/70 to-[#050506]/85" />
 
-        <div className="absolute w-[600px] h-[600px] rounded-full border border-white/[0.05] pointer-events-none flex items-center justify-center">
-          <div className="w-[450px] h-[450px] rounded-full border border-white/[0.04] border-dashed" />
-          <div className="w-[280px] h-[280px] rounded-full border border-white/[0.06]" />
+        <div className="absolute w-[620px] h-[620px] rounded-full border border-white/[0.04] pointer-events-none flex items-center justify-center">
+          <div className="w-[440px] h-[440px] rounded-full border border-white/[0.03] border-dashed" />
         </div>
       </div>
 
-      {/* Hero Top Status Strip */}
-      <div className="relative z-10 w-full px-6 pt-24 pb-2 max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3 font-mono text-xs text-zinc-400">
-        <div className="flex items-center space-x-2.5">
-          <span className="inline-flex items-center px-2 py-0.5 rounded border border-emerald-500/30 bg-emerald-500/10 text-emerald-400">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 mr-2 animate-pulse" />
-            ONLINE
-          </span>
-          <span className="text-zinc-400">
-            <ScrambleText text={identity.education.fieldCode} />
-          </span>
-        </div>
-
-        <div className="flex items-center gap-4 text-[11px] text-zinc-400">
-          <div className="flex items-center space-x-1.5">
-            <SignalPulseIcon className="w-3.5 h-3.5 text-emerald-400" strokeWidth={1.5} />
-            <span>TPS <strong className="text-zinc-200">{identity.telemetry.currentTPS}</strong></span>
-          </div>
-        </div>
+      {/* Quiet Editorial Top Strip */}
+      <div className="relative z-10 w-full px-5 sm:px-8 pt-24 pb-2 max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3 font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.28em] text-zinc-400">
+        <span>
+          <ScrambleText text={identity.role.toUpperCase()} />
+        </span>
+        <span className="text-zinc-500 hidden sm:inline">
+          {identity.education.major}
+        </span>
       </div>
 
-      {/* Main Kinetic Typography Display */}
-      <div className="relative z-10 w-full max-w-7xl mx-auto px-6 py-10 flex flex-col justify-center flex-grow">
-        <div className="max-w-4xl space-y-5">
-          <div className="inline-flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-mono tracking-wider uppercase text-zinc-400 border border-white/[0.08] px-3 py-1 rounded bg-zinc-900/60 backdrop-blur-sm">
-            <ConsolePromptIcon className="w-3.5 h-3.5 text-emerald-400" strokeWidth={1.5} />
-            <span>{identity.education.status}</span>
-            <span className="text-zinc-600">/</span>
-            <span className="text-zinc-200 font-medium">{identity.education.major}</span>
-            {identity.education.institution && (
-              <>
-                <span className="text-zinc-600">@</span>
-                <span className="text-emerald-400 font-medium">{identity.education.institution}</span>
-              </>
-            )}
-          </div>
-
+      {/* Main Monumental Kinetic Typography Display */}
+      <div
+        ref={heroInnerRef}
+        className="relative z-10 w-full max-w-7xl mx-auto px-5 sm:px-8 py-10 flex flex-col justify-center flex-grow will-change-transform"
+      >
+        <div className="max-w-6xl space-y-6">
           <h1
             ref={headlineRef}
             style={{
               transition: "transform 0.15s cubic-bezier(0.2, 0.8, 0.2, 1)",
               transformStyle: "preserve-3d",
             }}
-            className="text-5xl sm:text-7xl md:text-8xl lg:text-9xl font-semibold tracking-tighter text-zinc-100 leading-[0.92] select-none will-change-transform"
+            className="font-display text-[clamp(3.1rem,11.5vw,10.5rem)] font-extrabold tracking-[-0.04em] text-[#f3f2ee] leading-[0.86] select-none will-change-transform uppercase"
           >
-            {firstLineName || "SULTAN FAIZ"}
+            <span className="block overflow-hidden">
+              <span ref={line1Ref} className="block">
+                {firstLineName || "SULTAN FAIZ"}
+              </span>
+            </span>
             {secondLineName && (
-              <>
-                <br />
-                <span className="text-zinc-400 font-normal">{secondLineName}</span>
-              </>
+              <span className="block overflow-hidden mt-1">
+                <span
+                  ref={line2Ref}
+                  className="block text-stroke-bone-strong hover:text-[#f3f2ee] transition-colors duration-300"
+                >
+                  {secondLineName}
+                </span>
+              </span>
             )}
           </h1>
 
-          <p className="text-sm sm:text-base md:text-lg text-zinc-400 max-w-xl leading-relaxed font-normal">
+          <p className="text-sm sm:text-base md:text-lg text-zinc-400 max-w-xl leading-relaxed font-sans font-normal">
             {identity.positioningStatement}
           </p>
         </div>
       </div>
 
-      {/* Bottom Bar */}
-      <div className="relative z-10 w-full bg-gradient-to-t from-[#09090b] to-transparent">
-        <div className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between gap-2 text-[11px] font-mono tracking-[0.2em] uppercase text-zinc-500">
-          <span className="inline-flex items-center gap-2 text-zinc-400">
-            <BrandMark className="w-3.5 h-3.5 text-zinc-300" />
-            <span>{identity.handle}</span>
+      {/* Minimal Bottom Edge */}
+      <div className="relative z-10 w-full bg-gradient-to-t from-[#050506] to-transparent">
+        <div className="max-w-7xl mx-auto px-5 sm:px-8 py-5 flex items-center justify-between gap-2 text-[10px] sm:text-[11px] font-mono tracking-[0.24em] uppercase text-zinc-500">
+          <span className="inline-flex items-center gap-2.5 text-zinc-400">
+            <BrandMark className="w-3.5 h-3.5 text-[#f3f2ee]" />
+            <span>{identity.location}</span>
           </span>
 
-          <div className="flex items-center space-x-3 text-zinc-400">
-            <span>{identity.location}</span>
-          </div>
+          <span className="text-zinc-400">SCROLL ↓</span>
         </div>
       </div>
 

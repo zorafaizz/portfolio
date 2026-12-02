@@ -10,24 +10,25 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        background: "#09090b",
-        foreground: "#f4f4f5",
+        background: "#050506",
+        foreground: "#f3f2ee",
         surface: {
-          DEFAULT: "#111113",
-          hover: "#18181b",
-          elevated: "#1c1c1f",
+          DEFAULT: "#0c0c0e",
+          hover: "#141417",
+          elevated: "#18181c",
         },
-        border: "rgba(255, 255, 255, 0.08)",
-        "border-hover": "rgba(255, 255, 255, 0.18)",
+        border: "rgba(243, 242, 238, 0.09)",
+        "border-hover": "rgba(243, 242, 238, 0.22)",
         telemetry: {
           emerald: "#10b981",
           amber: "#f59e0b",
           silver: "#e4e4e7",
-          muted: "#71717a",
+          muted: "#8e8e93",
         },
       },
       fontFamily: {
-        sans: ["var(--font-sans)", "Inter", "system-ui", "sans-serif"],
+        display: ["var(--font-display)", "Syne", "sans-serif"],
+        sans: ["var(--font-sans)", "Space Grotesk", "system-ui", "sans-serif"],
         mono: ["var(--font-mono)", "JetBrains Mono", "monospace"],
       },
       keyframes: {

@@ -74,64 +74,60 @@ export function InteractiveCVSection({ customCv }: InteractiveCVSectionProps) {
     <section
       id="cv"
       ref={sectionRef}
-      className="relative w-full py-20 px-4 sm:px-6 max-w-7xl mx-auto border-b border-white/[0.08]"
+      className="relative w-full py-24 sm:py-32 px-5 sm:px-8 max-w-7xl mx-auto"
     >
-      {/* Section Header & Scrollytelling Intro */}
-      <div className="flex flex-col md:flex-row md:items-end justify-between pb-8 border-b border-white/[0.06] mb-10 gap-4">
+      {/* Editorial Section Header & Controls */}
+      <div className="flex flex-col md:flex-row md:items-end justify-between pb-10 border-b border-white/[0.09] mb-12 gap-6">
         <div>
-          <div className="inline-flex items-center space-x-2 font-mono text-xs text-zinc-500 mb-2">
-            <span className="text-zinc-300 font-semibold">04</span>
-            <span className="text-zinc-600">//</span>
-            <span className="text-emerald-400">{t.cv.eyebrow}</span>
-          </div>
-          <h2 className="text-3xl sm:text-4xl font-semibold tracking-tight text-zinc-100">
+          <span className="font-mono text-[11px] uppercase tracking-[0.28em] text-zinc-500 block mb-3">
+            04 — {t.cv.eyebrow}
+          </span>
+          <h2 className="font-display text-4xl sm:text-6xl font-extrabold tracking-[-0.035em] text-[#f3f2ee] uppercase leading-[0.94]">
             {t.cv.title}
           </h2>
-          <p className="text-zinc-400 text-sm max-w-xl mt-2 leading-relaxed">
+          <p className="text-zinc-400 text-sm sm:text-base max-w-md mt-3 leading-relaxed font-sans">
             {t.cv.description}
           </p>
         </div>
 
-        {/* Live Controls: Template Switcher & PDF Download */}
+        {/* Live Controls: Monochrome Template Switcher & Print CTA */}
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-          {/* Template Switcher */}
-          <div className="flex items-center rounded-lg border border-white/[0.08] bg-zinc-900/80 p-1 font-mono text-xs">
+          <div className="flex items-center border border-white/[0.1] bg-[#050506] p-1 font-mono text-[11px]">
             <button
               onClick={() => setTemplate("ats")}
-              className={`px-3 py-1.5 rounded transition-colors ${
+              className={`px-3 py-1.5 transition-colors ${
                 template === "ats"
-                  ? "bg-zinc-100 text-zinc-950 font-bold"
-                  : "text-zinc-400 hover:text-zinc-200"
+                  ? "bg-[#f3f2ee] text-[#050506] font-bold"
+                  : "text-zinc-400 hover:text-[#f3f2ee]"
               }`}
             >
               {t.cv.templates.ats}
             </button>
             <button
               onClick={() => setTemplate("silicon")}
-              className={`px-3 py-1.5 rounded transition-colors ${
+              className={`px-3 py-1.5 transition-colors ${
                 template === "silicon"
-                  ? "bg-zinc-800 text-emerald-400 font-bold"
-                  : "text-zinc-400 hover:text-zinc-200"
+                  ? "bg-[#f3f2ee] text-[#050506] font-bold"
+                  : "text-zinc-400 hover:text-[#f3f2ee]"
               }`}
             >
               {t.cv.templates.silicon}
             </button>
             <button
               onClick={() => setTemplate("tkj")}
-              className={`px-3 py-1.5 rounded transition-colors ${
+              className={`px-3 py-1.5 transition-colors ${
                 template === "tkj"
-                  ? "bg-zinc-800 text-amber-400 font-bold"
-                  : "text-zinc-400 hover:text-zinc-200"
+                  ? "bg-[#f3f2ee] text-[#050506] font-bold"
+                  : "text-zinc-400 hover:text-[#f3f2ee]"
               }`}
             >
               {t.cv.templates.tkj}
             </button>
           </div>
 
-          {/* Download / Print PDF Button */}
           <button
             onClick={handlePrintPDF}
-            className="flex items-center justify-center space-x-2 px-4 py-2 rounded-lg border border-emerald-500/30 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 font-mono text-xs font-semibold transition-all duration-150 shadow-lg"
+            className="flex items-center justify-center gap-2 px-4 py-2.5 bg-[#f3f2ee] hover:bg-white text-[#050506] font-mono text-xs font-semibold uppercase tracking-wider transition-colors"
           >
             <PrinterGlyphIcon className="w-3.5 h-3.5" strokeWidth={1.5} />
             <span>{t.cv.printBtn}</span>
@@ -300,10 +296,9 @@ export function InteractiveCVSection({ customCv }: InteractiveCVSectionProps) {
               {/* Header */}
               <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-6 border-b border-white/[0.08] gap-4">
                 <div>
-                  <div className="inline-flex items-center space-x-2 font-mono text-[10px] uppercase text-emerald-400 border border-emerald-500/20 px-2 py-0.5 rounded bg-emerald-500/10 mb-2">
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                    <span>SYSTEMS ARCHITECT & NETWORK ENGINEER</span>
-                  </div>
+                  <span className="font-mono text-[10px] uppercase tracking-[0.24em] text-zinc-500 block mb-2">
+                    SYSTEMS ARCHITECT & NETWORK ENGINEER
+                  </span>
                   <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight text-zinc-100">
                     {cv.personal.name}
                   </h1>

@@ -46,9 +46,10 @@ function PortfolioContent({ baseData, assets }: PortfolioShellProps) {
   return (
     <SmoothScroll>
       <main
-        className="relative min-h-screen bg-[#09090b] text-[#f4f4f5] selection:bg-zinc-800 selection:text-zinc-100 overflow-x-clip"
+        className="relative min-h-screen bg-[#050506] text-[#f3f2ee] selection:bg-[#f3f2ee] selection:text-[#050506] overflow-x-clip"
         style={{ "--cms-accent": assets.accentColor } as React.CSSProperties}
       >
+        <div className="film-grain" aria-hidden="true" />
         <AnimeIntroPreloader identity={data.identity} />
         <Navbar identity={data.identity} />
         <CreatureFollower />

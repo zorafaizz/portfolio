@@ -186,12 +186,12 @@ export function KineticChapterDivider({ chapterKey, chapters }: KineticChapterDi
   return (
     <div
       ref={sectionRef}
-      className="relative w-full h-[100dvh] min-h-[100svh] flex flex-col justify-between overflow-x-clip bg-[#09090b] select-none"
+      className="relative w-full h-[100dvh] min-h-[100svh] flex flex-col justify-between overflow-x-clip bg-[#050506] select-none"
     >
       {/* Seamless Edge-to-Edge Atmospheric Spotlight */}
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,rgba(16,185,129,0.055)_0%,rgba(9,9,11,0)_65%)]" />
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-[#09090b] to-transparent" />
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-[#09090b] to-transparent" />
+      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,rgba(243,242,238,0.035)_0%,rgba(5,5,6,0)_65%)]" />
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-[#050506] to-transparent" />
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-[#050506] to-transparent" />
 
       {/* Whisper-Quiet Top Edge Markers */}
       <div className="relative z-20 w-full px-5 sm:px-10 pt-20 sm:pt-24 flex items-center justify-between font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.28em]">
@@ -206,24 +206,24 @@ export function KineticChapterDivider({ chapterKey, chapters }: KineticChapterDi
       >
         <div
           ref={numberRef}
-          className="absolute text-[56vw] sm:text-[42vw] md:text-[32vw] leading-none font-mono font-bold text-white/[0.025] tracking-tighter select-none pointer-events-none will-change-transform"
+          className="absolute text-[56vw] sm:text-[42vw] md:text-[32vw] leading-none font-display font-extrabold text-white/[0.025] tracking-tighter select-none pointer-events-none will-change-transform"
         >
           {chapter.number}
         </div>
 
         <div
           ref={hairlineRef}
-          className="w-16 sm:w-28 h-px bg-gradient-to-r from-transparent via-emerald-400/60 to-transparent mb-5 sm:mb-7 will-change-transform"
+          className="w-16 sm:w-28 h-px bg-gradient-to-r from-transparent via-[#f3f2ee]/45 to-transparent mb-5 sm:mb-7 will-change-transform"
         />
 
         <div ref={element1Ref} className="w-full text-center will-change-transform z-10">
-          <span className="block text-[clamp(2.85rem,13vw,12.5rem)] leading-[0.88] font-semibold tracking-[-0.045em] text-zinc-100 uppercase">
+          <span className="block font-display text-[clamp(2.9rem,13vw,12rem)] leading-[0.86] font-extrabold tracking-[-0.04em] text-[#f3f2ee] uppercase">
             {chapter.titleLeft}
           </span>
         </div>
 
         <div ref={element2Ref} className="w-full text-center will-change-transform z-10 mt-1 sm:mt-2">
-          <span className="block text-[clamp(2.85rem,13vw,12.5rem)] leading-[0.9] font-extralight tracking-[-0.04em] text-zinc-400/85 uppercase">
+          <span className="block font-display text-[clamp(2.9rem,13vw,12rem)] leading-[0.88] font-extrabold tracking-[-0.04em] text-stroke-bone-strong uppercase">
             {chapter.titleRight}
           </span>
         </div>
@@ -235,7 +235,7 @@ export function KineticChapterDivider({ chapterKey, chapters }: KineticChapterDi
         <div className="w-20 sm:w-28 h-px bg-white/[0.08] overflow-hidden relative">
           <div
             ref={progressRef}
-            className="h-full w-full bg-zinc-200/80 origin-left scale-x-0 will-change-transform"
+            className="h-full w-full bg-[#f3f2ee]/80 origin-left scale-x-0 will-change-transform"
           />
         </div>
       </div>

@@ -86,33 +86,33 @@ export function VelocityMarquee({ items: customItems }: VelocityMarqueeProps) {
   return (
     <div
       ref={containerRef}
-      className="relative w-full overflow-hidden border-y border-white/[0.08] bg-zinc-950/90 py-3 select-none space-y-2"
+      className="relative w-full overflow-hidden bg-[#050506] py-8 sm:py-12 select-none space-y-3"
     >
-      <div className="absolute left-0 top-0 bottom-0 w-24 bg-gradient-to-r from-[#09090b] to-transparent z-10 pointer-events-none" />
-      <div className="absolute right-0 top-0 bottom-0 w-24 bg-gradient-to-l from-[#09090b] to-transparent z-10 pointer-events-none" />
+      <div className="absolute left-0 top-0 bottom-0 w-20 sm:w-32 bg-gradient-to-r from-[#050506] to-transparent z-10 pointer-events-none" />
+      <div className="absolute right-0 top-0 bottom-0 w-20 sm:w-32 bg-gradient-to-l from-[#050506] to-transparent z-10 pointer-events-none" />
 
-      {/* Ribbon 1: Leftward Direction */}
+      {/* Ribbon 1: Monumental Display Leftward */}
       <div
         ref={track1Ref}
-        className="flex w-max whitespace-nowrap will-change-transform font-mono text-xs tracking-widest text-zinc-400"
+        className="flex w-max whitespace-nowrap will-change-transform font-display text-4xl sm:text-6xl md:text-7xl font-extrabold uppercase tracking-[-0.03em] leading-none"
       >
         {repeated.map((item, idx) => (
-          <div key={idx} className="flex items-center space-x-6 mx-3">
-            <span className="text-zinc-100 uppercase font-semibold">{item}</span>
-            <span className="text-emerald-500/50">•</span>
+          <div key={idx} className="flex items-center gap-8 mx-4">
+            <span className="text-[#f3f2ee]">{item}</span>
+            <span className="text-zinc-700 font-light">—</span>
           </div>
         ))}
       </div>
 
-      {/* Ribbon 2: Rightward Direction */}
+      {/* Ribbon 2: Hollow Outlined Kinetic Rightward */}
       <div
         ref={track2Ref}
-        className="flex w-max whitespace-nowrap will-change-transform font-mono text-[11px] tracking-wider text-zinc-500"
+        className="flex w-max whitespace-nowrap will-change-transform font-display text-4xl sm:text-6xl md:text-7xl font-extrabold uppercase tracking-[-0.03em] leading-none"
       >
         {repeatedReversed.map((item, idx) => (
-          <div key={idx} className="flex items-center space-x-6 mx-3">
-            <span className="text-zinc-400 uppercase font-normal">{item}</span>
-            <span className="text-zinc-700">•</span>
+          <div key={idx} className="flex items-center gap-8 mx-4">
+            <span className="text-stroke-bone">{item}</span>
+            <span className="text-zinc-800 text-2xl">◆</span>
           </div>
         ))}
       </div>

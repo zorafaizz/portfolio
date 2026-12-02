@@ -5,7 +5,6 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { PORTFOLIO_DATA } from "@/lib/portfolio-data";
 import { useLanguage } from "@/lib/i18n";
-import { ConsolePromptIcon } from "@/components/icons/CustomIcons";
 
 interface KineticManifestoProps {
   paragraphs?: string[];
@@ -80,21 +79,19 @@ export function KineticManifesto({
         opacity: 1,
         yPercent: 0,
         rotateX: 0,
-        filter: "blur(0px)",
         color: (_i: number, target: HTMLSpanElement) =>
-          target.getAttribute("data-keyword") === "true" ? "#10b981" : "#f4f4f5",
+          target.getAttribute("data-keyword") === "true" ? "#10b981" : "#f3f2ee",
       });
       return;
     }
 
     const ctx = gsap.context(() => {
-      // Depth-of-Field Blur + 3D Rotation starting state
+      // Crisp 3D rotation starting state without muddy blur
       gsap.set(validWords, {
-        color: "#18181b",
-        opacity: 0.15,
-        filter: "blur(8px)",
-        rotateX: -45,
-        yPercent: 35,
+        color: "rgba(243, 242, 238, 0.14)",
+        opacity: 1,
+        rotateX: -38,
+        yPercent: 28,
         transformOrigin: "50% 100%",
         transformPerspective: 1000,
       });
@@ -103,7 +100,7 @@ export function KineticManifesto({
         scrollTrigger: {
           trigger: section,
           start: "top top",
-          end: "+=140%",
+          end: "+=130%",
           pin: true,
           scrub: 0.5,
           anticipatePin: 1,
@@ -111,13 +108,11 @@ export function KineticManifesto({
       });
 
       tl.to(validWords, {
-        opacity: 1,
         rotateX: 0,
         yPercent: 0,
-        filter: "blur(0px)",
         color: (_index: number, target: HTMLSpanElement) => {
           const isKey = target.getAttribute("data-keyword") === "true";
-          return isKey ? "#10b981" : "#f4f4f5";
+          return isKey ? "#10b981" : "#f3f2ee";
         },
         stagger: 0.035,
         ease: "power2.out",
@@ -134,63 +129,55 @@ export function KineticManifesto({
     <section
       id="manifesto"
       ref={sectionRef}
-      className="relative w-full min-h-[100svh] bg-[#09090b] select-none flex"
+      className="relative w-full min-h-[100svh] bg-[#050506] select-none flex"
     >
-      <div className="w-full max-w-7xl mx-auto flex-1 flex flex-col justify-between py-20 sm:py-24 px-6">
-        {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-6 border-b border-white/[0.06] gap-3 font-mono text-xs text-zinc-500">
-        <span className="flex items-center space-x-2 text-zinc-200 font-medium">
-          <ConsolePromptIcon className="w-3.5 h-3.5 text-emerald-400" strokeWidth={1.5} />
-          <span>{t.manifesto.headerTag}</span>
-        </span>
-        <span className="text-[11px] text-zinc-400">
-          {t.manifesto.headerRightA} // {t.manifesto.headerRightB}
-        </span>
-      </div>
+      <div className="w-full max-w-7xl mx-auto flex-1 flex flex-col justify-between py-20 sm:py-24 px-5 sm:px-8">
+        {/* Quiet Corner Editorial Header */}
+        <div className="flex items-center justify-between pb-6 font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.28em] text-zinc-500">
+          <span>MANIFESTO</span>
+          <span>
+            {t.manifesto.headerRightA} / {t.manifesto.headerRightB}
+          </span>
+        </div>
 
-      {/* Pinned Scrollytelling 3D Large Text Display */}
-      <div
-        ref={containerRef}
-        className="my-auto py-10 space-y-8 max-w-5xl"
-        style={{ perspective: "1000px" }}
-      >
-        {paragraphs.map((paragraph, pIdx) => {
-          const words = paragraph.split(" ");
-          return (
-            <p
-              key={pIdx}
-              className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-medium tracking-tight leading-[1.28] select-none"
-            >
-              {words.map((word, wIdx) => {
-                const currentIndex = wordGlobalIndex++;
-                const isKey = isKeyword(word);
-                return (
-                  <span
-                    key={wIdx}
-                    ref={(el) => {
-                      wordRefs.current[currentIndex] = el;
-                    }}
-                    data-keyword={isKey ? "true" : "false"}
-                    className={`inline-block mr-[0.26em] will-change-transform transition-transform duration-150 hover:scale-110 cursor-default ${
-                      isKey ? "font-semibold" : ""
-                    }`}
-                  >
-                    {word}
-                  </span>
-                );
-              })}
-            </p>
-          );
-        })}
-      </div>
+        {/* Pinned Scrollytelling Kinetic Display */}
+        <div
+          ref={containerRef}
+          className="my-auto py-8 space-y-8 sm:space-y-10 max-w-6xl"
+          style={{ perspective: "1000px" }}
+        >
+          {paragraphs.map((paragraph, pIdx) => {
+            const words = paragraph.split(" ");
+            return (
+              <p
+                key={pIdx}
+                className="font-display text-2xl sm:text-4xl md:text-5xl lg:text-[3.35rem] font-bold tracking-[-0.025em] leading-[1.16] select-none"
+              >
+                {words.map((word, wIdx) => {
+                  const currentIndex = wordGlobalIndex++;
+                  const isKey = isKeyword(word);
+                  return (
+                    <span
+                      key={wIdx}
+                      ref={(el) => {
+                        wordRefs.current[currentIndex] = el;
+                      }}
+                      data-keyword={isKey ? "true" : "false"}
+                      className="inline-block mr-[0.26em] will-change-transform cursor-default"
+                    >
+                      {word}
+                    </span>
+                  );
+                })}
+              </p>
+            );
+          })}
+        </div>
 
-      <div className="pt-4 border-t border-white/[0.06] flex items-center justify-between font-mono text-[11px] tracking-[0.2em] text-zinc-500">
-        <span>00 // 05</span>
-        <span className="flex items-center space-x-1.5 text-emerald-400">
-          <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-          <span>SCROLL</span>
-        </span>
-      </div>
+        <div className="pt-4 flex items-center justify-between font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.26em] text-zinc-500">
+          <span>00 / 05</span>
+          <span>SCROLL ↓</span>
+        </div>
       </div>
     </section>
   );

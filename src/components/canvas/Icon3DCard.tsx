@@ -5,7 +5,6 @@ import * as THREE from "three";
 import { TechItem } from "@/lib/portfolio-data";
 import { useLanguage } from "@/lib/i18n";
 import { buildTechIconGroup } from "@/components/canvas/tech-3d-icons";
-import { RuntimeDieIcon, VerifiedMarkIcon } from "@/components/icons/CustomIcons";
 
 interface Icon3DCardProps {
   item: TechItem;
@@ -152,64 +151,62 @@ export function Icon3DCard({ item, index }: Icon3DCardProps) {
         transform: transformStyle,
         transition: "transform 0.18s cubic-bezier(0.2, 0.8, 0.2, 1)",
       }}
-      className="relative group rounded-lg border border-white/[0.08] hover:border-white/[0.22] bg-[#111113] p-5 flex flex-col justify-between overflow-hidden shadow-sm transition-colors duration-200 select-none"
+      className="relative group border-b md:border-r border-white/[0.09] hover:bg-white/[0.025] p-6 sm:p-8 flex flex-col justify-between overflow-hidden transition-colors duration-200 select-none"
     >
       {/* Dynamic Specular Glare */}
       <div
         style={glareStyle}
-        className="pointer-events-none absolute inset-0 transition-opacity duration-200 z-20 rounded-lg"
+        className="pointer-events-none absolute inset-0 transition-opacity duration-200 z-20"
       />
 
-      {/* Card Header & 3D WebGL Icon */}
+      {/* Card Header & Floating 3D WebGL Geometry */}
       <div>
         <div className="flex items-start justify-between gap-4">
-          <div>
-            <div className="inline-flex items-center space-x-1.5 font-mono text-[10px] uppercase text-zinc-500 border border-white/[0.06] px-2 py-0.5 rounded bg-zinc-900/80">
-              <RuntimeDieIcon className="w-3 h-3 text-zinc-400" strokeWidth={1.5} />
-              <span>{item.category}</span>
-            </div>
-            <h3 className="text-xl font-semibold tracking-tight text-zinc-100 mt-2">
+          <div className="space-y-1.5">
+            <span className="font-mono text-[10px] uppercase tracking-[0.25em] text-zinc-500 block">
+              0{index + 1} / {item.category}
+            </span>
+            <h3 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-[#f3f2ee]">
               {item.name}
             </h3>
-            <p className="font-mono text-xs text-zinc-400 mt-0.5">{item.spec}</p>
+            <p className="font-mono text-[11px] text-zinc-400">{item.spec}</p>
           </div>
 
-          {/* Three.js Interactive 3D Geometry Canvas */}
-          <div className="w-[84px] h-[84px] rounded border border-white/[0.06] bg-zinc-950/60 flex items-center justify-center overflow-hidden flex-shrink-0">
-            <canvas ref={canvasRef} className="w-[80px] h-[80px]" />
+          <div className="w-[104px] h-[104px] flex items-center justify-center overflow-hidden flex-shrink-0">
+            <canvas ref={canvasRef} className="w-[96px] h-[96px]" />
           </div>
         </div>
 
-        {/* Technical Details List */}
-        <div className="mt-4 space-y-2">
-          {item.details.map((detail, dIdx) => (
-            <div key={dIdx} className="flex items-start space-x-2 text-xs text-zinc-400 leading-relaxed">
-              <VerifiedMarkIcon className="w-3.5 h-3.5 text-emerald-500/80 mt-0.5 flex-shrink-0" strokeWidth={1.5} />
+        {/* Scannable Technical Lines */}
+        <div className="mt-5 space-y-2">
+          {item.details.slice(0, 2).map((detail, dIdx) => (
+            <p key={dIdx} className="text-xs text-zinc-400 leading-relaxed flex items-start gap-2">
+              <span className="text-zinc-600 select-none">—</span>
               <span>{detail}</span>
-            </div>
+            </p>
           ))}
         </div>
       </div>
 
-      {/* Footer Metrics & Proficiency Bar */}
-      <div className="mt-6 pt-4 border-t border-white/[0.06]">
-        <div className="grid grid-cols-3 gap-2 font-mono text-[10px] mb-3">
+      {/* Inline Mono Metrics & Hairline Proficiency */}
+      <div className="mt-8 pt-4 border-t border-white/[0.07] space-y-4">
+        <div className="grid grid-cols-3 gap-3 font-mono text-[10px]">
           {item.metrics.map((metric, mIdx) => (
-            <div key={mIdx} className="bg-zinc-900/50 p-1.5 rounded border border-white/[0.04]">
-              <span className="text-zinc-500 block truncate">{metric.label}</span>
-              <span className="text-zinc-200 font-medium block truncate">{metric.value}</span>
+            <div key={mIdx}>
+              <span className="text-zinc-500 block truncate uppercase">{metric.label}</span>
+              <span className="text-[#f3f2ee] font-medium block truncate mt-0.5">{metric.value}</span>
             </div>
           ))}
         </div>
 
         <div>
-          <div className="flex justify-between items-center text-[11px] font-mono mb-1">
+          <div className="flex justify-between items-center text-[10px] font-mono uppercase tracking-wider mb-1.5">
             <span className="text-zinc-500">{t.arsenal.proficiencyLabel}</span>
-            <span className="text-zinc-300 font-medium">{item.proficiency}%</span>
+            <span className="text-[#f3f2ee] font-medium">{item.proficiency}%</span>
           </div>
-          <div className="w-full h-1 bg-zinc-800 rounded-full overflow-hidden">
+          <div className="w-full h-px bg-white/[0.1] overflow-hidden">
             <div
-              className="h-full bg-zinc-300 transition-all duration-500 rounded-full"
+              className="h-full bg-[#f3f2ee] transition-all duration-500"
               style={{ width: `${item.proficiency}%` }}
             />
           </div>

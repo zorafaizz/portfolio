@@ -1,11 +1,12 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { PORTFOLIO_DATA, PortfolioData } from "@/lib/portfolio-data";
 import { useLanguage } from "@/lib/i18n";
 import { BrandMark } from "@/components/icons/BrandMark";
 import {
-  ShieldLockIcon,
   CopyGlyphIcon,
   CheckGlyphIcon,
   MailGlyphIcon,
@@ -20,6 +21,40 @@ export function Footer({ data: customData }: FooterProps) {
   const { t } = useLanguage();
   const data = customData || PORTFOLIO_DATA;
   const [copied, setCopied] = useState<boolean>(false);
+  const footerRef = useRef<HTMLElement | null>(null);
+  const wordmarkRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    gsap.registerPlugin(ScrollTrigger);
+    const footer = footerRef.current;
+    const wordmark = wordmarkRef.current;
+    if (!footer || !wordmark) return;
+
+    const prefersReduced =
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (prefersReduced) return;
+
+    const ctx = gsap.context(() => {
+      gsap.fromTo(
+        wordmark,
+        { yPercent: 25, opacity: 0.2 },
+        {
+          yPercent: 0,
+          opacity: 1,
+          ease: "none",
+          scrollTrigger: {
+            trigger: footer,
+            start: "top 85%",
+            end: "bottom bottom",
+            scrub: true,
+          },
+        }
+      );
+    }, footer);
+
+    return () => ctx.revert();
+  }, []);
 
   const copyTelemetrySpec = async () => {
     const publicSpec = {
@@ -44,45 +79,49 @@ export function Footer({ data: customData }: FooterProps) {
   const githubLabel = data.cv.personal.github.replace(/^https?:\/\//, "");
 
   return (
-    <footer id="specs" className="relative w-full py-20 px-6 max-w-7xl mx-auto font-mono text-xs">
-      {/* Comprehensive System Specification Grid */}
-      <div className="mb-16">
-        <div className="flex items-center justify-between pb-4 border-b border-white/[0.08] mb-8">
-          <div className="flex items-center space-x-2">
-            <BrandMark className="w-4 h-4 text-zinc-200" />
-            <span className="text-zinc-200 font-semibold uppercase tracking-wider">
-              {t.footer.specTitle}
+    <footer
+      id="specs"
+      ref={footerRef}
+      className="relative w-full pt-24 pb-12 px-5 sm:px-8 max-w-7xl mx-auto overflow-hidden"
+    >
+      {/* Compact System Specification Hairline Table */}
+      <div className="mb-20">
+        <div className="flex items-center justify-between pb-6 border-b border-white/[0.09] mb-10 gap-4">
+          <div className="flex items-center gap-3">
+            <span className="font-mono text-[11px] uppercase tracking-[0.28em] text-zinc-400">
+              05 — {t.footer.specTitle}
             </span>
           </div>
+
           <button
             onClick={copyTelemetrySpec}
-            className="flex items-center space-x-1.5 px-3 py-1 rounded border border-white/[0.08] bg-zinc-900 hover:bg-zinc-800 text-zinc-300 transition-colors"
+            className="flex items-center gap-2 px-3.5 py-2 border border-white/[0.12] hover:bg-[#f3f2ee] hover:text-[#050506] text-zinc-200 font-mono text-[11px] uppercase tracking-wider transition-colors"
           >
             {copied ? (
               <>
-                <CheckGlyphIcon className="w-3.5 h-3.5 text-emerald-400" strokeWidth={1.5} />
-                <span className="text-emerald-400">{t.footer.copiedBtn}</span>
+                <CheckGlyphIcon className="w-3.5 h-3.5" strokeWidth={1.5} />
+                <span>{t.footer.copiedBtn}</span>
               </>
             ) : (
               <>
-                <CopyGlyphIcon className="w-3.5 h-3.5 text-zinc-400" strokeWidth={1.5} />
+                <CopyGlyphIcon className="w-3.5 h-3.5" strokeWidth={1.5} />
                 <span>{t.footer.copyBtn}</span>
               </>
             )}
           </button>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 font-mono text-xs">
           {data.systemSpecs.map((specCat, idx) => (
-            <div key={idx} className="p-4 rounded-lg border border-white/[0.06] bg-[#0c0c0e] space-y-3">
-              <span className="text-[11px] font-semibold text-zinc-300 uppercase tracking-wide block border-b border-white/[0.04] pb-2">
+            <div key={idx} className="space-y-4">
+              <span className="text-[10px] font-semibold text-zinc-400 uppercase tracking-[0.22em] block pb-2 border-b border-white/[0.08]">
                 {specCat.category}
               </span>
-              <div className="space-y-2 text-[11px]">
+              <div className="space-y-3 text-[11px]">
                 {specCat.items.map((item, iIdx) => (
                   <div key={iIdx}>
-                    <span className="text-zinc-500 block text-[10px]">{item.key}:</span>
-                    <span className="text-zinc-300 font-medium block truncate">{item.value}</span>
+                    <span className="text-zinc-500 block text-[10px]">{item.key}</span>
+                    <span className="text-[#f3f2ee] font-medium block truncate mt-0.5">{item.value}</span>
                   </div>
                 ))}
               </div>
@@ -91,65 +130,55 @@ export function Footer({ data: customData }: FooterProps) {
         </div>
       </div>
 
-      {/* Main Footer Summary Strip */}
-      <div className="pt-10 border-t border-white/[0.08] flex flex-col md:flex-row items-start md:items-center justify-between gap-6 text-zinc-500">
-        <div>
-          <div className="flex items-center space-x-2 text-zinc-200 text-sm font-semibold">
-            <span>{data.identity.name.toUpperCase()}</span>
-            <span className="text-zinc-600">//</span>
-            <span className="text-emerald-400 text-xs font-normal">{t.footer.roleTag}</span>
-          </div>
-          <p className="text-[11px] text-zinc-500 mt-1 max-w-md font-sans">
-            {data.identity.positioningStatement}
-          </p>
+      {/* Monumental Closing Kinetic Wordmark */}
+      <div className="py-10 border-t border-white/[0.09] overflow-hidden">
+        <div
+          ref={wordmarkRef}
+          className="font-display text-[clamp(2.8rem,12.2vw,11.5rem)] font-extrabold leading-[0.86] tracking-[-0.045em] text-[#f3f2ee] uppercase select-none will-change-transform"
+        >
+          {data.identity.name.split(" ").slice(0, 2).join(" ")}
+        </div>
+      </div>
+
+      {/* Clean Closing Links & Metadata */}
+      <div className="pt-8 border-t border-white/[0.08] flex flex-col md:flex-row items-start md:items-center justify-between gap-6 font-mono text-xs text-zinc-500">
+        <div className="flex items-center gap-3 text-[#f3f2ee]">
+          <BrandMark className="w-4 h-4 text-[#f3f2ee]" />
+          <span className="uppercase tracking-[0.2em] text-[11px]">{t.footer.roleTag}</span>
         </div>
 
-        {/* Links & Metadata */}
-        <div className="flex flex-wrap items-center gap-4 text-xs">
+        <div className="flex flex-wrap items-center gap-4 text-[11px]">
           <a
             href={githubUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex items-center space-x-1.5 px-3 py-1.5 rounded border border-white/[0.08] bg-zinc-900/60 hover:bg-zinc-800 text-zinc-300 transition-colors"
+            className="editorial-link text-zinc-300 hover:text-[#f3f2ee] transition-colors"
           >
-            <svg
-              className="w-3.5 h-3.5 text-zinc-400"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.5"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22" />
-            </svg>
-            <span>{githubLabel}</span>
+            {githubLabel}
           </a>
+
+          <span className="text-zinc-700">/</span>
 
           <a
             href={`mailto:${data.cv.personal.email}`}
-            className="flex items-center space-x-1.5 px-3 py-1.5 rounded border border-white/[0.08] bg-zinc-900/60 hover:bg-zinc-800 text-zinc-300 transition-colors"
+            className="inline-flex items-center gap-1.5 editorial-link text-zinc-300 hover:text-[#f3f2ee] transition-colors"
           >
             <MailGlyphIcon className="w-3.5 h-3.5 text-zinc-400" strokeWidth={1.5} />
             <span>{data.cv.personal.email}</span>
           </a>
 
-          <div className="flex items-center space-x-1.5 text-zinc-500 px-2 py-1">
-            <PinGlyphIcon className="w-3.5 h-3.5 text-zinc-400" strokeWidth={1.5} />
+          <span className="text-zinc-700 hidden sm:inline">/</span>
+
+          <span className="inline-flex items-center gap-1.5 text-zinc-500">
+            <PinGlyphIcon className="w-3.5 h-3.5 text-zinc-500" strokeWidth={1.5} />
             <span>{data.identity.location}</span>
-          </div>
+          </span>
         </div>
       </div>
 
-      {/* Telemetry Status Bar Bottom */}
-      <div className="mt-8 pt-4 border-t border-white/[0.04] flex flex-col sm:flex-row items-center justify-between gap-2 text-[10px] text-zinc-600">
-        <div className="flex items-center space-x-2">
-          <ShieldLockIcon className="w-3 h-3 text-emerald-500" strokeWidth={1.5} />
-          <span className="text-zinc-400">{t.footer.integrity}</span>
-        </div>
-        <div>
-          <span>{t.footer.producedFor} {data.identity.name.toUpperCase()} &copy; {new Date().getFullYear()}</span>
-        </div>
+      <div className="mt-8 flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.22em] text-zinc-600">
+        <span>{t.footer.integrity}</span>
+        <span>&copy; {new Date().getFullYear()} {data.identity.name.toUpperCase()}</span>
       </div>
     </footer>
   );
