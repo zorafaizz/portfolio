@@ -1,0 +1,77 @@
+{
+  "baseUrl": "https://preview.itsfaiz.my.id",
+  "timestamp": "2026-12-02T15:43:34.154Z",
+  "viewports": [
+    {
+      "viewport": "320x640",
+      "innerWidth": 320,
+      "scrollWidth": 320,
+      "overflowX": false,
+      "scrollHeight": 32646,
+      "h1Font": "inter, \"inter Fallback\"",
+      "h1Size": "48px",
+      "bodyBg": "rgb(9, 9, 11)",
+      "bodyFont": "inter, \"inter Fallback\"",
+      "pageErrors": [],
+      "consoleErrors": []
+    },
+    {
+      "viewport": "390x844",
+      "innerWidth": 390,
+      "scrollWidth": 390,
+      "overflowX": false,
+      "scrollHeight": 31763,
+      "h1Font": "inter, \"inter Fallback\"",
+      "h1Size": "48px",
+      "bodyBg": "rgb(9, 9, 11)",
+      "bodyFont": "inter, \"inter Fallback\"",
+      "pageErrors": [],
+      "consoleErrors": []
+    },
+    {
+      "viewport": "768x1024",
+      "innerWidth": 768,
+      "scrollWidth": 768,
+      "overflowX": false,
+      "scrollHeight": 25700,
+      "h1Font": "inter, \"inter Fallback\"",
+      "h1Size": "96px",
+      "bodyBg": "rgb(9, 9, 11)",
+      "bodyFont": "inter, \"inter Fallback\"",
+      "pageErrors": [],
+      "consoleErrors": []
+    },
+    {
+      "viewport": "1440x900",
+      "innerWidth": 1440,
+      "scrollWidth": 1440,
+      "overflowX": false,
+      "scrollHeight": 22786,
+      "h1Font": "inter, \"inter Fallback\"",
+      "h1Size": "128px",
+      "bodyBg": "rgb(9, 9, 11)",
+      "bodyFont": "inter, \"inter Fallback\"",
+      "pageErrors": [],
+      "consoleErrors": []
+    }
+  ],
+  "mobileHeroTouchCheck": {
+    "initialMode": "playground",
+    "initialTouchAction": "none",
+    "canvasPaintedAlphaSample": 583553,
+    "scrollYDuringPlayground": 0,
+    "scrollYAfterExplore": 919,
+    "toggledMode": "explore",
+    "toggledTouchAction": "pan-y"
+  },
+  "interactions": {
+    "minecraftModalOpened": true,
+    "financialLotOutput": "0.50 Lots",
+    "cvTkjSwitched": true
+  },
+  "reducedMotionCheck": {
+    "noAnimatedCanvas": false,
+    "splitSchematicActivated": true
+  },
+  "errors": []
+}

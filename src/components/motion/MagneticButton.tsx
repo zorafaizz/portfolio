@@ -24,31 +24,31 @@ const VARIANT_CLASSES: Record<
 > = {
   emerald: {
     outer:
-      "bg-[#10b981] text-[#09090b] shadow-[0_0_28px_rgba(16,185,129,0.3)] hover:shadow-[0_0_40px_rgba(16,185,129,0.5)]",
-    fill: "bg-[#f4f4f5]",
-    top: "text-[#09090b]",
-    bottom: "text-[#09090b]",
+      "rounded-lg border border-emerald-500/35 bg-emerald-500/15 hover:border-emerald-400 shadow-[0_0_20px_rgba(16,185,129,0.14)]",
+    fill: "bg-emerald-400",
+    top: "text-emerald-400",
+    bottom: "text-zinc-950",
   },
   violet: {
     outer:
-      "bg-[#8b5cf6] text-[#f4f4f5] shadow-[0_0_28px_rgba(139,92,246,0.3)] hover:shadow-[0_0_40px_rgba(16,185,129,0.45)]",
-    fill: "bg-[#10b981]",
-    top: "text-[#f4f4f5]",
-    bottom: "text-[#09090b]",
+      "rounded-lg border border-violet-500/35 bg-violet-500/15 hover:border-violet-400",
+    fill: "bg-violet-400",
+    top: "text-violet-300",
+    bottom: "text-zinc-950",
   },
   ghost: {
     outer:
-      "bg-white/[0.06] backdrop-blur-md text-[#f4f4f5] hover:shadow-[0_0_32px_rgba(139,92,246,0.35)]",
-    fill: "bg-gradient-to-r from-[#10b981] to-[#8b5cf6]",
-    top: "text-[#f4f4f5]",
-    bottom: "text-[#09090b]",
+      "rounded-lg border border-white/[0.12] bg-zinc-900/80 hover:border-white/[0.25]",
+    fill: "bg-zinc-100",
+    top: "text-zinc-200",
+    bottom: "text-zinc-950",
   },
   light: {
     outer:
-      "bg-[#f4f4f5] text-[#09090b] shadow-[0_0_24px_rgba(244,244,245,0.18)] hover:shadow-[0_0_36px_rgba(16,185,129,0.45)]",
-    fill: "bg-[#10b981]",
-    top: "text-[#09090b]",
-    bottom: "text-[#09090b]",
+      "rounded-lg border border-zinc-200 bg-zinc-100 hover:border-emerald-400",
+    fill: "bg-emerald-400",
+    top: "text-zinc-950",
+    bottom: "text-zinc-950",
   },
 };
 
@@ -76,19 +76,19 @@ export function MagneticButton({
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (!canHover || reduced) return;
 
-    const xTo = gsap.quickTo(btn, "x", { duration: 0.38, ease: "power3.out" });
-    const yTo = gsap.quickTo(btn, "y", { duration: 0.38, ease: "power3.out" });
-    const innerXTo = gsap.quickTo(inner, "x", { duration: 0.32, ease: "power3.out" });
-    const innerYTo = gsap.quickTo(inner, "y", { duration: 0.32, ease: "power3.out" });
+    const xTo = gsap.quickTo(btn, "x", { duration: 0.35, ease: "power3.out" });
+    const yTo = gsap.quickTo(btn, "y", { duration: 0.35, ease: "power3.out" });
+    const innerXTo = gsap.quickTo(inner, "x", { duration: 0.3, ease: "power3.out" });
+    const innerYTo = gsap.quickTo(inner, "y", { duration: 0.3, ease: "power3.out" });
 
     const onMove = (e: PointerEvent) => {
       const rect = btn.getBoundingClientRect();
       const relX = (e.clientX - rect.left) / rect.width - 0.5;
       const relY = (e.clientY - rect.top) / rect.height - 0.5;
-      xTo(Math.max(-10, Math.min(10, relX * 20)));
-      yTo(Math.max(-10, Math.min(10, relY * 18)));
-      innerXTo(Math.max(-5, Math.min(5, relX * 10)));
-      innerYTo(Math.max(-5, Math.min(5, relY * 9)));
+      xTo(Math.max(-9, Math.min(9, relX * 18)));
+      yTo(Math.max(-9, Math.min(9, relY * 16)));
+      innerXTo(Math.max(-4, Math.min(4, relX * 8)));
+      innerYTo(Math.max(-4, Math.min(4, relY * 8)));
     };
 
     const onLeave = () => {
@@ -118,7 +118,7 @@ export function MagneticButton({
       aria-label={ariaLabel}
       aria-pressed={ariaPressed}
       data-testid={testId}
-      className={`magnetic-btn inline-flex items-center justify-center min-h-[48px] px-6 py-3 font-display font-bold tracking-[-0.01em] text-sm cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed select-none ${v.outer} ${className}`}
+      className={`magnetic-btn inline-flex items-center justify-center min-h-[42px] px-4 py-2 font-mono text-xs font-semibold cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed select-none ${v.outer} ${className}`}
     >
       <span aria-hidden="true" className={`magnetic-btn__fill ${v.fill}`} />
       <span ref={innerRef} className="relative z-10 inline-flex items-center justify-center overflow-hidden">

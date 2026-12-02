@@ -1,11 +1,14 @@
 "use client";
 
 import React, { useEffect, useRef, useState, useCallback } from "react";
+import Image from "next/image";
 import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { ScrambleText } from "@/components/motion/ScrambleText";
 import { PORTFOLIO_DATA, PortfolioData } from "@/lib/portfolio-data";
-import { useLanguage } from "@/lib/i18n";
+import { BrandMark } from "@/components/icons/BrandMark";
+import { ConsolePromptIcon, SignalPulseIcon } from "@/components/icons/CustomIcons";
 import { MagneticButton } from "@/components/motion/MagneticButton";
+import { useLanguage } from "@/lib/i18n";
 
 interface TrailPoint {
   x: number;
@@ -24,44 +27,25 @@ interface LandoRevealHeroProps {
 
 type HeroInteractionMode = "playground" | "explore";
 
-// Normalized facial & cranial landmarks derived from untouched 1086x1448 /tp.png
-const PORTRAIT_LANDMARKS = {
-  crownY: 0.086,
-  templeY: 0.242,
-  templeLeftX: 0.273,
-  templeRightX: 0.715,
-  eyeY: 0.318,
-  centerX: 0.494,
-  jawY: 0.449,
-  jawLeftX: 0.367,
-  jawRightX: 0.622,
-  collarY: 0.518,
-};
-
-export function LandoRevealHero({
-  identity: customIdentity,
-  assets,
-}: LandoRevealHeroProps) {
+export function LandoRevealHero({ identity: customIdentity, assets }: LandoRevealHeroProps) {
   const identity = customIdentity || PORTFOLIO_DATA.identity;
   const { locale } = useLanguage();
+  const heroBgSrc = assets?.heroBg || "/bg.jpg";
+  const xRayPortraitSrc = assets?.xRayPortrait || "/tp.png";
+  const nameParts = identity.name.trim().split(/\s+/);
+  const firstLineName = nameParts.slice(0, 2).join(" ").toUpperCase();
+  const secondLineName = nameParts.slice(2).join(" ").toUpperCase();
 
-  const stageRef = useRef<HTMLDivElement | null>(null);
-  const portraitBoxRef = useRef<HTMLDivElement | null>(null);
-  const portraitImgRef = useRef<HTMLImageElement | null>(null);
+  const containerRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const typeLayerTopRef = useRef<HTMLDivElement | null>(null);
-  const typeLayerBotRef = useRef<HTMLDivElement | null>(null);
+  const headlineRef = useRef<HTMLHeadingElement | null>(null);
 
   const [heroMode, setHeroMode] = useState<HeroInteractionMode>("playground");
   const heroModeRef = useRef<HeroInteractionMode>("playground");
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
   const [reducedRevealOpen, setReducedRevealOpen] = useState(false);
 
-  const portraitSrc = assets?.xRayPortrait || "/tp.png";
-  const heroBgSrc = assets?.heroBg || "/bg.jpg";
-  const tpImgRef = useRef<HTMLImageElement | null>(null);
   const pointsRef = useRef<TrailPoint[]>([]);
-
   const pointerStateRef = useRef<{
     activePointerId: number | null;
     lastX: number;
@@ -80,6 +64,8 @@ export function LandoRevealHero({
     interacted: false,
   });
 
+  const tpImgRef = useRef<HTMLImageElement | null>(null);
+
   useEffect(() => {
     heroModeRef.current = heroMode;
   }, [heroMode]);
@@ -87,87 +73,48 @@ export function LandoRevealHero({
   useEffect(() => {
     if (typeof window === "undefined") return;
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const update = () => setPrefersReducedMotion(mq.matches);
-    update();
-    mq.addEventListener?.("change", update);
-    return () => mq.removeEventListener?.("change", update);
+    const sync = () => setPrefersReducedMotion(mq.matches);
+    sync();
+    mq.addEventListener?.("change", sync);
+    return () => mq.removeEventListener?.("change", sync);
   }, []);
 
-  // Preload untouched portrait for X-Ray canvas composite
+  // Crisp subtle entrance polish respecting prefers-reduced-motion
   useEffect(() => {
-    const img = new window.Image();
-    img.src = portraitSrc;
-    tpImgRef.current = img;
-  }, [portraitSrc]);
-
-  // Cartoonish kinetic entrance + scroll-driven parallax split on behind-portrait typography
-  useEffect(() => {
-    if (prefersReducedMotion) return;
-    gsap.registerPlugin(ScrollTrigger);
-
+    if (prefersReducedMotion || !containerRef.current) return;
     const ctx = gsap.context(() => {
-      gsap.from(".hero-char-pop", {
-        y: 55,
-        rotate: -7,
-        scale: 0.84,
+      gsap.from(".hero-stagger", {
+        y: 20,
         opacity: 0,
         duration: 0.72,
-        stagger: 0.028,
-        ease: "back.out(1.7)",
-        clearProps: "transform",
-      });
-
-      gsap.from(".hero-float-in", {
-        y: 22,
-        opacity: 0,
-        duration: 0.7,
         stagger: 0.08,
         ease: "power3.out",
-        delay: 0.2,
+        clearProps: "transform",
       });
-
-      if (typeLayerTopRef.current && typeLayerBotRef.current && stageRef.current) {
-        gsap.to(typeLayerTopRef.current, {
-          xPercent: -8,
-          ease: "none",
-          scrollTrigger: {
-            trigger: stageRef.current,
-            start: "top top",
-            end: "bottom top",
-            scrub: 0.6,
-          },
-        });
-        gsap.to(typeLayerBotRef.current, {
-          xPercent: 8,
-          ease: "none",
-          scrollTrigger: {
-            trigger: stageRef.current,
-            start: "top top",
-            end: "bottom top",
-            scrub: 0.6,
-          },
-        });
-      }
-    }, stageRef);
-
+    }, containerRef);
     return () => ctx.revert();
   }, [prefersReducedMotion]);
 
-  const stampPoint = useCallback((x: number, y: number, speedPxPerSec: number, stageW: number) => {
-    const isNarrow = stageW < 500;
-    const baseRadius = isNarrow ? 58 : 92;
-    const speedFactor = Math.min(speedPxPerSec / 1400, 1);
-    const radius = baseRadius * (0.9 + speedFactor * 0.48);
+  useEffect(() => {
+    const tpImg = new window.Image();
+    tpImg.src = xRayPortraitSrc;
+    tpImgRef.current = tpImg;
+  }, [xRayPortraitSrc]);
 
-    if (pointsRef.current.length >= 70) {
+  const stampPoint = useCallback((x: number, y: number, speedPxPerSec: number, stageW: number) => {
+    const baseRadius = stageW < 768 ? 56 : 86;
+    const speedBoost = Math.min(speedPxPerSec / 1400, 1);
+    const dynamicRadius = Math.min(baseRadius * (0.95 + speedBoost * 0.55), 220);
+
+    if (pointsRef.current.length >= 64) {
       pointsRef.current.shift();
     }
 
     pointsRef.current.push({
       x,
       y,
-      radius,
-      alpha: 1,
+      radius: dynamicRadius,
+      alpha: 1.0,
     });
   }, []);
 
@@ -192,7 +139,7 @@ export function LandoRevealHero({
       const instantSpeed = Math.min(dist / dtSec, 3200);
       st.emaSpeed = st.emaSpeed * 0.72 + instantSpeed * 0.28;
 
-      const stepSize = stageW < 500 ? 11 : 15;
+      const stepSize = stageW < 768 ? 11 : 15;
       const steps = Math.min(Math.max(1, Math.floor(dist / stepSize)), 16);
 
       for (let i = 1; i <= steps; i++) {
@@ -207,31 +154,30 @@ export function LandoRevealHero({
     [stampPoint]
   );
 
-  // Full-stage restored 208b5aa fluid X-Ray reveal canvas with vivid Emerald + Violet + Amber blueprint
   useEffect(() => {
     if (prefersReducedMotion) return;
-
-    const stage = stageRef.current;
+    const container = containerRef.current;
     const canvas = canvasRef.current;
-    if (!stage || !canvas) return;
+    const headline = headlineRef.current;
+    if (!container || !canvas) return;
 
-    const ctx = canvas.getContext("2d", { alpha: true });
+    const ctx = canvas.getContext("2d", { willReadFrequently: false });
     if (!ctx) return;
 
     const maskCanvas = document.createElement("canvas");
     const maskCtx = maskCanvas.getContext("2d");
     if (!maskCtx) return;
 
+    let animFrame = 0;
     let width = 0;
     let height = 0;
     let maxAllowedDpr = 1.5;
     let dpr = 1;
-    let animId = 0;
     let inViewport = true;
     let slowFrameCount = 0;
 
     const applySize = () => {
-      const rect = stage.getBoundingClientRect();
+      const rect = container.getBoundingClientRect();
       if (rect.width <= 0 || rect.height <= 0) return;
       width = rect.width;
       height = rect.height;
@@ -251,10 +197,8 @@ export function LandoRevealHero({
 
     applySize();
 
-    const resizeObserver = new ResizeObserver(() => {
-      applySize();
-    });
-    resizeObserver.observe(stage);
+    const ro = new ResizeObserver(applySize);
+    ro.observe(container);
 
     const io = new IntersectionObserver(
       (entries) => {
@@ -262,10 +206,19 @@ export function LandoRevealHero({
       },
       { threshold: 0.05 }
     );
-    io.observe(stage);
+    io.observe(container);
+
+    const updateHeadlineTilt = (clientX: number, clientY: number) => {
+      if (!headline || width <= 768) return;
+      const cX = width / 2;
+      const cY = height / 2;
+      const rotY = ((clientX - cX) / cX) * 7.5;
+      const rotX = ((clientY - cY) / cY) * -5.5;
+      headline.style.transform = `perspective(900px) rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg) translateZ(12px)`;
+    };
 
     const getLocalCoords = (clientX: number, clientY: number) => {
-      const rect = stage.getBoundingClientRect();
+      const rect = container.getBoundingClientRect();
       return {
         x: clientX - rect.left,
         y: clientY - rect.top,
@@ -274,7 +227,7 @@ export function LandoRevealHero({
     };
 
     const onPointerDown = (e: PointerEvent) => {
-      // Never intercept clicks/taps meant for interactive controls or floating dock buttons
+      // Never steal taps from buttons or the floating dock
       if ((e.target as HTMLElement | null)?.closest('button, a, [data-testid="hero-mobile-dock"]')) {
         return;
       }
@@ -291,7 +244,7 @@ export function LandoRevealHero({
       pointerStateRef.current.hasLast = false;
 
       try {
-        stage.setPointerCapture(e.pointerId);
+        container.setPointerCapture(e.pointerId);
       } catch {}
 
       const { x, y, w } = getLocalCoords(e.clientX, e.clientY);
@@ -311,16 +264,8 @@ export function LandoRevealHero({
 
       const { x, y, w } = getLocalCoords(e.clientX, e.clientY);
       addInterpolatedStroke(x, y, performance.now(), w);
-
-      // Subtle interactive parallax tilt on behind-portrait typography
-      if (e.pointerType === "mouse" && width > 768) {
-        const nx = (x / width - 0.5) * 14;
-        if (typeLayerTopRef.current) {
-          typeLayerTopRef.current.style.transform = `translate3d(${(-nx).toFixed(1)}px, 0, 0)`;
-        }
-        if (typeLayerBotRef.current) {
-          typeLayerBotRef.current.style.transform = `translate3d(${nx.toFixed(1)}px, 0, 0)`;
-        }
+      if (e.pointerType === "mouse") {
+        updateHeadlineTilt(x, y);
       }
     };
 
@@ -330,8 +275,8 @@ export function LandoRevealHero({
       }
       pointerStateRef.current.hasLast = false;
       try {
-        if (stage.hasPointerCapture(e.pointerId)) {
-          stage.releasePointerCapture(e.pointerId);
+        if (container.hasPointerCapture(e.pointerId)) {
+          container.releasePointerCapture(e.pointerId);
         }
       } catch {}
     };
@@ -339,28 +284,31 @@ export function LandoRevealHero({
     const onPointerLeave = (e: PointerEvent) => {
       if (e.pointerType === "mouse") {
         pointerStateRef.current.hasLast = false;
+        if (headline) {
+          headline.style.transform = "perspective(900px) rotateX(0deg) rotateY(0deg) translateZ(0px)";
+        }
       }
     };
 
-    stage.addEventListener("pointerdown", onPointerDown, { passive: true });
-    stage.addEventListener("pointermove", onPointerMove, { passive: true });
-    stage.addEventListener("pointerup", endPointer, { passive: true });
-    stage.addEventListener("pointercancel", endPointer, { passive: true });
-    stage.addEventListener("pointerleave", onPointerLeave, { passive: true });
+    container.addEventListener("pointerdown", onPointerDown, { passive: true });
+    container.addEventListener("pointermove", onPointerMove, { passive: true });
+    container.addEventListener("pointerup", endPointer, { passive: true });
+    container.addEventListener("pointercancel", endPointer, { passive: true });
+    container.addEventListener("pointerleave", onPointerLeave, { passive: true });
 
+    let ambientAngle = 0;
     let prevTime = performance.now();
-    const mountTime = prevTime;
-    let ambientPhase = 0;
+    const startTime = prevTime;
 
-    const render = (now: number) => {
-      animId = requestAnimationFrame(render);
+    const render = (time: number) => {
+      animFrame = requestAnimationFrame(render);
       if (document.hidden || !inViewport || width <= 0 || height <= 0) {
-        prevTime = now;
+        prevTime = time;
         return;
       }
 
-      const rawDtMs = now - prevTime;
-      prevTime = now;
+      const rawDtMs = time - prevTime;
+      prevTime = time;
       const dt = Math.min(Math.max(rawDtMs / 1000, 0.001), 0.05);
 
       if (rawDtMs > 24 && maxAllowedDpr > 1.0) {
@@ -374,17 +322,21 @@ export function LandoRevealHero({
         slowFrameCount = 0;
       }
 
-      // First-glance ambient preview orbit over eye/torso X-ray region
-      if (!pointerStateRef.current.interacted && now - mountTime < 3000) {
-        ambientPhase += dt * 2.3;
-        const cx = width * 0.5 + Math.cos(ambientPhase) * Math.min(width * 0.16, 140);
-        const cy = height * 0.42 + Math.sin(ambientPhase * 1.4) * (height * 0.1);
-        stampPoint(cx, cy, 460, width);
+      if (!pointerStateRef.current.interacted && time - startTime < 3000) {
+        ambientAngle += dt * 2.4;
+        const ambX = width * 0.5 + Math.cos(ambientAngle) * (width * 0.22);
+        const ambY = height * 0.45 + Math.sin(ambientAngle * 1.5) * (height * 0.15);
+        stampPoint(ambX, ambY, 450, width);
+      }
+
+      if (pointsRef.current.length === 0) {
+        ctx.clearRect(0, 0, width, height);
+        return;
       }
 
       maskCtx.clearRect(0, 0, width, height);
 
-      // Frame-rate-independent exponential decay
+      // Frame-rate-independent decay (~60Hz & ~120Hz parity)
       const alphaFactor = Math.pow(0.05, dt / 0.78);
       const radiusFactor = Math.pow(0.54, dt);
 
@@ -400,7 +352,7 @@ export function LandoRevealHero({
 
         const grad = maskCtx.createRadialGradient(pt.x, pt.y, 0, pt.x, pt.y, pt.radius);
         grad.addColorStop(0, `rgba(255, 255, 255, ${pt.alpha.toFixed(3)})`);
-        grad.addColorStop(0.52, `rgba(255, 255, 255, ${(pt.alpha * 0.72).toFixed(3)})`);
+        grad.addColorStop(0.5, `rgba(255, 255, 255, ${(pt.alpha * 0.7).toFixed(3)})`);
         grad.addColorStop(1, "rgba(255, 255, 255, 0)");
 
         maskCtx.fillStyle = grad;
@@ -413,139 +365,71 @@ export function LandoRevealHero({
       if (pointsRef.current.length === 0) return;
 
       ctx.save();
-
-      // Original rich dark obsidian blueprint backdrop
-      ctx.fillStyle = "#0b0e14";
+      ctx.fillStyle = "#0c1117";
       ctx.fillRect(0, 0, width, height);
 
-      // Vivid Emerald grid matrix
-      ctx.strokeStyle = "rgba(16, 185, 129, 0.14)";
+      ctx.strokeStyle = "rgba(16, 185, 129, 0.15)";
       ctx.lineWidth = 1;
-      const gridSize = width < 500 ? 32 : 42;
-      for (let gx = 0; gx < width; gx += gridSize) {
+      const gridSize = 40;
+      for (let x = 0; x < width; x += gridSize) {
         ctx.beginPath();
-        ctx.moveTo(gx, 0);
-        ctx.lineTo(gx, height);
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, height);
         ctx.stroke();
       }
-      for (let gy = 0; gy < height; gy += gridSize) {
+      for (let y = 0; y < height; y += gridSize) {
         ctx.beginPath();
-        ctx.moveTo(0, gy);
-        ctx.lineTo(width, gy);
+        ctx.moveTo(0, y);
+        ctx.lineTo(width, y);
         ctx.stroke();
       }
 
-      // Compute exact image draw rectangle relative to the rendered portrait <img> box
-      const stageRect = stage.getBoundingClientRect();
-      const imgEl = portraitImgRef.current;
-      const imgRect = imgEl ? imgEl.getBoundingClientRect() : stageRect;
+      ctx.strokeStyle = "rgba(228, 228, 231, 0.25)";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.arc(width * 0.5, height * 0.5, Math.min(width, height) * 0.35, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.strokeStyle = "rgba(16, 185, 129, 0.3)";
+      ctx.beginPath();
+      ctx.arc(width * 0.5, height * 0.5, Math.min(width, height) * 0.2, 0, Math.PI * 2);
+      ctx.stroke();
+
       const tpImg = tpImgRef.current;
-
-      let drawX = (width - height * 0.75) * 0.5;
-      let drawY = height * 0.12;
-      let drawW = height * 0.75;
-      let drawH = height * 0.88;
-
-      if (tpImg && tpImg.complete && tpImg.naturalWidth > 0 && imgRect.width > 0 && imgRect.height > 0) {
+      if (tpImg && tpImg.complete && tpImg.naturalWidth > 0) {
         const aspect = tpImg.naturalWidth / tpImg.naturalHeight;
-        drawH = imgRect.height;
-        drawW = drawH * aspect;
-        if (drawW > imgRect.width) {
-          drawW = imgRect.width;
+        let drawH = height * 0.95;
+        let drawW = drawH * aspect;
+        if (drawW > width * 0.8) {
+          drawW = width * 0.8;
           drawH = drawW / aspect;
         }
-        drawX = imgRect.left - stageRect.left + (imgRect.width - drawW) * 0.5;
-        drawY = imgRect.top - stageRect.top + (imgRect.height - drawH);
+        const drawX = (width - drawW) * 0.5;
+        const drawY = height - drawH;
 
         ctx.save();
-        ctx.filter = "grayscale(100%) contrast(1.35) brightness(0.84)";
-        ctx.globalAlpha = 0.88;
+        ctx.globalAlpha = 0.85;
         ctx.drawImage(tpImg, drawX, drawY, drawW, drawH);
         ctx.restore();
       }
 
-      // Aligned Emerald + Violet Holographic Helmet Schematic over measured portrait landmarks
-      const headCx = drawX + drawW * PORTRAIT_LANDMARKS.centerX;
-      const eyeY = drawY + drawH * PORTRAIT_LANDMARKS.eyeY;
-      const crownY = drawY + drawH * PORTRAIT_LANDMARKS.crownY;
-      const jawY = drawY + drawH * PORTRAIT_LANDMARKS.jawY;
-      const collarY = drawY + drawH * PORTRAIT_LANDMARKS.collarY;
-      const templeW = drawW * (PORTRAIT_LANDMARKS.templeRightX - PORTRAIT_LANDMARKS.templeLeftX);
-      const shellRx = templeW * 0.66;
-      const shellRy = (jawY - crownY) * 0.58;
-      const shellCy = (crownY + jawY) * 0.49;
-
-      // Ambient Violet-Emerald Orbital Aura
-      ctx.strokeStyle = "rgba(139, 92, 246, 0.35)";
-      ctx.lineWidth = 1.25;
-      ctx.beginPath();
-      ctx.arc(headCx, eyeY, Math.min(width, height) * 0.32, 0, Math.PI * 2);
-      ctx.stroke();
-
-      ctx.strokeStyle = "rgba(16, 185, 129, 0.55)";
-      ctx.beginPath();
-      ctx.ellipse(headCx, shellCy, shellRx, shellRy, 0, Math.PI * 0.9, Math.PI * 2.1);
-      ctx.stroke();
-
-      // Visor Optical Polygon (Emerald & Violet Telemetry)
-      const visorTop = eyeY - drawH * 0.044;
-      const visorBot = eyeY + drawH * 0.046;
-      const visorGrad = ctx.createLinearGradient(headCx - shellRx, eyeY, headCx + shellRx, eyeY);
-      visorGrad.addColorStop(0, "rgba(16, 185, 129, 0.28)");
-      visorGrad.addColorStop(0.5, "rgba(139, 92, 246, 0.24)");
-      visorGrad.addColorStop(1, "rgba(16, 185, 129, 0.28)");
-
-      ctx.fillStyle = visorGrad;
-      ctx.beginPath();
-      ctx.moveTo(headCx - shellRx * 0.88, eyeY);
-      ctx.lineTo(headCx - shellRx * 0.64, visorTop);
-      ctx.lineTo(headCx + shellRx * 0.64, visorTop);
-      ctx.lineTo(headCx + shellRx * 0.88, eyeY);
-      ctx.lineTo(headCx + shellRx * 0.6, visorBot);
-      ctx.lineTo(headCx - shellRx * 0.6, visorBot);
-      ctx.closePath();
-      ctx.fill();
-      ctx.strokeStyle = "#10b981";
-      ctx.lineWidth = 1.6;
-      ctx.stroke();
-
-      // Jaw & Collar Kinematics
-      ctx.strokeStyle = "rgba(245, 158, 11, 0.65)";
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.moveTo(headCx - shellRx * 0.88, eyeY);
-      ctx.lineTo(drawX + drawW * PORTRAIT_LANDMARKS.jawLeftX, jawY);
-      ctx.lineTo(headCx, collarY);
-      ctx.lineTo(drawX + drawW * PORTRAIT_LANDMARKS.jawRightX, jawY);
-      ctx.lineTo(headCx + shellRx * 0.88, eyeY);
-      ctx.stroke();
-
-      // Minimal corner telemetry strokes inside revealed veil only
-      ctx.font = "500 10px 'JetBrains Mono', monospace";
-      ctx.fillStyle = "rgba(16, 185, 129, 0.92)";
-      ctx.textAlign = "left";
-      ctx.fillText("SYS // X-RAY BLUEPRINT ACTIVE", 28, Math.max(96, height * 0.16));
-      ctx.fillStyle = "rgba(167, 139, 250, 0.9)";
-      ctx.fillText("WG0 // 20.0 TPS // RUST", 28, Math.max(114, height * 0.16 + 18));
-
-      // Apply fluid organic brush mask
       ctx.globalCompositeOperation = "destination-in";
       ctx.drawImage(maskCanvas, 0, 0, width, height);
       ctx.globalCompositeOperation = "source-over";
       ctx.restore();
     };
 
-    animId = requestAnimationFrame(render);
+    animFrame = requestAnimationFrame(render);
 
     return () => {
-      cancelAnimationFrame(animId);
-      resizeObserver.disconnect();
+      cancelAnimationFrame(animFrame);
+      ro.disconnect();
       io.disconnect();
-      stage.removeEventListener("pointerdown", onPointerDown);
-      stage.removeEventListener("pointermove", onPointerMove);
-      stage.removeEventListener("pointerup", endPointer);
-      stage.removeEventListener("pointercancel", endPointer);
-      stage.removeEventListener("pointerleave", onPointerLeave);
+      container.removeEventListener("pointerdown", onPointerDown);
+      container.removeEventListener("pointermove", onPointerMove);
+      container.removeEventListener("pointerup", endPointer);
+      container.removeEventListener("pointercancel", endPointer);
+      container.removeEventListener("pointerleave", onPointerLeave);
     };
   }, [addInterpolatedStroke, prefersReducedMotion, stampPoint]);
 
@@ -558,143 +442,155 @@ export function LandoRevealHero({
       setReducedRevealOpen((prev) => !prev);
       return;
     }
-    const stage = stageRef.current;
-    if (!stage) return;
-    const rect = stage.getBoundingClientRect();
-    stampPoint(rect.width * 0.5, rect.height * 0.36, 750, rect.width);
+    const container = containerRef.current;
+    if (!container) return;
+    const rect = container.getBoundingClientRect();
+    stampPoint(rect.width * 0.5, rect.height * 0.45, 700, rect.width);
   };
 
   const isId = locale === "id";
-  const nameWords = identity.name.split(" ");
-  const topLine = nameWords.slice(0, 2).join(" ");
-  const botLine = nameWords.slice(2).join(" ") || identity.handle;
-  const stageTouchClass = heroMode === "playground" ? "touch-none" : "touch-pan-y";
-
-  const renderPopLetters = (text: string) =>
-    text.split("").map((ch, idx) => (
-      <span
-        key={idx}
-        className={`hero-char-pop kinetic-char ${ch === " " ? "w-[0.26em]" : ""}`}
-      >
-        {ch === " " ? "\u00A0" : ch}
-      </span>
-    ));
+  const touchClass = heroMode === "playground" ? "touch-none" : "touch-pan-y";
 
   return (
-    <section
-      id="hero"
-      ref={stageRef}
+    <div
+      ref={containerRef}
       data-testid="hero-xray-stage"
       data-hero-mode={heroMode}
       tabIndex={0}
-      aria-label="Hero Interactive Stage"
       onKeyDown={(e) => {
         if (e.key === "Enter" || e.key === " ") {
           e.preventDefault();
           handleKeyToggleReveal();
         }
       }}
-      className={`relative w-full h-[100dvh] min-h-[600px] bg-[#09090b] text-[#f4f4f5] overflow-hidden select-none flex flex-col justify-between ${stageTouchClass}`}
+      className={`relative w-full min-h-[100dvh] lg:min-h-[100svh] flex flex-col justify-between overflow-hidden bg-[#09090b] select-none ${touchClass}`}
     >
-      {/* Layer 0: Atmospheric Emerald & Violet Glow + Faint Hardware Backdrop */}
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-0">
-        <img
-          src={heroBgSrc}
-          alt=""
-          draggable={false}
-          className="w-full h-full object-cover object-center opacity-[0.14] grayscale contrast-125 mix-blend-luminosity"
-        />
+      <div className="absolute inset-0 z-0 pointer-events-none flex items-center justify-center overflow-hidden">
+        <div className="absolute inset-0 opacity-20 filter grayscale contrast-125 mix-blend-luminosity">
+          <Image
+            src={heroBgSrc}
+            alt="Hardware and Architecture Silhouette"
+            fill
+            priority
+            className="object-cover object-center"
+          />
+        </div>
+
+        <div className="absolute inset-0 bg-gradient-to-t from-[#09090b] via-[#09090b]/70 to-[#09090b]/80" />
+
+        <div className="absolute w-[600px] h-[600px] rounded-full border border-white/[0.05] pointer-events-none flex items-center justify-center">
+          <div className="w-[450px] h-[450px] rounded-full border border-white/[0.04] border-dashed" />
+          <div className="w-[280px] h-[280px] rounded-full border border-white/[0.06]" />
+        </div>
+      </div>
+
+      {/* Reduced motion static split schematic fallback */}
+      {prefersReducedMotion && reducedRevealOpen && (
         <div
-          className="absolute inset-0"
-          style={{
-            background:
-              "radial-gradient(ellipse 68% 58% at 50% 42%, rgba(16,185,129,0.22) 0%, rgba(139,92,246,0.16) 38%, rgba(9,9,11,0.96) 76%)",
-          }}
-        />
-      </div>
-
-      {/* Layer 1: Edge-to-Edge Cartoonish Fredoka Kinetic Type BEHIND Cutout Portrait */}
-      <div className="relative z-10 pointer-events-none w-full flex-1 flex flex-col justify-between pt-20 sm:pt-24 pb-24 px-3 sm:px-8 overflow-hidden">
-        <h1 className="w-full flex flex-col items-center text-center">
-          <span
-            ref={typeLayerTopRef}
-            className="font-display font-bold tracking-[-0.02em] leading-[0.9] text-[13vw] sm:text-[11vw] lg:text-[9.5vw] text-[#f4f4f5] drop-shadow-[0_10px_35px_rgba(16,185,129,0.2)] will-change-transform"
-          >
-            {renderPopLetters(topLine)}
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 z-15 bg-[#0c1117]/90 flex justify-center items-end"
+          style={{ clipPath: "inset(0 0 0 50%)" }}
+        >
+          <img
+            src={xRayPortraitSrc}
+            alt=""
+            draggable={false}
+            className="h-[88%] w-auto object-contain object-bottom opacity-85"
+          />
+          <span className="font-mono text-xs text-emerald-400 absolute bottom-24 right-6">
+            REDUCED MOTION // SPLIT SCHEMATIC
           </span>
-          <span
-            ref={typeLayerBotRef}
-            className="font-display font-bold tracking-[-0.02em] leading-[0.9] text-[12vw] sm:text-[10vw] lg:text-[8.5vw] bg-gradient-to-r from-[#10b981] via-[#34d399] to-[#a78bfa] bg-clip-text text-transparent mt-1 sm:mt-2 will-change-transform"
-          >
-            {botLine}
-          </span>
-        </h1>
-      </div>
-
-      {/* Layer 2: Centered Unobstructed Cutout Portrait Overlapping Type */}
-      <div
-        ref={portraitBoxRef}
-        className="pointer-events-none absolute inset-x-0 bottom-0 z-20 flex justify-center items-end h-[70dvh] sm:h-[78dvh] lg:h-[86dvh]"
-      >
-        <img
-          ref={portraitImgRef}
-          src={portraitSrc}
-          alt={identity.name}
-          draggable={false}
-          className="h-full w-auto max-w-[94vw] object-contain object-bottom drop-shadow-[0_24px_60px_rgba(0,0,0,0.9)]"
-        />
-
-        {/* Reduced-motion static split schematic overlay */}
-        {prefersReducedMotion && reducedRevealOpen && (
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 flex justify-center items-end"
-            style={{ clipPath: "inset(0 0 0 50%)" }}
-          >
-            <img
-              src={portraitSrc}
-              alt=""
-              draggable={false}
-              className="h-full w-auto max-w-[94vw] object-contain object-bottom grayscale contrast-125 brightness-75 drop-shadow-[0_0_24px_rgba(16,185,129,0.5)]"
-            />
-            <span className="absolute bottom-24 right-6 font-mono text-xs bg-[#09090b]/85 px-3 py-1 rounded-full text-[#10b981]">
-              REDUCED MOTION // SPLIT SCHEMATIC
-            </span>
-          </div>
-        )}
-      </div>
-
-      {/* Layer 3: Full-Bleed Fluid X-Ray Canvas */}
-      {!prefersReducedMotion && (
-        <canvas
-          ref={canvasRef}
-          data-testid="hero-xray-canvas"
-          className="pointer-events-none absolute inset-0 w-full h-full z-30"
-        />
+        </div>
       )}
 
-      {/* Layer 4: Floating Borderless Controls & Safe-Area Dock */}
+      {/* Hero Top Status Strip */}
+      <div className="hero-stagger relative z-10 w-full px-6 pt-24 pb-2 max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3 font-mono text-xs text-zinc-400">
+        <div className="flex items-center space-x-2.5">
+          <span className="inline-flex items-center px-2 py-0.5 rounded border border-emerald-500/30 bg-emerald-500/10 text-emerald-400">
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 mr-2 animate-pulse" />
+            ONLINE
+          </span>
+          <span className="text-zinc-400">
+            <ScrambleText text={identity.education.fieldCode} />
+          </span>
+        </div>
+
+        <div className="flex items-center gap-4 text-[11px] text-zinc-400">
+          <div className="flex items-center space-x-1.5">
+            <SignalPulseIcon className="w-3.5 h-3.5 text-emerald-400" strokeWidth={1.5} />
+            <span>TPS <strong className="text-zinc-200">{identity.telemetry.currentTPS}</strong></span>
+          </div>
+        </div>
+      </div>
+
+      {/* Main Kinetic Typography Display */}
+      <div className="relative z-10 w-full max-w-7xl mx-auto px-6 py-8 sm:py-10 flex flex-col justify-center flex-grow">
+        <div className="max-w-4xl space-y-5">
+          <div className="hero-stagger inline-flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-mono tracking-wider uppercase text-zinc-400 border border-white/[0.08] px-3 py-1 rounded bg-zinc-900/60 backdrop-blur-sm">
+            <ConsolePromptIcon className="w-3.5 h-3.5 text-emerald-400" strokeWidth={1.5} />
+            <span>{identity.education.status}</span>
+            <span className="text-zinc-600">/</span>
+            <span className="text-zinc-200 font-medium">{identity.education.major}</span>
+            {identity.education.institution && (
+              <>
+                <span className="text-zinc-600">@</span>
+                <span className="text-emerald-400 font-medium">{identity.education.institution}</span>
+              </>
+            )}
+          </div>
+
+          <h1
+            ref={headlineRef}
+            style={{
+              transition: "transform 0.15s cubic-bezier(0.2, 0.8, 0.2, 1)",
+              transformStyle: "preserve-3d",
+            }}
+            className="hero-stagger text-5xl sm:text-7xl md:text-8xl lg:text-9xl font-semibold tracking-tighter text-zinc-100 leading-[0.92] select-none will-change-transform"
+          >
+            {firstLineName || "SULTAN FAIZ"}
+            {secondLineName && (
+              <>
+                <br />
+                <span className="text-zinc-400 font-normal">{secondLineName}</span>
+              </>
+            )}
+          </h1>
+
+          <p className="hero-stagger text-sm sm:text-base md:text-lg text-zinc-400 max-w-xl leading-relaxed font-normal">
+            {identity.positioningStatement}
+          </p>
+        </div>
+      </div>
+
+      {/* Bottom Bar & Touch Mode / Explore Controls */}
       <div
         data-testid="hero-mobile-dock"
-        className="relative z-40 w-full px-4 sm:px-8 pb-[max(1rem,env(safe-area-inset-bottom))] pt-2 touch-pan-y pointer-events-auto"
+        className="hero-stagger relative z-30 w-full bg-gradient-to-t from-[#09090b] via-[#09090b]/85 to-transparent pb-[max(0.75rem,env(safe-area-inset-bottom))] touch-pan-y"
       >
-        {/* Mobile Controls (Touch-locked Playground vs Scroll + Liquid Magnetic Explore CTA) */}
-        <div className="lg:hidden flex flex-col gap-2 max-w-md mx-auto">
-          <div className="flex items-center gap-2.5">
+        <div className="max-w-7xl mx-auto px-5 sm:px-6 py-3 sm:py-4 flex flex-wrap items-center justify-between gap-3 text-[11px] font-mono uppercase text-zinc-400">
+          <div className="hidden sm:flex items-center gap-3 tracking-[0.2em]">
+            <BrandMark className="w-3.5 h-3.5 text-zinc-300" />
+            <span>{identity.handle}</span>
+            <span className="text-zinc-600">//</span>
+            <span>{identity.location}</span>
+          </div>
+
+          <div className="flex items-center justify-between sm:justify-end gap-2.5 w-full sm:w-auto">
+            {/* Mobile Play X-Ray vs Scroll Mode Switcher */}
             <div
               role="group"
-              aria-label="Interaction Mode"
-              className="flex items-center rounded-full bg-[#111113]/85 backdrop-blur-md p-1 shadow-[0_10px_30px_rgba(0,0,0,0.6)] shrink-0"
+              aria-label="Hero Interaction Mode"
+              className="lg:hidden flex items-center rounded-lg border border-white/[0.1] bg-zinc-900/90 p-0.5 text-[11px]"
             >
               <button
                 type="button"
                 data-testid="mode-playground-btn"
                 onClick={() => setHeroMode("playground")}
                 aria-pressed={heroMode === "playground"}
-                className={`min-h-[40px] px-3.5 rounded-full text-xs font-display font-semibold transition-colors cursor-pointer ${
+                className={`min-h-[38px] px-3 rounded-md font-semibold transition-colors cursor-pointer ${
                   heroMode === "playground"
-                    ? "bg-[#10b981] text-[#09090b]"
-                    : "text-zinc-300 hover:text-white"
+                    ? "bg-emerald-500 text-zinc-950"
+                    : "text-zinc-400 hover:text-zinc-200"
                 }`}
               >
                 Play X-Ray
@@ -704,57 +600,43 @@ export function LandoRevealHero({
                 data-testid="mode-explore-btn"
                 onClick={() => setHeroMode("explore")}
                 aria-pressed={heroMode === "explore"}
-                className={`min-h-[40px] px-3.5 rounded-full text-xs font-display font-semibold transition-colors cursor-pointer ${
+                className={`min-h-[38px] px-3 rounded-md font-semibold transition-colors cursor-pointer ${
                   heroMode === "explore"
-                    ? "bg-[#8b5cf6] text-[#f4f4f5]"
-                    : "text-zinc-300 hover:text-white"
+                    ? "bg-zinc-100 text-zinc-950"
+                    : "text-zinc-400 hover:text-zinc-200"
                 }`}
               >
                 Scroll
               </button>
             </div>
 
+            {prefersReducedMotion && (
+              <MagneticButton
+                variant="ghost"
+                onClick={handleKeyToggleReveal}
+                className="hidden sm:inline-flex"
+              >
+                {reducedRevealOpen ? "Hide Schematic" : "Toggle Schematic"}
+              </MagneticButton>
+            )}
+
             <MagneticButton
               variant="emerald"
               testId="hero-explore-btn"
               onClick={handleExploreClick}
-              className="flex-1 whitespace-nowrap px-4"
+              className="flex-1 sm:flex-initial whitespace-nowrap"
             >
               {isId ? "Explore ↓" : "Explore ↓"}
             </MagneticButton>
           </div>
         </div>
-
-        {/* Desktop Floating Bottom Corners */}
-        <div className="hidden lg:flex items-end justify-between w-full max-w-[1440px] mx-auto">
-          <div className="hero-float-in space-y-1.5 backdrop-blur-md bg-[#09090b]/55 px-5 py-3.5 rounded-2xl">
-            <div className="flex items-center gap-2 font-mono text-[11px] text-[#10b981]">
-              <span className="w-2 h-2 rounded-full bg-[#10b981] animate-pulse" />
-              <span>{identity.telemetry.status}</span>
-              <span className="text-zinc-600">//</span>
-              <span className="text-violet-400">20.0 TPS · WIREGUARD</span>
-            </div>
-            <p className="text-sm text-zinc-200 max-w-md font-sans">
-              {isId
-                ? "Siswa TKJ kelas 12 yang ngerakit sistem jaringan, server 20.0 TPS, AI router & market telemetry."
-                : "Grade 12 TKJ systems builder architecting low-latency networks, 20.0 TPS clusters & AI tooling."}
-            </p>
-          </div>
-
-          <div className="hero-float-in flex items-center gap-3">
-            <MagneticButton variant="ghost" onClick={handleKeyToggleReveal}>
-              {prefersReducedMotion
-                ? reducedRevealOpen
-                  ? "Hide Schematic"
-                  : "Toggle Schematic"
-                : "Pulse X-Ray"}
-            </MagneticButton>
-            <MagneticButton variant="emerald" onClick={handleExploreClick}>
-              {isId ? "Jelajahi Karya ↓" : "Explore Work ↓"}
-            </MagneticButton>
-          </div>
-        </div>
       </div>
-    </section>
+
+      <canvas
+        ref={canvasRef}
+        data-testid="hero-xray-canvas"
+        className="absolute inset-0 z-20 pointer-events-none w-full h-full"
+      />
+    </div>
   );
 }

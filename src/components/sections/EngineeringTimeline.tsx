@@ -5,6 +5,11 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { PORTFOLIO_DATA, TimelineMilestone } from "@/lib/portfolio-data";
 import { useLanguage } from "@/lib/i18n";
+import {
+  BranchNodeIcon,
+  VerifiedMarkIcon,
+  SignalPulseIcon,
+} from "@/components/icons/CustomIcons";
 
 interface EngineeringTimelineProps {
   timeline?: TimelineMilestone[];
@@ -28,12 +33,8 @@ export function EngineeringTimeline({ timeline }: EngineeringTimelineProps) {
 
     if (!container || !lineProgress || validItems.length === 0) return;
 
-    const prefersReduced =
-      typeof window !== "undefined" &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (prefersReduced) return;
-
     const ctx = gsap.context(() => {
+      // Animate vertical laser progress line
       gsap.fromTo(
         lineProgress,
         { scaleY: 0 },
@@ -42,27 +43,28 @@ export function EngineeringTimeline({ timeline }: EngineeringTimelineProps) {
           ease: "none",
           scrollTrigger: {
             trigger: container,
-            start: "top 65%",
+            start: "top 60%",
             end: "bottom 80%",
             scrub: true,
           },
         }
       );
 
+      // Animate each milestone card entry
       validItems.forEach((item) => {
         gsap.fromTo(
           item,
-          { opacity: 0.25, y: 42 },
+          { opacity: 0.3, y: 40 },
           {
             opacity: 1,
             y: 0,
-            duration: 0.85,
-            ease: "power3.out",
+            duration: 0.8,
+            ease: "power2.out",
             scrollTrigger: {
               trigger: item,
-              start: "top 82%",
-              end: "top 46%",
-              scrub: 0.45,
+              start: "top 75%",
+              end: "top 45%",
+              scrub: 0.4,
             },
           }
         );
@@ -76,109 +78,135 @@ export function EngineeringTimeline({ timeline }: EngineeringTimelineProps) {
     <section
       id="timeline"
       ref={containerRef}
-      className="relative w-full py-24 sm:py-32 px-5 sm:px-10 bg-[#09090b] text-[#f4f4f5] overflow-hidden"
+      className="relative w-full py-20 px-6 max-w-7xl mx-auto border-b border-white/[0.08]"
     >
-      <div className="max-w-[1360px] mx-auto">
-        <div className="flex flex-col md:flex-row md:items-end justify-between mb-16 gap-6">
-          <div>
-            <span className="font-mono text-[11px] uppercase tracking-[0.24em] text-[#a78bfa] block mb-2.5">
-              03 // {t.timeline.eyebrow}
-            </span>
-            <h2 className="font-display text-4xl sm:text-6xl font-bold tracking-[-0.02em] text-[#f4f4f5] leading-[1.0]">
-              {t.timeline.title}
-            </h2>
+      {/* Section Header */}
+      <div className="flex flex-col md:flex-row md:items-end justify-between pb-8 border-b border-white/[0.06] mb-12 gap-4">
+        <div>
+          <div className="inline-flex items-center space-x-2 font-mono text-xs text-zinc-500 mb-2">
+            <span className="text-zinc-300 font-semibold">03</span>
+            <span className="text-zinc-600">//</span>
+            <span className="text-emerald-400">{t.timeline.eyebrow}</span>
           </div>
-
-          <p className="text-zinc-400 text-sm sm:text-base max-w-md leading-relaxed font-sans">
+          <h2 className="text-3xl sm:text-4xl font-semibold tracking-tight text-zinc-100">
+            {t.timeline.title}
+          </h2>
+          <p className="text-zinc-400 text-sm max-w-xl mt-2 leading-relaxed">
             {t.timeline.description}
           </p>
         </div>
 
-        {/* Glowing Emerald-to-Violet Vertical Energy Rail */}
-        <div className="relative pl-6 sm:pl-12">
-          <div className="absolute left-0 top-2 bottom-2 w-[2px] rounded-full bg-white/[0.06]" />
-          <div
-            ref={lineProgressRef}
-            className="absolute left-0 top-2 bottom-2 w-[3px] rounded-full bg-gradient-to-b from-[#10b981] via-[#8b5cf6] to-[#f59e0b] origin-top will-change-transform shadow-[0_0_16px_rgba(16,185,129,0.5)]"
-          />
+        {/* Telemetry Stat Pill */}
+        <div className="font-mono text-xs text-zinc-400 flex items-center space-x-2.5 border border-white/[0.06] px-3 py-2 rounded-lg bg-zinc-900/40 shrink-0">
+          <BranchNodeIcon className="w-4 h-4 text-emerald-400" strokeWidth={1.5} />
+          <span>{t.timeline.pill}</span>
+        </div>
+      </div>
 
-          <div className="space-y-16">
-            {timelineItems.map((milestone, idx) => (
-              <div
-                key={milestone.id}
-                ref={(el) => {
-                  itemRefs.current[idx] = el;
-                }}
-                className="relative grid grid-cols-1 lg:grid-cols-12 gap-8"
-              >
-                {/* Glowing Node Marker */}
-                <span
-                  aria-hidden="true"
-                  className="absolute -left-[29px] sm:-left-[53px] top-3 w-3 h-3 rounded-full bg-[#10b981] shadow-[0_0_16px_rgba(16,185,129,0.85)]"
-                />
+      {/* Vertical Timeline Structure */}
+      <div className="relative pl-6 sm:pl-10 md:pl-16">
+        {/* Continuous Background Rail Line */}
+        <div className="absolute left-[11px] sm:left-[19px] md:left-[31px] top-4 bottom-4 w-[2px] bg-zinc-800" />
 
-                {/* Left: Monumental Fredoka Year */}
-                <div className="lg:col-span-4 space-y-2">
-                  <div className="font-display text-5xl sm:text-7xl font-bold tracking-tight bg-gradient-to-r from-[#f4f4f5] via-[#10b981] to-[#a78bfa] bg-clip-text text-transparent tabular-mono leading-none">
-                    {milestone.year}
+        {/* Glowing Laser Progress Line (GSAP Driven) */}
+        <div
+          ref={lineProgressRef}
+          className="absolute left-[11px] sm:left-[19px] md:left-[31px] top-4 bottom-4 w-[2px] bg-gradient-to-b from-emerald-500 via-emerald-400 to-amber-500 origin-top shadow-[0_0_12px_rgba(16,185,129,0.5)] will-change-transform"
+        />
+
+        {/* Milestone Cards */}
+        <div className="space-y-16">
+          {timelineItems.map((milestone, idx) => (
+            <div
+              key={milestone.id}
+              ref={(el) => {
+                itemRefs.current[idx] = el;
+              }}
+              className="relative group"
+            >
+              {/* Laser Node Beacon */}
+              <div className="absolute -left-[30px] sm:-left-[38px] md:-left-[50px] top-6 w-5 h-5 rounded-full border-2 border-emerald-400 bg-[#09090b] flex items-center justify-center shadow-[0_0_8px_rgba(16,185,129,0.4)] z-10 transition-transform duration-200 group-hover:scale-125">
+                <div className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+              </div>
+
+              {/* Milestone Box */}
+              <div className="rounded-xl border border-white/[0.08] hover:border-white/[0.18] bg-[#0d0d10] p-6 sm:p-8 space-y-6 transition-colors duration-200">
+                {/* Milestone Top Bar */}
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-white/[0.06] gap-3 font-mono text-xs">
+                  <div className="flex items-center space-x-3">
+                    <span className="text-zinc-100 font-semibold text-lg">{milestone.year}</span>
+                    <span className="text-zinc-600">//</span>
+                    <span className="text-emerald-400">{milestone.epoch}</span>
                   </div>
-                  <div className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#10b981] pt-1">
-                    {milestone.epoch}
-                  </div>
-                  <div className="font-mono text-[10px] uppercase tracking-wider text-zinc-400">
-                    {milestone.category}
+                  <div className="inline-flex items-center space-x-2 text-zinc-500 text-[11px] bg-zinc-900/60 px-2.5 py-1 rounded border border-white/[0.04]">
+                    <SignalPulseIcon className="w-3.5 h-3.5 text-zinc-400" strokeWidth={1.5} />
+                    <span>{milestone.category}</span>
                   </div>
                 </div>
 
-                {/* Right: Open Kinetic Content */}
-                <div className="lg:col-span-8 space-y-5 p-6 rounded-3xl bg-white/[0.02] hover:bg-white/[0.04] transition-colors">
-                  <div>
-                    <h3 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-[#f4f4f5]">
-                      {milestone.title}
-                    </h3>
-                    <p className="font-mono text-xs text-violet-300 mt-1">{milestone.subtitle}</p>
-                    <p className="text-zinc-300 text-sm sm:text-base leading-relaxed mt-3.5 font-sans">
-                      {milestone.description}
-                    </p>
-                  </div>
+                {/* Milestone Title & Description */}
+                <div>
+                  <h3 className="text-xl sm:text-2xl font-semibold tracking-tight text-zinc-100">
+                    {milestone.title}
+                  </h3>
+                  <p className="font-mono text-xs text-zinc-400 mt-1">{milestone.subtitle}</p>
+                  <p className="text-zinc-300 text-sm leading-relaxed mt-4">
+                    {milestone.description}
+                  </p>
+                </div>
 
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1">
+                {/* Key Achievements List */}
+                <div className="space-y-2 pt-2">
+                  <span className="font-mono text-[11px] text-zinc-500 uppercase tracking-wider block">
+                    {t.timeline.findingsLabel}
+                  </span>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
                     {milestone.achievements.map((ach, aIdx) => (
                       <div
                         key={aIdx}
-                        className="flex items-start gap-2.5 text-xs text-zinc-300 leading-relaxed"
+                        className="flex items-start space-x-2 text-xs text-zinc-400 leading-relaxed p-2.5 rounded bg-zinc-950/40 border border-white/[0.04]"
                       >
-                        <span className="text-[#10b981] select-none">◆</span>
+                        <VerifiedMarkIcon
+                          className="w-3.5 h-3.5 text-emerald-400 mt-0.5 flex-shrink-0"
+                          strokeWidth={1.5}
+                        />
                         <span>{ach}</span>
                       </div>
                     ))}
                   </div>
+                </div>
 
-                  <div className="pt-3 flex flex-col lg:flex-row lg:items-center justify-between gap-4 font-mono text-[11px]">
-                    <div className="flex flex-wrap items-center gap-2 text-zinc-300">
-                      {milestone.stack.map((tech, tIdx) => (
-                        <span
-                          key={tIdx}
-                          className="px-2.5 py-1 rounded-full bg-white/[0.05] text-zinc-200"
-                        >
-                          {tech}
-                        </span>
-                      ))}
-                    </div>
+                {/* Tech Stack & Telemetry Strip */}
+                <div className="pt-4 border-t border-white/[0.06] flex flex-col lg:flex-row lg:items-center justify-between gap-4 font-mono text-xs">
+                  {/* Stack Pills */}
+                  <div className="flex flex-wrap gap-1.5 items-center">
+                    <span className="text-[10px] text-zinc-500 mr-1">{t.timeline.stackLabel}</span>
+                    {milestone.stack.map((tech, tIdx) => (
+                      <span
+                        key={tIdx}
+                        className="px-2 py-0.5 rounded border border-white/[0.06] bg-zinc-900/80 text-zinc-300 text-[10px]"
+                      >
+                        {tech}
+                      </span>
+                    ))}
+                  </div>
 
-                    <div className="flex flex-wrap items-center gap-4 text-[11px] flex-shrink-0">
-                      {milestone.telemetry.map((tel, mIdx) => (
-                        <div key={mIdx} className="flex items-center gap-1.5">
-                          <span className="text-zinc-500">{tel.label}:</span>
-                          <span className="text-[#10b981] font-semibold tabular-mono">{tel.value}</span>
-                        </div>
-                      ))}
-                    </div>
+                  {/* Telemetry Metrics */}
+                  <div className="flex items-center space-x-3 text-[11px] flex-shrink-0">
+                    {milestone.telemetry.map((tel, mIdx) => (
+                      <div key={mIdx} className="flex items-center space-x-1.5">
+                        <span className="text-zinc-500">{tel.label}:</span>
+                        <span className="text-zinc-200 font-medium">{tel.value}</span>
+                        {mIdx < milestone.telemetry.length - 1 && (
+                          <span className="text-zinc-700 ml-2">/</span>
+                        )}
+                      </div>
+                    ))}
                   </div>
                 </div>
               </div>
-            ))}
-          </div>
+            </div>
+          ))}
         </div>
       </div>
     </section>

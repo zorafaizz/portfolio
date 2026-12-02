@@ -312,7 +312,7 @@ export function buildTechIconGroup(id: string, name: string, fallbackColor = "#1
       new THREE.MeshStandardMaterial({
         color: new THREE.Color("#3c873a"),
         emissive: new THREE.Color("#10b981"),
-        emissiveIntensity: 0.22,
+        emissiveIntensity: 0.18,
         metalness: 0.55,
         roughness: 0.25,
       })
@@ -321,8 +321,8 @@ export function buildTechIconGroup(id: string, name: string, fallbackColor = "#1
     const coreMat = trackMat(
       new THREE.MeshStandardMaterial({
         color: new THREE.Color("#68a063"),
-        metalness: 0.48,
-        roughness: 0.22,
+        metalness: 0.45,
+        roughness: 0.2,
       })
     );
 

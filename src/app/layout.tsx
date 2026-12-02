@@ -4,16 +4,9 @@ import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import "./globals.css";
 
-const fredoka = localFont({
-  src: "./fonts/Fredoka-Var.woff2",
-  weight: "500 700",
-  variable: "--font-display",
-  display: "swap",
-});
-
-const bricolage = localFont({
-  src: "./fonts/Bricolage-Var.woff2",
-  weight: "400 800",
+const inter = localFont({
+  src: "./fonts/Inter-Var.woff2",
+  weight: "300 800",
   variable: "--font-sans",
   display: "swap",
 });
@@ -87,11 +80,8 @@ export default function RootLayout({
   const isVercel = process.env.VERCEL === "1";
 
   return (
-    <html
-      lang="id"
-      className={`dark ${fredoka.variable} ${bricolage.variable} ${jetbrainsMono.variable}`}
-    >
-      <body className="bg-[#09090b] text-[#f4f4f5] min-h-screen antialiased selection:bg-[#10b981] selection:text-[#09090b]">
+    <html lang="id" className={`dark ${inter.variable} ${jetbrainsMono.variable}`}>
+      <body className="bg-background text-foreground min-h-screen antialiased selection:bg-zinc-800 selection:text-zinc-100">
         {children}
         {isVercel && (
           <>

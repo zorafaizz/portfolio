@@ -1,13 +1,13 @@
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { CreatureMode } from "@/components/canvas/CreatureFollower";
 import { PortfolioData, PORTFOLIO_DATA } from "@/lib/portfolio-data";
 import { LOCALE_OPTIONS, useLanguage } from "@/lib/i18n";
 import { BrandMark } from "@/components/icons/BrandMark";
 import {
+  SignalPulseIcon,
   ReplayGlyphIcon,
   MenuBarsIcon,
   CloseCrossIcon,
@@ -25,6 +25,7 @@ export function Navbar({ identity: customIdentity }: NavbarProps) {
   const router = useRouter();
 
   const [creatureMode, setCreatureMode] = useState<CreatureMode>("dragon");
+  const [fps, setFps] = useState<number>(60);
   const [mobileMenuOpen, setMobileMenuOpen] = useState<boolean>(false);
   const [langMenuOpen, setLangMenuOpen] = useState<boolean>(false);
   const langRef = useRef<HTMLDivElement | null>(null);
@@ -57,6 +58,26 @@ export function Navbar({ identity: customIdentity }: NavbarProps) {
       window.removeEventListener("keydown", onKey);
     };
   }, [langMenuOpen]);
+
+  // Live FPS counter
+  useEffect(() => {
+    let frameCount = 0;
+    let lastTime = performance.now();
+    let animId: number;
+
+    const measure = (now: number) => {
+      frameCount++;
+      if (now - lastTime >= 1000) {
+        setFps(Math.round((frameCount * 1000) / (now - lastTime)));
+        frameCount = 0;
+        lastTime = now;
+      }
+      animId = requestAnimationFrame(measure);
+    };
+
+    animId = requestAnimationFrame(measure);
+    return () => cancelAnimationFrame(animId);
+  }, []);
 
   // Stealth keyboard shortcut: Ctrl + Shift + L -> /login
   useEffect(() => {
@@ -96,81 +117,64 @@ export function Navbar({ identity: customIdentity }: NavbarProps) {
   const currentLocaleObj = LOCALE_OPTIONS.find((o) => o.code === locale) || LOCALE_OPTIONS[0];
 
   return (
-    <header className="fixed top-0 inset-x-0 z-50 pointer-events-none bg-gradient-to-b from-[#09090b]/95 via-[#09090b]/75 to-transparent backdrop-blur-md">
-      <nav className="pointer-events-auto max-w-[1440px] mx-auto w-full flex items-center justify-between gap-4 px-4 sm:px-6 lg:px-10 h-16">
-        {/* Left: Brand Mark */}
-        <button
-          onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-          className="flex items-center gap-2.5 text-[#f4f4f5] hover:opacity-85 transition-opacity shrink-0 cursor-pointer"
-          aria-label="Back to top"
-        >
-          <BrandMark className="w-5 h-5 text-[#f4f4f5]" />
-          <span className="font-display font-bold tracking-tight text-base">
-            {identity.shortName || "Faiz"}
-          </span>
-        </button>
-
-        {/* Center: Editorial Section Links */}
-        <div className="hidden md:flex items-center gap-6 lg:gap-7 text-xs font-display font-semibold tracking-wide text-zinc-400">
-          {[
-            { id: "manifesto", label: t.nav.manifesto },
-            { id: "arsenal", label: t.nav.arsenal },
-            { id: "domains", label: t.nav.domains },
-            { id: "timeline", label: t.nav.timeline },
-            { id: "cv", label: t.nav.cv },
-            { id: "specs", label: t.nav.telemetry },
-          ].map((item) => (
-            <button
-              key={item.id}
-              onClick={() => scrollToSection(item.id)}
-              className="editorial-link hover:text-[#10b981] transition-colors py-1 cursor-pointer"
-            >
-              {item.label}
-            </button>
-          ))}
-          <Link
-            href="/review"
-            className="editorial-link text-violet-400 hover:text-white font-mono text-[11px] transition-colors py-1"
+    <header className="fixed top-4 left-0 right-0 z-50 flex flex-col items-center px-4 pointer-events-none">
+      <nav className="pointer-events-auto max-w-6xl w-full flex items-center justify-between gap-3 px-4 py-2 rounded-full border border-white/[0.08] bg-zinc-950/85 backdrop-blur-md shadow-lg shadow-black/40 text-xs font-mono">
+        {/* Left: Brand */}
+        <div className="flex items-center space-x-2.5 shrink-0">
+          <button
+            onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+            className="flex items-center space-x-2 text-zinc-100 hover:text-white transition-colors whitespace-nowrap"
           >
-            /review
-          </Link>
+            <BrandMark className="w-4 h-4 text-zinc-100" />
+            <span className="font-semibold tracking-tight">
+              {identity.shortName ? `${identity.shortName.toUpperCase()}.SYS` : "FAIZ.SYS"}
+            </span>
+          </button>
+          <span className="text-zinc-600 hidden xl:inline">/</span>
+          <span className="text-zinc-500 text-[11px] hidden xl:inline whitespace-nowrap">
+            {identity.education.fieldCode}
+          </span>
         </div>
 
-        {/* Right: Creature Companion & Controls */}
-        <div className="flex items-center gap-2 shrink-0">
-          {/* Creature Companion Switcher */}
-          <div className="hidden sm:flex items-center rounded-full bg-white/[0.06] backdrop-blur-md p-0.5 font-mono text-[10px] tracking-wider">
-            {(["dragon", "spider", "off"] as CreatureMode[]).map((m) => (
-              <button
-                key={m}
-                onClick={() => cycleCreatureMode(m)}
-                className={`px-2.5 py-1 rounded-full transition-colors cursor-pointer ${
-                  creatureMode === m
-                    ? "bg-[#10b981] text-[#09090b] font-bold"
-                    : "text-zinc-300 hover:text-white"
-                }`}
-                title={m === "dragon" ? "Mecha-Dragon IK" : m === "spider" ? "Cyber-Spider IK" : "Off"}
-              >
-                {m.toUpperCase()}
-              </button>
-            ))}
-          </div>
+        {/* Center: Section Links */}
+        <div className="hidden md:flex items-center gap-4 lg:gap-5 text-zinc-400 text-[11px] whitespace-nowrap">
+          <button onClick={() => scrollToSection("manifesto")} className="hover:text-zinc-100 transition-colors">
+            {t.nav.manifesto}
+          </button>
+          <button onClick={() => scrollToSection("arsenal")} className="hover:text-zinc-100 transition-colors">
+            {t.nav.arsenal}
+          </button>
+          <button onClick={() => scrollToSection("domains")} className="hover:text-zinc-100 transition-colors">
+            {t.nav.domains}
+          </button>
+          <button onClick={() => scrollToSection("timeline")} className="hover:text-zinc-100 transition-colors">
+            {t.nav.timeline}
+          </button>
+          <button onClick={() => scrollToSection("cv")} className="hover:text-zinc-100 transition-colors">
+            {t.nav.cv}
+          </button>
+          <button onClick={() => scrollToSection("specs")} className="hover:text-zinc-100 transition-colors">
+            {t.nav.telemetry}
+          </button>
+        </div>
 
-          {/* Language Dropdown */}
+        {/* Right: Compact Controls */}
+        <div className="flex items-center gap-2 shrink-0">
+          {/* Compact Language Dropdown */}
           <div className="relative" ref={langRef}>
             <button
               onClick={() => setLangMenuOpen((prev) => !prev)}
-              className="flex items-center gap-1.5 min-h-[36px] px-3 py-1.5 rounded-full bg-white/[0.06] hover:bg-white/[0.12] text-[#f4f4f5] font-mono text-[10px] tracking-wider transition-colors cursor-pointer"
+              className="flex items-center space-x-1 px-2 py-1 rounded-full border border-white/[0.08] bg-zinc-900/70 hover:bg-zinc-800 text-zinc-200 text-[10px] transition-colors whitespace-nowrap"
               title={t.nav.language}
               aria-expanded={langMenuOpen}
             >
-              <GlobeMeridianIcon className="w-3 h-3 text-[#10b981]" strokeWidth={1.5} />
+              <GlobeMeridianIcon className="w-3 h-3 text-emerald-400" strokeWidth={1.5} />
               <span className="font-semibold">{currentLocaleObj.short}</span>
               <ChevronGlyphIcon className="w-2.5 h-2.5 text-zinc-400" />
             </button>
 
             {langMenuOpen && (
-              <div className="absolute right-0 mt-2 w-44 rounded-2xl bg-[#111113]/95 backdrop-blur-xl p-1.5 shadow-[0_20px_50px_rgba(0,0,0,0.85)] z-50 space-y-0.5 overscroll-contain">
+              <div className="absolute right-0 mt-2 w-44 rounded-xl border border-white/[0.1] bg-zinc-950/95 backdrop-blur-md p-1.5 shadow-2xl z-50 space-y-0.5">
                 {LOCALE_OPTIONS.map((opt) => (
                   <button
                     key={opt.code}
@@ -178,34 +182,79 @@ export function Navbar({ identity: customIdentity }: NavbarProps) {
                       setLocale(opt.code);
                       setLangMenuOpen(false);
                     }}
-                    className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-[11px] font-mono transition-colors cursor-pointer ${
+                    className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-[11px] transition-colors ${
                       locale === opt.code
-                        ? "bg-[#10b981] text-[#09090b] font-bold"
-                        : "text-zinc-300 hover:bg-white/[0.08] hover:text-white"
+                        ? "bg-emerald-500/15 text-emerald-400 font-semibold"
+                        : "text-zinc-300 hover:bg-zinc-900 hover:text-white"
                     }`}
                   >
                     <span>{opt.label}</span>
-                    <span className="text-[10px] opacity-65">{opt.short}</span>
+                    <span className="text-[10px] text-zinc-500">{opt.short}</span>
                   </button>
                 ))}
               </div>
             )}
           </div>
 
-          {/* Replay Intro Button */}
+          {/* Compact Creature Switcher */}
+          <div className="hidden sm:flex items-center rounded-full border border-white/[0.08] bg-zinc-900/60 p-0.5 text-[10px]">
+            <button
+              onClick={() => cycleCreatureMode("dragon")}
+              className={`px-2 py-0.5 rounded-full transition-colors ${
+                creatureMode === "dragon"
+                  ? "bg-zinc-800 text-emerald-400 font-medium"
+                  : "text-zinc-400 hover:text-zinc-200"
+              }`}
+              title="Mecha-Dragon IK"
+            >
+              DRAGON
+            </button>
+            <button
+              onClick={() => cycleCreatureMode("spider")}
+              className={`px-2 py-0.5 rounded-full transition-colors ${
+                creatureMode === "spider"
+                  ? "bg-zinc-800 text-amber-400 font-medium"
+                  : "text-zinc-400 hover:text-zinc-200"
+              }`}
+              title="Cyber-Spider IK"
+            >
+              SPIDER
+            </button>
+            <button
+              onClick={() => cycleCreatureMode("off")}
+              className={`px-2 py-0.5 rounded-full transition-colors ${
+                creatureMode === "off"
+                  ? "bg-zinc-800 text-zinc-300 font-medium"
+                  : "text-zinc-500 hover:text-zinc-300"
+              }`}
+              title="Off"
+            >
+              OFF
+            </button>
+          </div>
+
+          {/* Compact Replay Intro Icon Button */}
           <button
             onClick={triggerReplayIntro}
-            className="hidden md:flex items-center justify-center w-9 h-9 rounded-full bg-white/[0.06] hover:bg-[#8b5cf6] text-[#f4f4f5] transition-colors cursor-pointer"
+            className="hidden md:flex items-center justify-center p-1.5 rounded-full border border-white/[0.08] bg-zinc-900/60 hover:bg-zinc-800 text-zinc-300 hover:text-emerald-400 transition-colors"
             title={t.nav.replayIntroShort}
             aria-label={t.nav.replayIntroShort}
           >
-            <ReplayGlyphIcon className="w-3.5 h-3.5" strokeWidth={1.5} />
+            <ReplayGlyphIcon className="w-3 h-3 text-emerald-400" strokeWidth={1.5} />
           </button>
+
+          {/* FPS Pill (Wide screens only) */}
+          <div className="hidden xl:flex items-center space-x-1.5 text-[10px] text-zinc-400 px-2.5 py-1 rounded-full border border-white/[0.06] bg-zinc-900/40 whitespace-nowrap">
+            <SignalPulseIcon className="w-3 h-3 text-emerald-400" strokeWidth={1.5} />
+            <span>
+              <strong className="text-zinc-200">{fps}</strong> FPS
+            </span>
+          </div>
 
           {/* Mobile Menu Toggle */}
           <button
             onClick={() => setMobileMenuOpen((prev) => !prev)}
-            className="md:hidden min-h-[40px] min-w-[40px] rounded-full flex items-center justify-center bg-white/[0.08] text-[#f4f4f5] transition-colors cursor-pointer"
+            className="md:hidden p-1.5 rounded-full border border-white/[0.08] bg-zinc-900/80 text-zinc-300 hover:text-white transition-colors"
             aria-label={mobileMenuOpen ? "Tutup menu navigasi" : "Buka menu navigasi"}
             aria-expanded={mobileMenuOpen}
           >
@@ -216,45 +265,37 @@ export function Navbar({ identity: customIdentity }: NavbarProps) {
 
       {/* Mobile Dropdown Navigation */}
       {mobileMenuOpen && (
-        <div className="pointer-events-auto md:hidden w-full bg-[#09090b]/95 backdrop-blur-xl px-5 py-6 shadow-2xl space-y-4 overscroll-contain">
-          <div className="grid grid-cols-2 gap-2.5 font-display text-sm font-semibold">
+        <div className="pointer-events-auto md:hidden mt-2 w-full max-w-6xl rounded-2xl border border-white/[0.08] bg-zinc-950/95 backdrop-blur-md p-4 shadow-2xl font-mono text-xs space-y-3">
+          <div className="grid grid-cols-2 gap-2">
             {[
-              { id: "manifesto", label: t.nav.manifesto },
-              { id: "arsenal", label: t.nav.arsenal },
-              { id: "domains", label: t.nav.domains },
-              { id: "timeline", label: t.nav.timeline },
-              { id: "cv", label: t.nav.cv },
-              { id: "specs", label: t.nav.telemetry },
+              { id: "manifesto", label: `00 // ${t.nav.manifesto}` },
+              { id: "arsenal", label: `01 // ${t.nav.arsenal}` },
+              { id: "domains", label: `02 // ${t.nav.domains}` },
+              { id: "timeline", label: `03 // ${t.nav.timeline}` },
+              { id: "cv", label: `04 // ${t.nav.cv}` },
+              { id: "specs", label: `05 // ${t.nav.telemetry}` },
             ].map((item) => (
               <button
                 key={item.id}
                 onClick={() => scrollToSection(item.id)}
-                className="text-left min-h-[44px] px-4 py-2.5 rounded-2xl bg-white/[0.05] hover:bg-[#10b981] hover:text-[#09090b] text-[#f4f4f5] transition-colors cursor-pointer"
+                className="text-left px-3 py-2 rounded-lg border border-white/[0.06] bg-zinc-900/60 text-zinc-300 hover:text-emerald-400 hover:border-emerald-500/30 transition-colors"
               >
                 {item.label}
               </button>
             ))}
           </div>
 
-          <Link
-            href="/review"
-            onClick={() => setMobileMenuOpen(false)}
-            className="block w-full min-h-[44px] px-4 py-2.5 rounded-2xl bg-violet-500/15 text-violet-300 font-mono text-xs text-center"
-          >
-            /review — Visual Review Hub
-          </Link>
-
-          <div className="flex items-center justify-between pt-2 font-mono text-[10px]">
-            <span className="text-zinc-400 uppercase tracking-widest">COMPANION</span>
-            <div className="flex gap-1.5">
+          <div className="flex items-center justify-between pt-2 border-t border-white/[0.06] text-[10px]">
+            <span className="text-zinc-500">IK OVERLAY:</span>
+            <div className="flex gap-1">
               {(["dragon", "spider", "off"] as CreatureMode[]).map((m) => (
                 <button
                   key={m}
                   onClick={() => cycleCreatureMode(m)}
-                  className={`min-h-[36px] px-3 py-1 rounded-full cursor-pointer ${
+                  className={`px-2 py-1 rounded border ${
                     creatureMode === m
-                      ? "bg-[#10b981] text-[#09090b] font-bold"
-                      : "bg-white/[0.06] text-zinc-300"
+                      ? "border-emerald-500/40 bg-emerald-500/15 text-emerald-400"
+                      : "border-white/[0.06] bg-zinc-900 text-zinc-400"
                   }`}
                 >
                   {m.toUpperCase()}
@@ -268,9 +309,9 @@ export function Navbar({ identity: customIdentity }: NavbarProps) {
               setMobileMenuOpen(false);
               triggerReplayIntro();
             }}
-            className="w-full min-h-[44px] rounded-full flex items-center justify-center gap-2 px-4 py-2.5 bg-[#f4f4f5] text-[#09090b] font-display text-xs font-bold uppercase tracking-wider cursor-pointer"
+            className="w-full flex items-center justify-center space-x-2 px-3 py-2 rounded-lg border border-emerald-500/30 bg-emerald-500/10 text-emerald-400 font-medium"
           >
-            <ReplayGlyphIcon className="w-3.5 h-3.5" strokeWidth={1.5} />
+            <ReplayGlyphIcon className="w-3 h-3" strokeWidth={1.5} />
             <span>{t.nav.replayIntroShort}</span>
           </button>
         </div>
