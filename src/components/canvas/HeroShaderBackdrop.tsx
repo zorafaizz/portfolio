@@ -75,17 +75,17 @@ const FRAGMENT_SHADER = `
     float f = fbm(warpedUv * 1.35 + r * 1.45);
     float caustic = pow(clamp(f, 0.0, 1.0), 2.1);
 
-    // Base palette strictly locked to #09090b + emerald #10b981 + deep violet #7c3aed
-    vec3 baseCol = vec3(0.035, 0.035, 0.043);
-    vec3 emeraldCol = vec3(0.063, 0.725, 0.506);
-    vec3 violetCol = vec3(0.486, 0.227, 0.929);
+    // Base palette strictly locked to Carbon Dark #07090d + Ice Cyan #38bdf8 + Chrome Silver #cbd5e1
+    vec3 baseCol = vec3(0.027, 0.035, 0.051);
+    vec3 cyanCol = vec3(0.220, 0.741, 0.973);
+    vec3 chromeCol = vec3(0.796, 0.835, 0.882);
 
     vec3 col = baseCol;
-    col = mix(col, emeraldCol * 0.32, smoothstep(0.24, 0.88, caustic));
-    col = mix(col, violetCol * 0.28, smoothstep(0.32, 0.92, dot(q, r) * 0.68));
+    col = mix(col, cyanCol * 0.24, smoothstep(0.24, 0.88, caustic));
+    col = mix(col, chromeCol * 0.15, smoothstep(0.32, 0.92, dot(q, r) * 0.68));
 
-    // Interactive focal glow near pointer
-    col += emeraldCol * exp(-d * 4.2) * (0.09 + uVelocity * 0.14);
+    // Interactive cold frost shimmer near pointer
+    col += cyanCol * exp(-d * 4.4) * (0.08 + uVelocity * 0.12);
 
     // Subtle atmospheric vignette keeping text contrast crisp
     float edgeDist = length((vUv - 0.5) * vec2(1.15, 1.0));

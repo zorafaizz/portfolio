@@ -283,18 +283,18 @@ export function CreatureFollower() {
         const head = dragonSpine[0];
         const refNeck = dragonSpine[3];
         const heading = Math.atan2(head.y - refNeck.y, head.x - refNeck.x);
-        // Directional volumetric plasma breath cone (34 hot particles)
+        // Directional cryo-plasma breath cone (34 particles: frost white, ice cyan, chrome, subtle amber spark)
         for (let k = 0; k < 34; k++) {
           const spread = (Math.random() - 0.5) * 0.56;
           const spd = 230 + Math.random() * 340;
           const tone =
-            k % 6 === 0
-              ? [245, 158, 11]
+            k % 8 === 0
+              ? [248, 250, 252]
               : k % 4 === 0
-              ? [167, 139, 250]
+              ? [186, 230, 253]
               : k % 2 === 0
-              ? [110, 231, 183]
-              : [16, 185, 129];
+              ? [125, 211, 252]
+              : [56, 189, 248];
           spawnParticle(
             head.x + Math.cos(heading) * 32,
             head.y + Math.sin(heading) * 32,
@@ -332,7 +332,7 @@ export function CreatureFollower() {
         for (let k = 0; k < 18; k++) {
           const ang = Math.random() * Math.PI * 2;
           const spd = 80 + Math.random() * 170;
-          const tone = k % 3 === 0 ? [139, 92, 246] : [52, 211, 153];
+          const tone = k % 3 === 0 ? [203, 213, 225] : [56, 189, 248];
           spawnParticle(
             e.clientX,
             e.clientY,
@@ -512,10 +512,10 @@ export function CreatureFollower() {
           dragonRightPts[i].y = dragonSpine[i].y - py;
         }
 
-        // Ambient plasma embers from whip tail tip
+        // Ambient frost embers from whip tail tip
         if (Math.random() < 0.35 + Math.min(currentSpeed * 0.02, 0.35)) {
           const tail = dragonSpine[DRAGON_SEGMENTS - 1];
-          const isViolet = Math.random() < 0.35;
+          const isChrome = Math.random() < 0.35;
           spawnParticle(
             tail.x + (Math.random() - 0.5) * 5,
             tail.y + (Math.random() - 0.5) * 5,
@@ -523,9 +523,9 @@ export function CreatureFollower() {
             (Math.random() - 0.5) * 20 - 10,
             0.42 + Math.random() * 0.28,
             1.4 + Math.random() * 1.4,
-            isViolet ? 139 : 16,
-            isViolet ? 92 : 185,
-            isViolet ? 246 : 129
+            isChrome ? 203 : 56,
+            isChrome ? 213 : 189,
+            isChrome ? 225 : 248
           );
         }
 
@@ -640,12 +640,12 @@ export function CreatureFollower() {
         for (const w of [leftWing, rightWing]) {
           traceWingMembrane(w);
           const wGrad = ctx.createLinearGradient(w.shoulder.x, w.shoulder.y, w.tips[0].x, w.tips[0].y);
-          wGrad.addColorStop(0, "rgba(10, 14, 19, 0.86)");
-          wGrad.addColorStop(0.55, "rgba(16, 185, 129, 0.22)");
-          wGrad.addColorStop(1, "rgba(139, 92, 246, 0.18)");
+          wGrad.addColorStop(0, "rgba(9, 14, 24, 0.88)");
+          wGrad.addColorStop(0.55, "rgba(56, 189, 248, 0.22)");
+          wGrad.addColorStop(1, "rgba(203, 213, 225, 0.14)");
           ctx.fillStyle = wGrad;
           ctx.fill();
-          ctx.strokeStyle = "rgba(52, 211, 153, 0.35)";
+          ctx.strokeStyle = "rgba(125, 211, 252, 0.34)";
           ctx.lineWidth = 1.1;
           ctx.stroke();
 
@@ -663,16 +663,16 @@ export function CreatureFollower() {
               tip.x,
               tip.y
             );
-            ctx.strokeStyle = f === 0 ? "rgba(228, 228, 231, 0.68)" : "rgba(148, 163, 184, 0.42)";
+            ctx.strokeStyle = f === 0 ? "rgba(226, 232, 240, 0.72)" : "rgba(148, 163, 184, 0.45)";
             ctx.lineWidth = f === 0 ? 2.2 : 1.3;
             ctx.stroke();
           }
 
           // Primary muscular wing arm & razor wrist claw spur
-          drawTaperedArmorSegment(w.shoulder.x, w.shoulder.y, w.elbow.x, w.elbow.y, 4.6, 3.2, "rgba(16, 185, 129, 0.5)");
-          drawTaperedArmorSegment(w.elbow.x, w.elbow.y, w.wrist.x, w.wrist.y, 3.4, 2.2, "rgba(52, 211, 153, 0.55)");
+          drawTaperedArmorSegment(w.shoulder.x, w.shoulder.y, w.elbow.x, w.elbow.y, 4.6, 3.2, "rgba(56, 189, 248, 0.52)");
+          drawTaperedArmorSegment(w.elbow.x, w.elbow.y, w.wrist.x, w.wrist.y, 3.4, 2.2, "rgba(125, 211, 252, 0.55)");
 
-          ctx.strokeStyle = "#f4f4f5";
+          ctx.strokeStyle = "#f1f5f9";
           ctx.lineWidth = 2;
           ctx.beginPath();
           ctx.moveTo(w.wrist.x, w.wrist.y);
@@ -707,13 +707,13 @@ export function CreatureFollower() {
           clawRef.y += (targetFoot.y - clawRef.y) * 0.2;
 
           const knee = solve2BoneIK(hip, clawRef, upperLen, lowerLen, isLeft ? -1 : 1);
-          drawTaperedArmorSegment(hip.x, hip.y, knee.x, knee.y, 4.4, 2.9, "rgba(16, 185, 129, 0.5)");
-          drawTaperedArmorSegment(knee.x, knee.y, clawRef.x, clawRef.y, 3.0, 1.8, "rgba(139, 92, 246, 0.5)");
+          drawTaperedArmorSegment(hip.x, hip.y, knee.x, knee.y, 4.4, 2.9, "rgba(56, 189, 248, 0.52)");
+          drawTaperedArmorSegment(knee.x, knee.y, clawRef.x, clawRef.y, 3.0, 1.8, "rgba(203, 213, 225, 0.5)");
 
           const footAng = Math.atan2(clawRef.y - knee.y, clawRef.x - knee.x);
           for (const spread of [-0.42, 0, 0.42]) {
             const ta = footAng + spread;
-            ctx.strokeStyle = "#e4e4e7";
+            ctx.strokeStyle = "#e2e8f0";
             ctx.lineWidth = 1.4;
             ctx.beginPath();
             ctx.moveTo(clawRef.x, clawRef.y);
@@ -729,9 +729,9 @@ export function CreatureFollower() {
 
         // PASS 4: Continuous Volumetric Serpentine Torso Contour
         traceBodyContour();
-        ctx.fillStyle = "#0b0e14";
+        ctx.fillStyle = "#090d14";
         ctx.fill();
-        ctx.strokeStyle = "rgba(228, 228, 231, 0.26)";
+        ctx.strokeStyle = "rgba(226, 232, 240, 0.3)";
         ctx.lineWidth = 1.25;
         ctx.stroke();
 
@@ -755,13 +755,13 @@ export function CreatureFollower() {
           tailAnchor.y
         );
         ctx.closePath();
-        ctx.fillStyle = "rgba(16, 185, 129, 0.24)";
+        ctx.fillStyle = "rgba(56, 189, 248, 0.22)";
         ctx.fill();
-        ctx.strokeStyle = "#34d399";
+        ctx.strokeStyle = "#7dd3fc";
         ctx.lineWidth = 1.3;
         ctx.stroke();
 
-        // PASS 5: Shingled Overlapping Obsidian Chevron Scales + Dorsal Ridge Crest
+        // PASS 5: Shingled Overlapping Carbon-Steel Chevron Scales + Dorsal Ridge Crest
         for (let i = DRAGON_SEGMENTS - 3; i >= 1; i--) {
           const pt = dragonSpine[i];
           const fwdAng = dragonAngles[i] + Math.PI;
@@ -772,7 +772,6 @@ export function CreatureFollower() {
           ctx.translate(pt.x, pt.y);
           ctx.rotate(fwdAng);
 
-          // Shingled overlapping chevron dorsal armor plate (pointing forward/swept back on sides)
           ctx.beginPath();
           ctx.moveTo(r * 0.72, 0);
           ctx.quadraticCurveTo(r * 0.15, -r * 0.88, -r * 0.78, -r * 0.85);
@@ -781,9 +780,9 @@ export function CreatureFollower() {
           ctx.quadraticCurveTo(r * 0.15, r * 0.88, r * 0.72, 0);
           ctx.closePath();
 
-          ctx.fillStyle = i % 2 === 0 ? "#131822" : "#0f131b";
+          ctx.fillStyle = i % 2 === 0 ? "#101723" : "#0c111b";
           ctx.fill();
-          ctx.strokeStyle = `rgba(${Math.round(52 + wave * 105)}, ${Math.round(211 - wave * 80)}, ${Math.round(153 + wave * 95)}, 0.42)`;
+          ctx.strokeStyle = `rgba(${Math.round(56 + wave * 147)}, ${Math.round(189 + wave * 24)}, ${Math.round(248 - wave * 23)}, 0.44)`;
           ctx.lineWidth = 0.9;
           ctx.stroke();
 
@@ -792,7 +791,7 @@ export function CreatureFollower() {
           ctx.beginPath();
           ctx.moveTo(r * 0.35, 0);
           ctx.lineTo(-ridgeLen, 0);
-          ctx.strokeStyle = i % 3 === 0 ? "#8b5cf6" : "#34d399";
+          ctx.strokeStyle = i % 3 === 0 ? "#cbd5e1" : "#38bdf8";
           ctx.lineWidth = 1.6;
           ctx.stroke();
 
@@ -807,14 +806,14 @@ export function CreatureFollower() {
         ctx.translate(head.x, head.y);
         ctx.rotate(headForwardAng);
 
-        // Volumetric plasma fire flare at open jaws on click
+        // Volumetric cryo-plasma fire flare at open jaws on click
         if (roarRatio > 0) {
           ctx.save();
           ctx.globalCompositeOperation = "lighter";
           const fireGrad = ctx.createRadialGradient(34, 0, 2, 42, 0, 46 * roarRatio + 12);
           fireGrad.addColorStop(0, `rgba(255, 255, 255, ${(0.95 * roarRatio).toFixed(2)})`);
-          fireGrad.addColorStop(0.32, `rgba(52, 211, 153, ${(0.85 * roarRatio).toFixed(2)})`);
-          fireGrad.addColorStop(0.68, `rgba(139, 92, 246, ${(0.45 * roarRatio).toFixed(2)})`);
+          fireGrad.addColorStop(0.32, `rgba(125, 211, 252, ${(0.85 * roarRatio).toFixed(2)})`);
+          fireGrad.addColorStop(0.68, `rgba(2, 132, 199, ${(0.45 * roarRatio).toFixed(2)})`);
           fireGrad.addColorStop(1, "rgba(0, 0, 0, 0)");
           ctx.fillStyle = fireGrad;
           ctx.beginPath();
@@ -834,9 +833,9 @@ export function CreatureFollower() {
             ctx.lineTo(31, dir * 2.5);
             ctx.lineTo(25, 0);
             ctx.closePath();
-            ctx.fillStyle = "#0e1218";
+            ctx.fillStyle = "#0d131c";
             ctx.fill();
-            ctx.strokeStyle = roarRatio > 0 ? "#34d399" : "rgba(228, 228, 231, 0.45)";
+            ctx.strokeStyle = roarRatio > 0 ? "#7dd3fc" : "rgba(226, 232, 240, 0.45)";
             ctx.lineWidth = 1.1;
             ctx.stroke();
             ctx.restore();
@@ -850,40 +849,39 @@ export function CreatureFollower() {
           ctx.quadraticCurveTo(-22, dir * 24, -44, dir * 17);
           ctx.quadraticCurveTo(-26, dir * 16, -9, dir * 6);
           ctx.closePath();
-          ctx.fillStyle = "#161a24";
+          ctx.fillStyle = "#131b28";
           ctx.fill();
-          ctx.strokeStyle = "#a78bfa";
+          ctx.strokeStyle = "#bae6fd";
           ctx.lineWidth = 1.15;
           ctx.stroke();
 
-          // Secondary smaller cheek spine
           ctx.beginPath();
           ctx.moveTo(-4, dir * 12);
           ctx.quadraticCurveTo(-15, dir * 21, -24, dir * 19);
-          ctx.strokeStyle = "rgba(228, 228, 231, 0.55)";
+          ctx.strokeStyle = "rgba(226, 232, 240, 0.55)";
           ctx.lineWidth = 1.1;
           ctx.stroke();
         }
 
         // Smooth Sculpted Armored Reptilian Cranium & Snout
         ctx.beginPath();
-        ctx.moveTo(39, 0); // Sharp armored snout tip
-        ctx.quadraticCurveTo(36, -5.5, 21, -7.5); // Tapered upper snout bridge
-        ctx.quadraticCurveTo(8, -11, 2, -16); // Flared brow & cheek ridge
-        ctx.quadraticCurveTo(-8, -15, -15, -8.5); // Back of skull merging smoothly into neck
+        ctx.moveTo(39, 0);
+        ctx.quadraticCurveTo(36, -5.5, 21, -7.5);
+        ctx.quadraticCurveTo(8, -11, 2, -16);
+        ctx.quadraticCurveTo(-8, -15, -15, -8.5);
         ctx.lineTo(-15, 8.5);
         ctx.quadraticCurveTo(-8, 15, 2, 16);
         ctx.quadraticCurveTo(8, 11, 21, 7.5);
         ctx.quadraticCurveTo(36, 5.5, 39, 0);
         ctx.closePath();
-        ctx.fillStyle = "#121721";
+        ctx.fillStyle = "#111722";
         ctx.fill();
-        ctx.strokeStyle = "rgba(244, 244, 245, 0.78)";
+        ctx.strokeStyle = "rgba(241, 245, 249, 0.8)";
         ctx.lineWidth = 1.45;
         ctx.stroke();
 
         // Central nasal crest armor ridge + nostril vents
-        ctx.strokeStyle = "rgba(52, 211, 153, 0.45)";
+        ctx.strokeStyle = "rgba(125, 211, 252, 0.48)";
         ctx.lineWidth = 1.1;
         ctx.beginPath();
         ctx.moveTo(34, 0);
@@ -893,7 +891,7 @@ export function CreatureFollower() {
         // Deep-set fierce glowing predatory slit eyes with additive bloom
         ctx.save();
         ctx.globalCompositeOperation = "lighter";
-        ctx.fillStyle = roarRatio > 0 ? "#f59e0b" : "#34d399";
+        ctx.fillStyle = roarRatio > 0 ? "#fde68a" : "#38bdf8";
         ctx.beginPath();
         ctx.ellipse(9, -6.8, 5.2, 1.9, -0.32, 0, Math.PI * 2);
         ctx.ellipse(9, 6.8, 5.2, 1.9, 0.32, 0, Math.PI * 2);
@@ -901,7 +899,7 @@ export function CreatureFollower() {
         ctx.restore();
 
         // Razor brow ridges shielding the eyes
-        ctx.strokeStyle = "#f4f4f5";
+        ctx.strokeStyle = "#f1f5f9";
         ctx.lineWidth = 1.3;
         ctx.beginPath();
         ctx.moveTo(15, -6);
@@ -914,7 +912,7 @@ export function CreatureFollower() {
         const snoutR: Point2D = { x: 31, y: 4.2 };
         ctx.restore();
 
-        // Flowing Tapered Dragon Whisker Tendrils (Verlet curves)
+        // Flowing Tapered Frost-Cyan & Chrome Dragon Whisker Tendrils
         const cosH = Math.cos(headForwardAng);
         const sinH = Math.sin(headForwardAng);
 
@@ -941,7 +939,7 @@ export function CreatureFollower() {
             ctx.beginPath();
             ctx.moveTo(p0.x, p0.y);
             ctx.lineTo(p1.x, p1.y);
-            ctx.strokeStyle = b < 2 ? "rgba(52, 211, 153, 0.72)" : "rgba(139, 92, 246, 0.52)";
+            ctx.strokeStyle = b < 2 ? "rgba(125, 211, 252, 0.72)" : "rgba(203, 213, 225, 0.52)";
             ctx.lineWidth = Math.max(0.5, 2.2 - b * 0.45);
             ctx.stroke();
           }
@@ -979,14 +977,14 @@ export function CreatureFollower() {
 
           ctx.save();
           ctx.globalCompositeOperation = "lighter";
-          ctx.strokeStyle = `rgba(52, 211, 153, ${(alpha * 0.85).toFixed(2)})`;
+          ctx.strokeStyle = `rgba(56, 189, 248, ${(alpha * 0.85).toFixed(2)})`;
           ctx.lineWidth = 2.2;
           ctx.beginPath();
           ctx.moveTo(headX, headY);
           ctx.lineTo(webShot.targetX, webShot.targetY);
           ctx.stroke();
 
-          ctx.strokeStyle = `rgba(139, 92, 246, ${(alpha * 0.75).toFixed(2)})`;
+          ctx.strokeStyle = `rgba(203, 213, 225, ${(alpha * 0.75).toFixed(2)})`;
           ctx.lineWidth = 1;
           ctx.setLineDash([6, 5]);
           ctx.beginPath();
@@ -1073,9 +1071,9 @@ export function CreatureFollower() {
                   Math.sin(sa) * sp,
                   0.24,
                   1.3,
-                  52,
-                  211,
-                  153
+                  56,
+                  189,
+                  248
                 );
               }
             } else {
@@ -1121,7 +1119,7 @@ export function CreatureFollower() {
             kneeWorld.y,
             3.6,
             2.6,
-            "rgba(52, 211, 153, 0.72)"
+            "rgba(56, 189, 248, 0.72)"
           );
           drawTaperedArmorSegment(
             kneeWorld.x,
@@ -1130,17 +1128,17 @@ export function CreatureFollower() {
             leg.currentFoot.y,
             2.6,
             1.2,
-            leg.id % 2 === 0 ? "rgba(16, 185, 129, 0.7)" : "rgba(245, 158, 11, 0.65)"
+            leg.id % 2 === 0 ? "rgba(125, 211, 252, 0.7)" : "rgba(203, 213, 225, 0.65)"
           );
 
           // Servo joint nodes
-          ctx.fillStyle = "#34d399";
+          ctx.fillStyle = "#38bdf8";
           ctx.beginPath();
           ctx.arc(hipPos.x, hipPos.y, 2.3, 0, Math.PI * 2);
           ctx.arc(kneeWorld.x, kneeWorld.y, 2.6, 0, Math.PI * 2);
           ctx.fill();
 
-          ctx.fillStyle = "#f4f4f5";
+          ctx.fillStyle = "#f1f5f9";
           ctx.beginPath();
           ctx.arc(leg.currentFoot.x, leg.currentFoot.y, 2.4, 0, Math.PI * 2);
           ctx.fill();
@@ -1154,14 +1152,14 @@ export function CreatureFollower() {
         // Segmented Obsidian Abdomen
         ctx.beginPath();
         ctx.ellipse(-21, 0, 21, 16, 0, 0, Math.PI * 2);
-        ctx.fillStyle = "#101116";
+        ctx.fillStyle = "#0a0e16";
         ctx.fill();
-        ctx.strokeStyle = "rgba(244, 244, 245, 0.72)";
+        ctx.strokeStyle = "rgba(241, 245, 249, 0.72)";
         ctx.lineWidth = 1.5;
         ctx.stroke();
 
         // Abdomen armor plate striations
-        ctx.strokeStyle = "rgba(161, 161, 170, 0.32)";
+        ctx.strokeStyle = "rgba(148, 163, 184, 0.34)";
         ctx.lineWidth = 1;
         for (const rx of [-29, -21, -13]) {
           ctx.beginPath();
@@ -1170,13 +1168,13 @@ export function CreatureFollower() {
           ctx.stroke();
         }
 
-        // Pulsing Emerald-Violet Plasma Core Reactor
+        // Pulsing Glacier-Cyan & Chrome Plasma Core Reactor
         const corePulse = 0.7 + 0.3 * Math.sin(time * 0.008);
         ctx.save();
         ctx.globalCompositeOperation = "lighter";
         const coreGrad = ctx.createRadialGradient(-21, 0, 1, -21, 0, 11);
-        coreGrad.addColorStop(0, `rgba(52, 211, 153, ${corePulse.toFixed(2)})`);
-        coreGrad.addColorStop(0.55, "rgba(139, 92, 246, 0.45)");
+        coreGrad.addColorStop(0, `rgba(125, 211, 252, ${corePulse.toFixed(2)})`);
+        coreGrad.addColorStop(0.55, "rgba(203, 213, 225, 0.45)");
         coreGrad.addColorStop(1, "rgba(0, 0, 0, 0)");
         ctx.fillStyle = coreGrad;
         ctx.beginPath();
@@ -1192,9 +1190,9 @@ export function CreatureFollower() {
         ctx.lineTo(-9, 10);
         ctx.lineTo(9, 11);
         ctx.closePath();
-        ctx.fillStyle = "#17181e";
+        ctx.fillStyle = "#111722";
         ctx.fill();
-        ctx.strokeStyle = "#f4f4f5";
+        ctx.strokeStyle = "#f1f5f9";
         ctx.lineWidth = 1.5;
         ctx.stroke();
 
@@ -1204,7 +1202,7 @@ export function CreatureFollower() {
           ctx.save();
           ctx.translate(15, dir * 3.5);
           ctx.rotate(-dir * (0.3 + pincerTwitch));
-          ctx.strokeStyle = "#f4f4f5";
+          ctx.strokeStyle = "#f1f5f9";
           ctx.lineWidth = 1.4;
           ctx.beginPath();
           ctx.moveTo(0, 0);
@@ -1216,13 +1214,13 @@ export function CreatureFollower() {
 
         // 8-Eye Cursor-Tracking Optical Sensor Array
         const gazeShiftY = Math.max(-1.2, Math.min(1.2, Math.sin(Math.atan2(dy, dx) - spiderAngle) * 1.2));
-        ctx.fillStyle = "#34d399";
+        ctx.fillStyle = "#38bdf8";
         ctx.fillRect(9, -5 + gazeShiftY * 0.5, 2.8, 2.6);
         ctx.fillRect(9, 2.4 + gazeShiftY * 0.5, 2.8, 2.6);
         ctx.fillStyle = "#f59e0b";
         ctx.fillRect(6, -7.5 + gazeShiftY * 0.4, 2, 2);
         ctx.fillRect(6, 5.5 + gazeShiftY * 0.4, 2, 2);
-        ctx.fillStyle = "#8b5cf6";
+        ctx.fillStyle = "#cbd5e1";
         ctx.fillRect(3, -8.5, 1.8, 1.8);
         ctx.fillRect(3, 6.7, 1.8, 1.8);
 
@@ -1239,8 +1237,8 @@ export function CreatureFollower() {
           continue;
         }
         ctx.strokeStyle = sw.isViolet
-          ? `rgba(139, 92, 246, ${sw.alpha.toFixed(2)})`
-          : `rgba(52, 211, 153, ${sw.alpha.toFixed(2)})`;
+          ? `rgba(203, 213, 225, ${sw.alpha.toFixed(2)})`
+          : `rgba(56, 189, 248, ${sw.alpha.toFixed(2)})`;
         ctx.lineWidth = 1.25;
         ctx.beginPath();
         ctx.arc(sw.x, sw.y, sw.radius, 0, Math.PI * 2);
@@ -1248,8 +1246,8 @@ export function CreatureFollower() {
 
         if (sw.dual && sw.radius > 6) {
           ctx.strokeStyle = sw.isViolet
-            ? `rgba(52, 211, 153, ${(sw.alpha * 0.55).toFixed(2)})`
-            : `rgba(139, 92, 246, ${(sw.alpha * 0.55).toFixed(2)})`;
+            ? `rgba(56, 189, 248, ${(sw.alpha * 0.55).toFixed(2)})`
+            : `rgba(203, 213, 225, ${(sw.alpha * 0.55).toFixed(2)})`;
           ctx.lineWidth = 0.85;
           ctx.beginPath();
           ctx.arc(sw.x, sw.y, sw.radius * 0.65, 0, Math.PI * 2);

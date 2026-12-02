@@ -46,13 +46,13 @@ export function Footer({ data: customData }: FooterProps) {
   const githubLabel = data.cv.personal.github.replace(/^https?:\/\//, "");
 
   return (
-    <footer id="specs" className="relative w-full pt-24 pb-12 px-6 sm:px-10 lg:px-16 font-mono text-xs bg-[#09090b]">
+    <footer id="specs" className="relative w-full pt-24 pb-12 px-6 sm:px-10 lg:px-16 font-mono text-xs bg-[#07090d]">
       {/* Comprehensive System Specification Matrix */}
       <div className="mb-16">
-        <div className="flex items-center justify-between pb-5 border-b border-white/[0.08] mb-0">
+        <div className="flex items-center justify-between pb-5 border-b border-slate-200/[0.08] mb-0">
           <div className="flex items-center space-x-2.5">
-            <BrandMark className="w-4 h-4 text-zinc-200" />
-            <span className="font-display text-zinc-200 font-bold uppercase tracking-wider text-sm">
+            <BrandMark className="w-4 h-4 text-slate-200" />
+            <span className="font-display text-slate-200 font-bold uppercase tracking-wider text-sm">
               {t.footer.specTitle}
             </span>
           </div>
@@ -62,9 +62,9 @@ export function Footer({ data: customData }: FooterProps) {
             className="min-h-[36px] px-3 py-1"
             icon={
               copied ? (
-                <CheckGlyphIcon className="w-3.5 h-3.5 text-emerald-400" strokeWidth={1.5} />
+                <CheckGlyphIcon className="w-3.5 h-3.5 text-sky-400" strokeWidth={1.5} />
               ) : (
-                <CopyGlyphIcon className="w-3.5 h-3.5 text-zinc-400" strokeWidth={1.5} />
+                <CopyGlyphIcon className="w-3.5 h-3.5 text-slate-400" strokeWidth={1.5} />
               )
             }
           >
@@ -72,7 +72,7 @@ export function Footer({ data: customData }: FooterProps) {
           </MagneticButton>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-px bg-white/[0.07] border-b border-white/[0.08]">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-px bg-slate-200/[0.07] border-b border-slate-200/[0.08]">
           {data.systemSpecs.map((specCat, idx) => (
             <div
               key={idx}
@@ -81,16 +81,16 @@ export function Footer({ data: customData }: FooterProps) {
                 e.currentTarget.style.setProperty("--mx", `${e.clientX - rect.left}px`);
                 e.currentTarget.style.setProperty("--my", `${e.clientY - rect.top}px`);
               }}
-              className="ambient-wash bg-[#09090b] p-6 sm:p-8 space-y-4 overflow-hidden transition-colors"
+              className="ambient-wash bg-[#07090d] p-6 sm:p-8 space-y-4 overflow-hidden transition-colors"
             >
-              <span className="relative z-10 font-display text-xs font-bold text-zinc-200 uppercase tracking-wider block border-b border-white/[0.06] pb-2.5">
+              <span className="relative z-10 font-display text-xs font-bold text-slate-200 uppercase tracking-wider block border-b border-slate-200/[0.06] pb-2.5">
                 {specCat.category}
               </span>
               <div className="relative z-10 space-y-2.5 text-[11px]">
                 {specCat.items.map((item, iIdx) => (
                   <div key={iIdx}>
-                    <span className="text-zinc-500 block text-[10px]">{item.key}:</span>
-                    <span className="text-zinc-300 font-medium block truncate mt-0.5">{item.value}</span>
+                    <span className="text-slate-500 block text-[10px]">{item.key}:</span>
+                    <span className="text-slate-300 font-medium block truncate mt-0.5">{item.value}</span>
                   </div>
                 ))}
               </div>
@@ -100,12 +100,12 @@ export function Footer({ data: customData }: FooterProps) {
       </div>
 
       {/* Main Footer Summary Strip */}
-      <div className="pt-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6 text-zinc-500">
+      <div className="pt-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6 text-slate-500">
         <div>
-          <div className="flex items-center space-x-2 font-display text-zinc-100 text-base font-bold">
+          <div className="flex items-center space-x-2 font-display text-slate-100 text-base font-bold">
             <span>{data.identity.name.toUpperCase()}</span>
-            <span className="text-zinc-700">//</span>
-            <span className="text-emerald-400 font-mono text-xs font-normal">{t.footer.roleTag}</span>
+            <span className="text-slate-700">//</span>
+            <span className="text-sky-400 font-mono text-xs font-normal">{t.footer.roleTag}</span>
           </div>
           <p className="text-[11px] text-zinc-500 mt-1 max-w-md font-sans">
             {data.identity.positioningStatement}
@@ -150,21 +150,21 @@ export function Footer({ data: customData }: FooterProps) {
       </div>
 
       {/* Telemetry Status Bar Bottom */}
-      <div className="mt-8 pt-4 border-t border-white/[0.04] flex flex-col sm:flex-row items-center justify-between gap-2 text-[10px] text-zinc-600">
+      <div className="mt-8 pt-4 border-t border-slate-200/[0.04] flex flex-col sm:flex-row items-center justify-between gap-2 text-[10px] text-slate-600">
         <div className="flex items-center space-x-2">
-          <ShieldLockIcon className="w-3 h-3 text-emerald-500" strokeWidth={1.5} />
-          <span className="text-zinc-400">{t.footer.integrity}</span>
+          <ShieldLockIcon className="w-3 h-3 text-sky-400" strokeWidth={1.5} />
+          <span className="text-slate-400">{t.footer.integrity}</span>
         </div>
         <div>
           <span>{t.footer.producedFor} {data.identity.name.toUpperCase()} &copy; {new Date().getFullYear()}</span>
         </div>
       </div>
 
-      {/* Interactive Physics Particle Wordmark + Horizon Glow */}
+      {/* Interactive Physics Particle Wordmark + Cold Glacier Horizon Glow */}
       <div className="relative mt-14 pt-8 pb-2 overflow-hidden select-none">
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_70%_75%_at_50%_100%,rgba(16,185,129,0.14)_0%,rgba(139,92,246,0.07)_36%,transparent_68%)]"
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_70%_75%_at_50%_100%,rgba(56,189,248,0.13)_0%,rgba(203,213,225,0.06)_36%,transparent_68%)]"
         />
         <InteractiveWordmark />
       </div>

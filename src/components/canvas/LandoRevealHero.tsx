@@ -408,10 +408,10 @@ export function LandoRevealHero({ identity: customIdentity, assets }: LandoRevea
 
         if (pointsRef.current.length > 0) {
           ctx.save();
-          ctx.fillStyle = "#0c1117";
+          ctx.fillStyle = "#080d14";
           ctx.fillRect(0, 0, width, height);
 
-          ctx.strokeStyle = "rgba(16, 185, 129, 0.15)";
+          ctx.strokeStyle = "rgba(56, 189, 248, 0.13)";
           ctx.lineWidth = 1;
           const gridSize = 40;
           for (let x = 0; x < width; x += gridSize) {
@@ -427,22 +427,22 @@ export function LandoRevealHero({ identity: customIdentity, assets }: LandoRevea
             ctx.stroke();
           }
 
-          // Vertical holographic emerald radar scanline
+          // Vertical cold frost radar scanline
           const scanX = (time * 0.14) % Math.max(1, width);
           const scanGrad = ctx.createLinearGradient(scanX - 55, 0, scanX + 2, 0);
-          scanGrad.addColorStop(0, "rgba(16, 185, 129, 0)");
-          scanGrad.addColorStop(1, "rgba(16, 185, 129, 0.28)");
+          scanGrad.addColorStop(0, "rgba(56, 189, 248, 0)");
+          scanGrad.addColorStop(1, "rgba(56, 189, 248, 0.22)");
           ctx.fillStyle = scanGrad;
           ctx.fillRect(scanX - 55, 0, 57, height);
-          ctx.strokeStyle = "rgba(52, 211, 153, 0.55)";
+          ctx.strokeStyle = "rgba(125, 211, 252, 0.55)";
           ctx.beginPath();
           ctx.moveTo(scanX, 0);
           ctx.lineTo(scanX, height);
           ctx.stroke();
 
-          // Counter-rotating violet orbital dashed arc
+          // Counter-rotating brushed chrome orbital dashed arc
           ctx.save();
-          ctx.strokeStyle = "rgba(139, 92, 246, 0.35)";
+          ctx.strokeStyle = "rgba(203, 213, 225, 0.32)";
           ctx.lineWidth = 1.25;
           ctx.setLineDash([6, 8]);
           ctx.lineDashOffset = -time * 0.03;
@@ -451,13 +451,13 @@ export function LandoRevealHero({ identity: customIdentity, assets }: LandoRevea
           ctx.stroke();
           ctx.restore();
 
-          ctx.strokeStyle = "rgba(228, 228, 231, 0.25)";
+          ctx.strokeStyle = "rgba(226, 232, 240, 0.22)";
           ctx.lineWidth = 1;
           ctx.beginPath();
           ctx.arc(width * 0.5, height * 0.5, Math.min(width, height) * 0.35, 0, Math.PI * 2);
           ctx.stroke();
 
-          ctx.strokeStyle = "rgba(16, 185, 129, 0.35)";
+          ctx.strokeStyle = "rgba(56, 189, 248, 0.32)";
           ctx.beginPath();
           ctx.arc(width * 0.5, height * 0.5, Math.min(width, height) * 0.2, 0, Math.PI * 2);
           ctx.stroke();
@@ -485,7 +485,7 @@ export function LandoRevealHero({ identity: customIdentity, assets }: LandoRevea
             const px = pointerPosRef.current.x;
             const py = pointerPosRef.current.y;
             ctx.save();
-            ctx.strokeStyle = "rgba(52, 211, 153, 0.65)";
+            ctx.strokeStyle = "rgba(125, 211, 252, 0.65)";
             ctx.lineWidth = 1;
             ctx.beginPath();
             ctx.arc(px, py, 16, 0, Math.PI * 2);
@@ -513,8 +513,8 @@ export function LandoRevealHero({ identity: customIdentity, assets }: LandoRevea
         const ring = shockwavesRef.current[i];
         ctx.save();
         ctx.strokeStyle = ring.isViolet
-          ? `rgba(139, 92, 246, ${(ring.alpha * 0.65).toFixed(3)})`
-          : `rgba(16, 185, 129, ${(ring.alpha * 0.72).toFixed(3)})`;
+          ? `rgba(203, 213, 225, ${(ring.alpha * 0.55).toFixed(3)})`
+          : `rgba(56, 189, 248, ${(ring.alpha * 0.68).toFixed(3)})`;
         ctx.lineWidth = 1.5;
         ctx.beginPath();
         ctx.arc(ring.x, ring.y, ring.radius, 0, Math.PI * 2);
@@ -641,8 +641,8 @@ export function LandoRevealHero({ identity: customIdentity, assets }: LandoRevea
           if (d < maxDist) {
             const alpha = (1 - d / maxDist) * 0.16;
             ctx.strokeStyle = a.isViolet && b.isViolet
-              ? `rgba(139, 92, 246, ${alpha.toFixed(3)})`
-              : `rgba(16, 185, 129, ${alpha.toFixed(3)})`;
+              ? `rgba(203, 213, 225, ${alpha.toFixed(3)})`
+              : `rgba(56, 189, 248, ${alpha.toFixed(3)})`;
             ctx.lineWidth = 0.75;
             ctx.beginPath();
             ctx.moveTo(a.x, a.y);
@@ -655,7 +655,7 @@ export function LandoRevealHero({ identity: customIdentity, assets }: LandoRevea
           const pd = Math.hypot(a.x - pointerPosRef.current.x, a.y - pointerPosRef.current.y);
           if (pd < maxDist) {
             const alpha = (1 - pd / maxDist) * 0.28;
-            ctx.strokeStyle = `rgba(52, 211, 153, ${alpha.toFixed(3)})`;
+            ctx.strokeStyle = `rgba(125, 211, 252, ${alpha.toFixed(3)})`;
             ctx.lineWidth = 0.9;
             ctx.beginPath();
             ctx.moveTo(a.x, a.y);
@@ -665,8 +665,8 @@ export function LandoRevealHero({ identity: customIdentity, assets }: LandoRevea
         }
 
         ctx.fillStyle = a.isViolet
-          ? "rgba(139, 92, 246, 0.45)"
-          : "rgba(16, 185, 129, 0.48)";
+          ? "rgba(203, 213, 225, 0.42)"
+          : "rgba(56, 189, 248, 0.48)";
         ctx.beginPath();
         ctx.arc(a.x, a.y, a.radius, 0, Math.PI * 2);
         ctx.fill();
@@ -711,7 +711,7 @@ export function LandoRevealHero({ identity: customIdentity, assets }: LandoRevea
           handleKeyToggleReveal();
         }
       }}
-      className={`relative w-full min-h-[100dvh] lg:min-h-[100svh] flex flex-col justify-between overflow-hidden bg-[#09090b] select-none ${touchClass}`}
+      className={`relative w-full min-h-[100dvh] lg:min-h-[100svh] flex flex-col justify-between overflow-hidden bg-[#07090d] select-none ${touchClass}`}
     >
       <div className="absolute inset-0 z-0 pointer-events-none flex items-center justify-center overflow-hidden">
         <div className="absolute inset-0 opacity-20 filter grayscale contrast-125 mix-blend-luminosity">
@@ -724,7 +724,7 @@ export function LandoRevealHero({ identity: customIdentity, assets }: LandoRevea
           />
         </div>
 
-        <div className="absolute inset-0 bg-gradient-to-t from-[#09090b] via-[#09090b]/70 to-[#09090b]/80" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#07090d] via-[#07090d]/70 to-[#07090d]/80" />
 
         <div className="absolute w-[600px] h-[600px] rounded-full border border-white/[0.05] pointer-events-none flex items-center justify-center">
           <div className="w-[450px] h-[450px] rounded-full border border-white/[0.04] border-dashed" />
@@ -755,7 +755,7 @@ export function LandoRevealHero({ identity: customIdentity, assets }: LandoRevea
             draggable={false}
             className="h-[88%] w-auto object-contain object-bottom opacity-85"
           />
-          <span className="font-mono text-xs text-emerald-400 absolute bottom-24 right-6">
+          <span className="font-mono text-xs text-sky-400 absolute bottom-24 right-6">
             REDUCED MOTION // SPLIT SCHEMATIC
           </span>
         </div>
@@ -764,15 +764,15 @@ export function LandoRevealHero({ identity: customIdentity, assets }: LandoRevea
       {/* Main Kinetic Typography Display */}
       <div className="relative z-10 w-full px-6 sm:px-10 lg:px-16 pt-28 pb-8 sm:pt-32 sm:pb-10 flex flex-col justify-center flex-grow">
         <div className="max-w-5xl space-y-5">
-          <div className="hero-stagger inline-flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11px] font-mono tracking-[0.2em] uppercase text-zinc-400 pb-2 border-b border-white/[0.08]">
-            <ConsolePromptIcon className="w-3.5 h-3.5 text-emerald-400" strokeWidth={1.5} />
+          <div className="hero-stagger inline-flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11px] font-mono tracking-[0.2em] uppercase text-slate-400 pb-2 border-b border-slate-200/[0.08]">
+            <ConsolePromptIcon className="w-3.5 h-3.5 text-sky-400" strokeWidth={1.5} />
             <span>{identity.education.status}</span>
-            <span className="text-zinc-700">/</span>
-            <span className="text-zinc-200 font-medium">{identity.education.major}</span>
+            <span className="text-slate-700">/</span>
+            <span className="text-slate-200 font-medium">{identity.education.major}</span>
             {identity.education.institution && (
               <>
-                <span className="text-zinc-700">@</span>
-                <span className="text-emerald-400 font-medium">{identity.education.institution}</span>
+                <span className="text-slate-700">@</span>
+                <span className="text-sky-300 font-medium">{identity.education.institution}</span>
               </>
             )}
           </div>
@@ -783,20 +783,20 @@ export function LandoRevealHero({ identity: customIdentity, assets }: LandoRevea
               transition: "transform 0.15s cubic-bezier(0.2, 0.8, 0.2, 1)",
               transformStyle: "preserve-3d",
             }}
-            className="hero-stagger font-display text-5xl sm:text-7xl md:text-8xl lg:text-[7.5rem] font-extrabold tracking-tight text-zinc-100 leading-[0.94] select-none will-change-transform"
+            className="hero-stagger font-display text-5xl sm:text-7xl md:text-8xl lg:text-[7.5rem] font-extrabold tracking-tight text-slate-100 leading-[0.94] select-none will-change-transform"
           >
             {firstLineName || "SULTAN FAIZ"}
             {secondLineName && (
               <>
                 <br />
-                <span className="bg-gradient-to-r from-zinc-200 via-emerald-300/90 to-violet-300/80 bg-clip-text text-transparent font-bold">
+                <span className="bg-gradient-to-r from-slate-100 via-sky-200 to-slate-400 bg-clip-text text-transparent font-bold">
                   {secondLineName}
                 </span>
               </>
             )}
           </h1>
 
-          <p className="hero-stagger font-sans text-sm sm:text-base md:text-lg text-zinc-300/90 max-w-xl leading-relaxed font-normal">
+          <p className="hero-stagger font-sans text-sm sm:text-base md:text-lg text-slate-300/90 max-w-xl leading-relaxed font-normal">
             {identity.positioningStatement}
           </p>
         </div>
@@ -805,13 +805,13 @@ export function LandoRevealHero({ identity: customIdentity, assets }: LandoRevea
       {/* Bottom Bar & Touch Mode / Explore Controls */}
       <div
         data-testid="hero-mobile-dock"
-        className="hero-stagger relative z-30 w-full bg-gradient-to-t from-[#09090b] via-[#09090b]/85 to-transparent pb-[max(0.75rem,env(safe-area-inset-bottom))] touch-pan-y"
+        className="hero-stagger relative z-30 w-full bg-gradient-to-t from-[#07090d] via-[#07090d]/85 to-transparent pb-[max(0.75rem,env(safe-area-inset-bottom))] touch-pan-y"
       >
-        <div className="w-full px-6 sm:px-10 lg:px-16 py-3 sm:py-4 flex flex-wrap items-center justify-between gap-3 text-[11px] font-mono uppercase text-zinc-400">
+        <div className="w-full px-6 sm:px-10 lg:px-16 py-3 sm:py-4 flex flex-wrap items-center justify-between gap-3 text-[11px] font-mono uppercase text-slate-400">
           <div className="hidden sm:flex items-center gap-3 tracking-[0.2em]">
-            <BrandMark className="w-3.5 h-3.5 text-zinc-300" />
+            <BrandMark className="w-3.5 h-3.5 text-slate-300" />
             <span>{identity.handle}</span>
-            <span className="text-zinc-600">//</span>
+            <span className="text-slate-600">//</span>
             <span>{identity.location}</span>
           </div>
 
@@ -820,7 +820,7 @@ export function LandoRevealHero({ identity: customIdentity, assets }: LandoRevea
             <div
               role="group"
               aria-label="Hero Interaction Mode"
-              className="lg:hidden flex items-center rounded-lg border border-white/[0.1] bg-zinc-900/90 p-0.5 text-[11px]"
+              className="lg:hidden flex items-center rounded-lg border border-slate-200/[0.1] bg-slate-900/90 p-0.5 text-[11px]"
             >
               <button
                 type="button"
@@ -829,8 +829,8 @@ export function LandoRevealHero({ identity: customIdentity, assets }: LandoRevea
                 aria-pressed={heroMode === "playground"}
                 className={`min-h-[38px] px-3 rounded-md font-semibold transition-colors cursor-pointer ${
                   heroMode === "playground"
-                    ? "bg-emerald-500 text-zinc-950"
-                    : "text-zinc-400 hover:text-zinc-200"
+                    ? "bg-sky-400 text-slate-950"
+                    : "text-slate-400 hover:text-slate-200"
                 }`}
               >
                 Play X-Ray
@@ -842,8 +842,8 @@ export function LandoRevealHero({ identity: customIdentity, assets }: LandoRevea
                 aria-pressed={heroMode === "explore"}
                 className={`min-h-[38px] px-3 rounded-md font-semibold transition-colors cursor-pointer ${
                   heroMode === "explore"
-                    ? "bg-zinc-100 text-zinc-950"
-                    : "text-zinc-400 hover:text-zinc-200"
+                    ? "bg-slate-100 text-slate-950"
+                    : "text-slate-400 hover:text-slate-200"
                 }`}
               >
                 Scroll

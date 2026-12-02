@@ -22,7 +22,7 @@ function hexToWashColor(hex: string): string {
       return `rgba(${r}, ${g}, ${b}, 0.16)`;
     }
   }
-  return "rgba(16, 185, 129, 0.14)";
+  return "rgba(56, 189, 248, 0.12)";
 }
 
 export function Icon3DCard({ item, index }: Icon3DCardProps) {
@@ -74,7 +74,7 @@ export function Icon3DCard({ item, index }: Icon3DCardProps) {
       scene.add(rimLight);
 
       const pointLight = new THREE.PointLight(
-        new THREE.Color(item.color || "#10b981"),
+        new THREE.Color(item.color || "#38bdf8"),
         2.0,
         10
       );
@@ -169,7 +169,7 @@ export function Icon3DCard({ item, index }: Icon3DCardProps) {
 
     setGlareStyle({
       opacity: 1,
-      background: `radial-gradient(360px circle at ${x}px ${y}px, ${hexToWashColor(item.color || "#10b981")}, rgba(139, 92, 246, 0.08) 48%, transparent 78%)`,
+      background: `radial-gradient(360px circle at ${x}px ${y}px, ${hexToWashColor(item.color || "#38bdf8")}, rgba(203, 213, 225, 0.06) 48%, transparent 78%)`,
     });
   }, [item.color]);
 
@@ -202,11 +202,11 @@ export function Icon3DCard({ item, index }: Icon3DCardProps) {
         transitionProperty: "transform, box-shadow",
         transitionDuration: "200ms",
         transitionTimingFunction: "cubic-bezier(0.2, 0.8, 0.2, 1)",
-        ["--wash-color" as string]: hexToWashColor(item.color || "#10b981"),
+        ["--wash-color" as string]: hexToWashColor(item.color || "#38bdf8"),
       }}
-      className={`relative group bg-[#09090b] ambient-wash p-7 sm:p-9 lg:p-10 flex flex-col justify-between overflow-hidden select-none cursor-pointer ${
+      className={`relative group bg-[#07090d] ambient-wash p-7 sm:p-9 lg:p-10 flex flex-col justify-between overflow-hidden select-none cursor-pointer ${
         isBursting
-          ? "ring-1 ring-inset ring-emerald-400/60 border-emerald-400/60 shadow-[inset_0_0_48px_rgba(16,185,129,0.2)]"
+          ? "ring-1 ring-inset ring-sky-400/60 border-sky-400/60 shadow-[inset_0_0_48px_rgba(56,189,248,0.18)]"
           : ""
       }`}
     >
@@ -220,14 +220,14 @@ export function Icon3DCard({ item, index }: Icon3DCardProps) {
       <div className="relative z-10">
         <div className="flex items-start justify-between gap-4">
           <div className="min-w-0">
-            <div className="inline-flex items-center space-x-2 font-mono text-[10px] uppercase tracking-wider text-zinc-400 pb-1.5 border-b border-white/[0.08]">
-              <RuntimeDieIcon className="w-3 h-3 text-emerald-400" strokeWidth={1.5} />
+            <div className="inline-flex items-center space-x-2 font-mono text-[10px] uppercase tracking-wider text-slate-400 pb-1.5 border-b border-slate-200/[0.08]">
+              <RuntimeDieIcon className="w-3 h-3 text-sky-400" strokeWidth={1.5} />
               <span>{item.category}</span>
             </div>
-            <h3 className="font-display text-2xl font-bold tracking-tight text-zinc-100 mt-3">
+            <h3 className="font-display text-2xl font-bold tracking-tight text-slate-100 mt-3">
               {item.name}
             </h3>
-            <p className="font-mono text-xs text-zinc-400 mt-1">{item.spec}</p>
+            <p className="font-mono text-xs text-slate-400 mt-1">{item.spec}</p>
           </div>
 
           {/* Borderless Floating Three.js 3D Sculpture Canvas */}
@@ -239,8 +239,8 @@ export function Icon3DCard({ item, index }: Icon3DCardProps) {
         {/* Technical Details List */}
         <div className="mt-5 space-y-2.5">
           {item.details.map((detail, dIdx) => (
-            <div key={dIdx} className="flex items-start space-x-2.5 text-xs sm:text-[13px] font-sans text-zinc-400 leading-relaxed">
-              <VerifiedMarkIcon className="w-3.5 h-3.5 text-emerald-500/80 mt-0.5 flex-shrink-0" strokeWidth={1.5} />
+            <div key={dIdx} className="flex items-start space-x-2.5 text-xs sm:text-[13px] font-sans text-slate-400 leading-relaxed">
+              <VerifiedMarkIcon className="w-3.5 h-3.5 text-sky-400/80 mt-0.5 flex-shrink-0" strokeWidth={1.5} />
               <span>{detail}</span>
             </div>
           ))}
@@ -248,22 +248,22 @@ export function Icon3DCard({ item, index }: Icon3DCardProps) {
       </div>
 
       {/* Hairline Footer Metrics & Shimmer Proficiency Bar */}
-      <div className="relative z-10 mt-8 pt-5 border-t border-white/[0.08]">
-        <div className="grid grid-cols-3 gap-4 font-mono text-[10px] mb-4 divide-x divide-white/[0.07]">
+      <div className="relative z-10 mt-8 pt-5 border-t border-slate-200/[0.08]">
+        <div className="grid grid-cols-3 gap-4 font-mono text-[10px] mb-4 divide-x divide-slate-200/[0.07]">
           {item.metrics.map((metric, mIdx) => (
             <div key={mIdx} className={mIdx > 0 ? "pl-3 min-w-0" : "min-w-0"}>
-              <span className="text-zinc-500 block truncate">{metric.label}</span>
-              <span className="text-zinc-200 font-medium block truncate mt-0.5">{metric.value}</span>
+              <span className="text-slate-500 block truncate">{metric.label}</span>
+              <span className="text-slate-200 font-medium block truncate mt-0.5">{metric.value}</span>
             </div>
           ))}
         </div>
 
         <div>
           <div className="flex justify-between items-center text-[11px] font-mono mb-1.5">
-            <span className="text-zinc-500">{t.arsenal.proficiencyLabel}</span>
-            <span className="text-zinc-200 font-semibold">{item.proficiency}%</span>
+            <span className="text-slate-500">{t.arsenal.proficiencyLabel}</span>
+            <span className="text-slate-200 font-semibold">{item.proficiency}%</span>
           </div>
-          <div className="w-full h-1 bg-zinc-900 overflow-hidden">
+          <div className="w-full h-1 bg-slate-900 overflow-hidden">
             <div
               className="h-full shimmer-bar transition-[width] duration-500"
               style={{ width: `${item.proficiency}%` }}

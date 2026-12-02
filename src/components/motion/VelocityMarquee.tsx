@@ -86,10 +86,10 @@ export function VelocityMarquee({ items: customItems }: VelocityMarqueeProps) {
   return (
     <div
       ref={containerRef}
-      className="relative w-full overflow-hidden border-y border-white/[0.08] bg-[#09090b] py-6 sm:py-8 select-none space-y-2 sm:space-y-3"
+      className="relative w-full overflow-hidden border-y border-slate-200/[0.08] bg-[#07090d] py-6 sm:py-8 select-none space-y-2 sm:space-y-3"
     >
-      <div className="absolute left-0 top-0 bottom-0 w-16 sm:w-28 bg-gradient-to-r from-[#09090b] to-transparent z-10 pointer-events-none" />
-      <div className="absolute right-0 top-0 bottom-0 w-16 sm:w-28 bg-gradient-to-l from-[#09090b] to-transparent z-10 pointer-events-none" />
+      <div className="absolute left-0 top-0 bottom-0 w-16 sm:w-28 bg-gradient-to-r from-[#07090d] to-transparent z-10 pointer-events-none" />
+      <div className="absolute right-0 top-0 bottom-0 w-16 sm:w-28 bg-gradient-to-l from-[#07090d] to-transparent z-10 pointer-events-none" />
 
       {/* Ribbon 1: Solid Monumental Kinetic Typography */}
       <div
@@ -98,8 +98,8 @@ export function VelocityMarquee({ items: customItems }: VelocityMarqueeProps) {
       >
         {repeated.map((item, idx) => (
           <div key={idx} className="flex items-center space-x-8 sm:space-x-10 mx-4 sm:mx-5">
-            <span className="text-zinc-100 uppercase">{item}</span>
-            <span className="text-emerald-400 text-lg sm:text-2xl">◆</span>
+            <span className="text-slate-100 uppercase">{item}</span>
+            <span className="text-sky-400 text-lg sm:text-2xl">◆</span>
           </div>
         ))}
       </div>
@@ -112,7 +112,7 @@ export function VelocityMarquee({ items: customItems }: VelocityMarqueeProps) {
         {repeatedReversed.map((item, idx) => (
           <div key={idx} className="flex items-center space-x-8 sm:space-x-10 mx-4 sm:mx-5">
             <span className="text-stroke-kinetic uppercase">{item}</span>
-            <span className="text-violet-400/60 text-lg sm:text-2xl">◆</span>
+            <span className="text-slate-400/60 text-lg sm:text-2xl">◆</span>
           </div>
         ))}
       </div>

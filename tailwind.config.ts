@@ -10,20 +10,22 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        background: "#09090b",
-        foreground: "#f4f4f5",
+        background: "#07090d",
+        foreground: "#f1f5f9",
         surface: {
-          DEFAULT: "#111113",
-          hover: "#18181b",
-          elevated: "#1c1c1f",
+          DEFAULT: "#0d1117",
+          hover: "#141a23",
+          elevated: "#1b2330",
         },
-        border: "rgba(255, 255, 255, 0.08)",
-        "border-hover": "rgba(255, 255, 255, 0.18)",
+        border: "rgba(226, 232, 240, 0.08)",
+        "border-hover": "rgba(226, 232, 240, 0.18)",
         telemetry: {
-          emerald: "#10b981",
+          cyan: "#38bdf8",
+          frost: "#7dd3fc",
+          chrome: "#cbd5e1",
           amber: "#f59e0b",
-          silver: "#e4e4e7",
-          muted: "#71717a",
+          silver: "#f1f5f9",
+          muted: "#64748b",
         },
       },
       fontFamily: {

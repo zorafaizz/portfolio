@@ -48,7 +48,7 @@ function PortfolioContent({ baseData, assets }: PortfolioShellProps) {
     <SmoothScroll>
       <ScrollProgressBeam />
       <main
-        className="relative min-h-screen bg-[#09090b] text-[#f4f4f5] selection:bg-zinc-800 selection:text-zinc-100 overflow-x-clip"
+        className="relative min-h-screen bg-[#07090d] text-[#f1f5f9] selection:bg-sky-500/25 selection:text-slate-100 overflow-x-clip"
         style={{ "--cms-accent": assets.accentColor } as React.CSSProperties}
       >
         <AnimeIntroPreloader identity={data.identity} />

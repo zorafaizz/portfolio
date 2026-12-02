@@ -97,23 +97,23 @@ export function InteractiveWordmark() {
       octx.textBaseline = "middle";
       octx.textAlign = "left";
 
-      // Segment 1: FAIZ (silver-white with subtle emerald depth)
+      // Segment 1: FAIZ (brushed chrome silver)
       const faizGrad = octx.createLinearGradient(startX, centerY - fontSize * 0.4, startX, centerY + fontSize * 0.4);
-      faizGrad.addColorStop(0, "#f4f4f5");
-      faizGrad.addColorStop(1, "#a1a1aa");
+      faizGrad.addColorStop(0, "#f8fafc");
+      faizGrad.addColorStop(1, "#94a3b8");
       octx.fillStyle = faizGrad;
       octx.fillText("FAIZ", startX, centerY);
 
-      // Segment 2: . (emerald core)
-      octx.fillStyle = "#10b981";
+      // Segment 2: . (ice cyan focal dot)
+      octx.fillStyle = "#38bdf8";
       octx.fillText(".", startX + wFaiz, centerY);
 
-      // Segment 3: SYS (emerald -> violet cyber luminescence)
+      // Segment 3: SYS (ice cyan -> brushed chrome gradient)
       const sysStart = startX + wFaiz + wDot;
       const sysGrad = octx.createLinearGradient(sysStart, centerY, sysStart + wSys, centerY);
-      sysGrad.addColorStop(0, "#34d399");
-      sysGrad.addColorStop(0.55, "#818cf8");
-      sysGrad.addColorStop(1, "#a78bfa");
+      sysGrad.addColorStop(0, "#38bdf8");
+      sysGrad.addColorStop(0.55, "#bae6fd");
+      sysGrad.addColorStop(1, "#cbd5e1");
       octx.fillStyle = sysGrad;
       octx.fillText("SYS", sysStart, centerY);
 
@@ -306,9 +306,9 @@ export function InteractiveWordmark() {
         const shimmer = 0.82 + 0.18 * Math.sin(tSec + p.phase);
         const excitement = Math.min(1, p.energy + waveBoost * 0.85);
 
-        const r = Math.min(255, Math.round(p.baseR + excitement * (52 - p.baseR) * 0.65));
-        const g = Math.min(255, Math.round(p.baseG + excitement * (225 - p.baseG) * 0.72));
-        const b = Math.min(255, Math.round(p.baseB + excitement * (205 - p.baseB) * 0.55));
+        const r = Math.min(255, Math.round(p.baseR + excitement * (125 - p.baseR) * 0.65));
+        const g = Math.min(255, Math.round(p.baseG + excitement * (211 - p.baseG) * 0.72));
+        const b = Math.min(255, Math.round(p.baseB + excitement * (252 - p.baseB) * 0.65));
         const alpha = Math.min(1, shimmer * 0.88 + excitement * 0.35);
 
         ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${alpha.toFixed(2)})`;
@@ -317,7 +317,7 @@ export function InteractiveWordmark() {
         ctx.fill();
       }
 
-      // Render click/tap expanding emerald-violet shockwave rings
+      // Render click/tap expanding ice-cyan & chrome-silver shockwave rings
       for (let i = blasts.length - 1; i >= 0; i--) {
         const b = blasts[i];
         b.radius += dt * 420;
@@ -326,13 +326,13 @@ export function InteractiveWordmark() {
           blasts.splice(i, 1);
           continue;
         }
-        ctx.strokeStyle = `rgba(52, 211, 153, ${(b.alpha * 0.65).toFixed(2)})`;
+        ctx.strokeStyle = `rgba(56, 189, 248, ${(b.alpha * 0.65).toFixed(2)})`;
         ctx.lineWidth = 1.6;
         ctx.beginPath();
         ctx.arc(b.x, b.y, b.radius, 0, Math.PI * 2);
         ctx.stroke();
 
-        ctx.strokeStyle = `rgba(139, 92, 246, ${(b.alpha * 0.45).toFixed(2)})`;
+        ctx.strokeStyle = `rgba(226, 232, 240, ${(b.alpha * 0.45).toFixed(2)})`;
         ctx.lineWidth = 1;
         ctx.beginPath();
         ctx.arc(b.x, b.y, b.radius * 0.68, 0, Math.PI * 2);
@@ -358,11 +358,11 @@ export function InteractiveWordmark() {
     return (
       <div
         aria-label="FAIZ.SYS"
-        className="relative z-10 flex items-center justify-center font-display text-[clamp(3.2rem,17vw,12rem)] font-extrabold tracking-[-0.04em] leading-[0.86] text-zinc-200 select-none"
+        className="relative z-10 flex items-center justify-center font-display text-[clamp(3.2rem,17vw,12rem)] font-extrabold tracking-[-0.04em] leading-[0.86] text-slate-200 select-none"
       >
         <span>FAIZ</span>
-        <span className="text-emerald-400">.</span>
-        <span className="bg-gradient-to-r from-emerald-400 to-violet-400 bg-clip-text text-transparent">
+        <span className="text-sky-400">.</span>
+        <span className="bg-gradient-to-r from-sky-400 via-sky-200 to-slate-300 bg-clip-text text-transparent">
           SYS
         </span>
       </div>

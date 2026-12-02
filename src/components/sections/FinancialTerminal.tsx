@@ -40,21 +40,21 @@ export function FinancialTerminal() {
   }, [accountBalance, riskPercent, stopLossPips, takeProfitPips]);
 
   return (
-    <div className="rounded-xl border border-white/[0.08] bg-[#0c0c0e] overflow-hidden text-zinc-100 shadow-xl">
+    <div className="rounded-xl border border-slate-200/[0.08] bg-[#0a0e16] overflow-hidden text-slate-100 shadow-xl">
       {/* Terminal Title Bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between px-6 py-4 border-b border-white/[0.08] bg-zinc-950/80 gap-3">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between px-6 py-4 border-b border-slate-200/[0.08] bg-slate-950/80 gap-3">
         <div className="flex items-center space-x-3">
-          <SignalPulseIcon className="w-4 h-4 text-emerald-400" strokeWidth={1.5} />
+          <SignalPulseIcon className="w-4 h-4 text-sky-400" strokeWidth={1.5} />
           <div>
             <div className="flex items-center space-x-2">
-              <span className="font-mono text-xs font-semibold tracking-wider text-zinc-200">
+              <span className="font-mono text-xs font-semibold tracking-wider text-slate-200">
                 {t.financial.title}
               </span>
-              <span className="font-mono text-[10px] px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+              <span className="font-mono text-[10px] px-2 py-0.5 rounded bg-sky-400/10 text-sky-300 border border-sky-400/20">
                 {t.financial.badge}
               </span>
             </div>
-            <p className="font-mono text-[11px] text-zinc-500">
+            <p className="font-mono text-[11px] text-slate-500">
               {t.financial.subtitle}
             </p>
           </div>
@@ -62,29 +62,29 @@ export function FinancialTerminal() {
 
         {/* Live Ticker Strip */}
         <div className="flex items-center space-x-3 font-mono text-[11px]">
-          <div className="flex items-center space-x-1.5 px-2 py-1 rounded bg-zinc-900 border border-white/[0.06]">
-            <span className="text-zinc-400">XAUUSD</span>
-            <span className="text-emerald-400 font-medium">2,748.20</span>
+          <div className="flex items-center space-x-1.5 px-2 py-1 rounded bg-slate-900 border border-slate-200/[0.06]">
+            <span className="text-slate-400">XAUUSD</span>
+            <span className="text-sky-300 font-medium">2,748.20</span>
           </div>
-          <div className="flex items-center space-x-1.5 px-2 py-1 rounded bg-zinc-900 border border-white/[0.06]">
-            <span className="text-zinc-400">BTCUSD</span>
-            <span className="text-emerald-400 font-medium">68,420</span>
+          <div className="flex items-center space-x-1.5 px-2 py-1 rounded bg-slate-900 border border-slate-200/[0.06]">
+            <span className="text-slate-400">BTCUSD</span>
+            <span className="text-sky-300 font-medium">68,420</span>
           </div>
-          <div className="flex items-center space-x-1.5 px-2 py-1 rounded bg-zinc-900 border border-white/[0.06]">
-            <span className="text-zinc-400">EURUSD</span>
-            <span className="text-zinc-200 font-medium">1.0824</span>
+          <div className="flex items-center space-x-1.5 px-2 py-1 rounded bg-slate-900 border border-slate-200/[0.06]">
+            <span className="text-slate-400">EURUSD</span>
+            <span className="text-slate-200 font-medium">1.0824</span>
           </div>
         </div>
       </div>
 
       {/* Tabs */}
-      <div className="flex border-b border-white/[0.08] bg-zinc-950/40 px-6 overflow-x-auto text-xs font-mono">
+      <div className="flex border-b border-slate-200/[0.08] bg-slate-950/40 px-6 overflow-x-auto text-xs font-mono">
         <button
           onClick={() => setActiveTab("smc")}
           className={`py-3 px-4 border-b-2 font-medium transition-colors whitespace-nowrap flex items-center space-x-2 ${
             activeTab === "smc"
-              ? "border-emerald-400 text-emerald-400"
-              : "border-transparent text-zinc-400 hover:text-zinc-200"
+              ? "border-sky-400 text-sky-300"
+              : "border-transparent text-slate-400 hover:text-slate-200"
           }`}
         >
           <OrderflowIcon className="w-3.5 h-3.5" strokeWidth={1.5} />
@@ -94,8 +94,8 @@ export function FinancialTerminal() {
           onClick={() => setActiveTab("calculator")}
           className={`py-3 px-4 border-b-2 font-medium transition-colors whitespace-nowrap flex items-center space-x-2 ${
             activeTab === "calculator"
-              ? "border-emerald-400 text-emerald-400"
-              : "border-transparent text-zinc-400 hover:text-zinc-200"
+              ? "border-sky-400 text-sky-300"
+              : "border-transparent text-slate-400 hover:text-slate-200"
           }`}
         >
           <SlidersGlyphIcon className="w-3.5 h-3.5" strokeWidth={1.5} />
@@ -105,8 +105,8 @@ export function FinancialTerminal() {
           onClick={() => setActiveTab("crypto")}
           className={`py-3 px-4 border-b-2 font-medium transition-colors whitespace-nowrap flex items-center space-x-2 ${
             activeTab === "crypto"
-              ? "border-emerald-400 text-emerald-400"
-              : "border-transparent text-zinc-400 hover:text-zinc-200"
+              ? "border-sky-400 text-sky-300"
+              : "border-transparent text-slate-400 hover:text-slate-200"
           }`}
         >
           <ChartBarsIcon className="w-3.5 h-3.5" strokeWidth={1.5} />

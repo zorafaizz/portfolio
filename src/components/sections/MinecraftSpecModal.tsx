@@ -42,21 +42,21 @@ export function MinecraftSpecModal({ isOpen, onClose }: MinecraftSpecModalProps)
       aria-label="Minecraft Server Architecture Inspector"
     >
       <div
-        className="relative w-full max-w-4xl max-h-[90vh] flex flex-col rounded-xl border border-white/[0.12] bg-[#0c0c0e] shadow-2xl text-zinc-100 overflow-hidden"
+        className="relative w-full max-w-4xl max-h-[90vh] flex flex-col rounded-xl border border-slate-200/[0.12] bg-[#0a0e16] shadow-2xl text-slate-100 overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Modal Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-white/[0.08] bg-zinc-950/80">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200/[0.08] bg-slate-950/80">
           <div className="flex items-center space-x-3">
-            <VoxelClusterIcon className="w-4 h-4 text-emerald-400" strokeWidth={1.5} />
+            <VoxelClusterIcon className="w-4 h-4 text-sky-400" strokeWidth={1.5} />
             <div>
               <div className="flex items-center space-x-2">
                 <span className="font-semibold text-sm">{t.minecraftModal.title}</span>
-                <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-sky-400/10 text-sky-300 border border-sky-400/20">
                   {t.minecraftModal.tpsBadge}
                 </span>
               </div>
-              <p className="font-mono text-[11px] text-zinc-400">
+              <p className="font-mono text-[11px] text-slate-400">
                 {t.minecraftModal.subtitle}
               </p>
             </div>
@@ -64,20 +64,20 @@ export function MinecraftSpecModal({ isOpen, onClose }: MinecraftSpecModalProps)
 
           <button
             onClick={onClose}
-            className="p-1.5 rounded-lg border border-white/[0.08] hover:bg-zinc-800 text-zinc-400 hover:text-zinc-100 transition-colors"
+            className="p-1.5 rounded-lg border border-slate-200/[0.08] hover:bg-slate-800 text-slate-400 hover:text-slate-100 transition-colors"
           >
             <CloseCrossIcon className="w-4 h-4" strokeWidth={1.5} />
           </button>
         </div>
 
         {/* Tab Navigation */}
-        <div className="flex border-b border-white/[0.08] bg-zinc-950/40 px-6 overflow-x-auto text-xs font-mono">
+        <div className="flex border-b border-slate-200/[0.08] bg-slate-950/40 px-6 overflow-x-auto text-xs font-mono">
           <button
             onClick={() => setActiveTab("vanilla")}
             className={`py-3 px-4 border-b-2 font-medium transition-colors whitespace-nowrap flex items-center space-x-2 ${
               activeTab === "vanilla"
-                ? "border-emerald-400 text-emerald-400"
-                : "border-transparent text-zinc-400 hover:text-zinc-200"
+                ? "border-sky-400 text-sky-300"
+                : "border-transparent text-slate-400 hover:text-slate-200"
             }`}
           >
             <RuntimeDieIcon className="w-3.5 h-3.5" strokeWidth={1.5} />
@@ -87,8 +87,8 @@ export function MinecraftSpecModal({ isOpen, onClose }: MinecraftSpecModalProps)
             onClick={() => setActiveTab("smp")}
             className={`py-3 px-4 border-b-2 font-medium transition-colors whitespace-nowrap flex items-center space-x-2 ${
               activeTab === "smp"
-                ? "border-emerald-400 text-emerald-400"
-                : "border-transparent text-zinc-400 hover:text-zinc-200"
+                ? "border-sky-400 text-sky-300"
+                : "border-transparent text-slate-400 hover:text-slate-200"
             }`}
           >
             <ShieldLockIcon className="w-3.5 h-3.5" strokeWidth={1.5} />
@@ -98,8 +98,8 @@ export function MinecraftSpecModal({ isOpen, onClose }: MinecraftSpecModalProps)
             onClick={() => setActiveTab("oneblock")}
             className={`py-3 px-4 border-b-2 font-medium transition-colors whitespace-nowrap flex items-center space-x-2 ${
               activeTab === "oneblock"
-                ? "border-emerald-400 text-emerald-400"
-                : "border-transparent text-zinc-400 hover:text-zinc-200"
+                ? "border-sky-400 text-sky-300"
+                : "border-transparent text-slate-400 hover:text-slate-200"
             }`}
           >
             <SlidersGlyphIcon className="w-3.5 h-3.5" strokeWidth={1.5} />
@@ -109,8 +109,8 @@ export function MinecraftSpecModal({ isOpen, onClose }: MinecraftSpecModalProps)
             onClick={() => setActiveTab("jvm")}
             className={`py-3 px-4 border-b-2 font-medium transition-colors whitespace-nowrap flex items-center space-x-2 ${
               activeTab === "jvm"
-                ? "border-emerald-400 text-emerald-400"
-                : "border-transparent text-zinc-400 hover:text-zinc-200"
+                ? "border-sky-400 text-sky-300"
+                : "border-transparent text-slate-400 hover:text-slate-200"
             }`}
           >
             <ConsolePromptIcon className="w-3.5 h-3.5" strokeWidth={1.5} />
@@ -120,8 +120,8 @@ export function MinecraftSpecModal({ isOpen, onClose }: MinecraftSpecModalProps)
             onClick={() => setActiveTab("plugins")}
             className={`py-3 px-4 border-b-2 font-medium transition-colors whitespace-nowrap flex items-center space-x-2 ${
               activeTab === "plugins"
-                ? "border-emerald-400 text-emerald-400"
-                : "border-transparent text-zinc-400 hover:text-zinc-200"
+                ? "border-sky-400 text-sky-300"
+                : "border-transparent text-slate-400 hover:text-slate-200"
             }`}
           >
             <DatabaseStackIcon className="w-3.5 h-3.5" strokeWidth={1.5} />

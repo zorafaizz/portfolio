@@ -104,27 +104,27 @@ export function EngineeringTimeline({ timeline }: EngineeringTimelineProps) {
     <section
       id="timeline"
       ref={containerRef}
-      className="relative w-full py-24 px-6 sm:px-10 lg:px-16 border-b border-white/[0.08] bg-[#09090b]"
+      className="relative w-full py-24 px-6 sm:px-10 lg:px-16 border-b border-slate-200/[0.08] bg-[#07090d]"
     >
       {/* Section Header */}
-      <div className="flex flex-col md:flex-row md:items-end justify-between pb-10 border-b border-white/[0.08] mb-14 gap-4">
+      <div className="flex flex-col md:flex-row md:items-end justify-between pb-10 border-b border-slate-200/[0.08] mb-14 gap-4">
         <div>
-          <div className="inline-flex items-center space-x-2 font-mono text-xs text-zinc-500 mb-3">
-            <span className="text-zinc-300 font-semibold">03</span>
-            <span className="text-zinc-700">//</span>
-            <span className="text-emerald-400 tracking-wider">{t.timeline.eyebrow}</span>
+          <div className="inline-flex items-center space-x-2 font-mono text-xs text-slate-500 mb-3">
+            <span className="text-slate-300 font-semibold">03</span>
+            <span className="text-slate-700">//</span>
+            <span className="text-sky-400 tracking-wider">{t.timeline.eyebrow}</span>
           </div>
-          <h2 className="font-display text-4xl sm:text-5xl font-extrabold tracking-tight text-zinc-100">
+          <h2 className="font-display text-4xl sm:text-5xl font-extrabold tracking-tight text-slate-100">
             {t.timeline.title}
           </h2>
-          <p className="font-sans text-zinc-400 text-sm sm:text-base max-w-2xl mt-2.5 leading-relaxed">
+          <p className="font-sans text-slate-400 text-sm sm:text-base max-w-2xl mt-2.5 leading-relaxed">
             {t.timeline.description}
           </p>
         </div>
 
         {/* Hairline Telemetry Pill */}
-        <div className="font-mono text-xs text-zinc-400 flex items-center space-x-2.5 border-t md:border-t-0 md:border-l border-white/[0.08] pt-4 md:pt-0 md:pl-6 shrink-0">
-          <BranchNodeIcon className="w-4 h-4 text-emerald-400" strokeWidth={1.5} />
+        <div className="font-mono text-xs text-slate-400 flex items-center space-x-2.5 border-t md:border-t-0 md:border-l border-slate-200/[0.08] pt-4 md:pt-0 md:pl-6 shrink-0">
+          <BranchNodeIcon className="w-4 h-4 text-sky-400" strokeWidth={1.5} />
           <span>{t.timeline.pill}</span>
         </div>
       </div>
@@ -132,19 +132,19 @@ export function EngineeringTimeline({ timeline }: EngineeringTimelineProps) {
       {/* Vertical Timeline Structure */}
       <div className="relative pl-6 sm:pl-10 md:pl-16">
         {/* Continuous Background Rail Line */}
-        <div className="absolute left-[11px] sm:left-[19px] md:left-[31px] top-4 bottom-4 w-[2px] bg-zinc-800" />
+        <div className="absolute left-[11px] sm:left-[19px] md:left-[31px] top-4 bottom-4 w-[2px] bg-slate-800" />
 
-        {/* Glowing Laser Progress Line (GSAP Driven) */}
+        {/* Glowing Cryo-Steel Laser Progress Line (GSAP Driven) */}
         <div
           ref={lineProgressRef}
-          className="absolute left-[11px] sm:left-[19px] md:left-[31px] top-4 bottom-4 w-[2px] bg-gradient-to-b from-emerald-500 via-emerald-400 to-amber-500 origin-top shadow-[0_0_12px_rgba(16,185,129,0.5)] will-change-transform"
+          className="absolute left-[11px] sm:left-[19px] md:left-[31px] top-4 bottom-4 w-[2px] bg-gradient-to-b from-sky-400 via-sky-300 to-slate-200 origin-top shadow-[0_0_12px_rgba(56,189,248,0.45)] will-change-transform"
         />
 
         {/* Traveling Laser Spark Orb */}
         <div
           ref={sparkRef}
           aria-hidden="true"
-          className="absolute left-[12px] sm:left-[20px] md:left-[32px] top-4 -translate-x-1/2 w-2.5 h-2.5 rounded-full bg-emerald-300 shadow-[0_0_16px_4px_rgba(16,185,129,0.85)] pointer-events-none z-10 will-change-transform"
+          className="absolute left-[12px] sm:left-[20px] md:left-[32px] top-4 -translate-x-1/2 w-2.5 h-2.5 rounded-full bg-sky-200 shadow-[0_0_16px_4px_rgba(56,189,248,0.8)] pointer-events-none z-10 will-change-transform"
         />
 
         {/* Milestone Cards */}
@@ -158,8 +158,8 @@ export function EngineeringTimeline({ timeline }: EngineeringTimelineProps) {
               className="relative group"
             >
               {/* Laser Node Beacon */}
-              <div className="absolute -left-[30px] sm:-left-[38px] md:-left-[50px] top-6 w-5 h-5 rounded-full border-2 border-emerald-400 bg-[#09090b] flex items-center justify-center shadow-[0_0_8px_rgba(16,185,129,0.4)] z-10 transition-transform duration-200 group-hover:scale-125">
-                <div className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+              <div className="absolute -left-[30px] sm:-left-[38px] md:-left-[50px] top-6 w-5 h-5 rounded-full border-2 border-sky-400 bg-[#07090d] flex items-center justify-center shadow-[0_0_8px_rgba(56,189,248,0.38)] z-10 transition-transform duration-200 group-hover:scale-125">
+                <div className="w-1.5 h-1.5 rounded-full bg-sky-300 animate-pulse" />
               </div>
 
               {/* Borderless Open-Canvas Editorial Milestone Block */}
@@ -169,18 +169,18 @@ export function EngineeringTimeline({ timeline }: EngineeringTimelineProps) {
                   e.currentTarget.style.setProperty("--mx", `${e.clientX - rect.left}px`);
                   e.currentTarget.style.setProperty("--my", `${e.clientY - rect.top}px`);
                 }}
-                className="ambient-wash border-b border-white/[0.07] pb-14 pt-2 px-4 -mx-4 space-y-6 transition-transform duration-200 hover:translate-x-1 overflow-hidden"
+                className="ambient-wash border-b border-slate-200/[0.07] pb-14 pt-2 px-4 -mx-4 space-y-6 transition-transform duration-200 hover:translate-x-1 overflow-hidden"
               >
                 {/* Monumental Year & Epoch Strip */}
                 <div className="relative z-10 flex flex-col sm:flex-row sm:items-baseline justify-between gap-3">
                   <div className="flex items-baseline space-x-4">
-                    <span className="font-display text-5xl sm:text-6xl font-extrabold tracking-tight text-zinc-100 leading-none">
+                    <span className="font-display text-5xl sm:text-6xl font-extrabold tracking-tight text-slate-100 leading-none">
                       {milestone.year}
                     </span>
-                    <span className="font-mono text-xs text-emerald-400 tracking-wider">// {milestone.epoch}</span>
+                    <span className="font-mono text-xs text-sky-400 tracking-wider">// {milestone.epoch}</span>
                   </div>
-                  <div className="inline-flex items-center space-x-2 font-mono text-zinc-400 text-[11px] uppercase tracking-wider">
-                    <SignalPulseIcon className="w-3.5 h-3.5 text-emerald-400" strokeWidth={1.5} />
+                  <div className="inline-flex items-center space-x-2 font-mono text-slate-400 text-[11px] uppercase tracking-wider">
+                    <SignalPulseIcon className="w-3.5 h-3.5 text-sky-400" strokeWidth={1.5} />
                     <span>{milestone.category}</span>
                   </div>
                 </div>
@@ -205,10 +205,10 @@ export function EngineeringTimeline({ timeline }: EngineeringTimelineProps) {
                     {milestone.achievements.map((ach, aIdx) => (
                       <div
                         key={aIdx}
-                        className="flex items-start space-x-2.5 text-xs sm:text-[13px] font-sans text-zinc-300 leading-relaxed pl-3 border-l border-emerald-500/35"
+                        className="flex items-start space-x-2.5 text-xs sm:text-[13px] font-sans text-slate-300 leading-relaxed pl-3 border-l border-sky-400/35"
                       >
                         <VerifiedMarkIcon
-                          className="w-3.5 h-3.5 text-emerald-400 mt-0.5 flex-shrink-0"
+                          className="w-3.5 h-3.5 text-sky-400 mt-0.5 flex-shrink-0"
                           strokeWidth={1.5}
                         />
                         <span>{ach}</span>

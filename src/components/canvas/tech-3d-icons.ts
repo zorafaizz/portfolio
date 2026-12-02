@@ -142,7 +142,7 @@ function createPythonSnakeShape(): THREE.Shape {
   return s;
 }
 
-export function buildTechIconGroup(id: string, name: string, fallbackColor = "#10b981"): Built3DIcon {
+export function buildTechIconGroup(id: string, name: string, fallbackColor = "#38bdf8"): Built3DIcon {
   const group = new THREE.Group();
   const geometries: THREE.BufferGeometry[] = [];
   const materials: THREE.Material[] = [];

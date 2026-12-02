@@ -3,7 +3,7 @@
 import React, { useEffect, useRef } from "react";
 import gsap from "gsap";
 
-export type MagneticVariant = "emerald" | "violet" | "ghost" | "light";
+export type MagneticVariant = "emerald" | "cyan" | "violet" | "ghost" | "light";
 
 interface MagneticButtonProps {
   children: React.ReactNode;
@@ -18,37 +18,40 @@ interface MagneticButtonProps {
   icon?: React.ReactNode;
 }
 
+const CRYO_CYAN_STYLE = {
+  outer:
+    "rounded-lg border border-sky-400/35 bg-sky-400/12 hover:border-sky-300 shadow-[0_0_18px_rgba(56,189,248,0.12)]",
+  fill: "bg-sky-300",
+  top: "text-sky-300",
+  bottom: "text-slate-950",
+};
+
 const VARIANT_CLASSES: Record<
   MagneticVariant,
   { outer: string; fill: string; top: string; bottom: string }
 > = {
-  emerald: {
-    outer:
-      "rounded-lg border border-emerald-500/35 bg-emerald-500/15 hover:border-emerald-400 shadow-[0_0_20px_rgba(16,185,129,0.14)]",
-    fill: "bg-emerald-400",
-    top: "text-emerald-400",
-    bottom: "text-zinc-950",
-  },
+  emerald: CRYO_CYAN_STYLE,
+  cyan: CRYO_CYAN_STYLE,
   violet: {
     outer:
-      "rounded-lg border border-violet-500/35 bg-violet-500/15 hover:border-violet-400",
-    fill: "bg-violet-400",
-    top: "text-violet-300",
-    bottom: "text-zinc-950",
+      "rounded-lg border border-slate-300/30 bg-slate-200/10 hover:border-slate-200",
+    fill: "bg-slate-100",
+    top: "text-slate-200",
+    bottom: "text-slate-950",
   },
   ghost: {
     outer:
-      "rounded-lg border border-white/[0.12] bg-zinc-900/80 hover:border-white/[0.25]",
-    fill: "bg-zinc-100",
-    top: "text-zinc-200",
-    bottom: "text-zinc-950",
+      "rounded-lg border border-slate-200/[0.12] bg-slate-900/80 hover:border-slate-200/[0.26]",
+    fill: "bg-slate-100",
+    top: "text-slate-200",
+    bottom: "text-slate-950",
   },
   light: {
     outer:
-      "rounded-lg border border-zinc-200 bg-zinc-100 hover:border-emerald-400",
-    fill: "bg-emerald-400",
-    top: "text-zinc-950",
-    bottom: "text-zinc-950",
+      "rounded-lg border border-slate-200 bg-slate-100 hover:border-sky-400",
+    fill: "bg-sky-400",
+    top: "text-slate-950",
+    bottom: "text-slate-950",
   },
 };
 

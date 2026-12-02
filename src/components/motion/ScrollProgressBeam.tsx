@@ -51,7 +51,7 @@ export function ScrollProgressBeam() {
     >
       <div
         ref={beamRef}
-        className="h-full w-full origin-left bg-gradient-to-r from-emerald-500 via-emerald-300 to-violet-500 shadow-[0_0_12px_rgba(16,185,129,0.65)] will-change-transform"
+        className="h-full w-full origin-left bg-gradient-to-r from-sky-500 via-sky-300 to-slate-200 shadow-[0_0_10px_rgba(56,189,248,0.5)] will-change-transform"
         style={{ transform: "scaleX(0)" }}
       />
     </div>

@@ -200,8 +200,8 @@ export function Navbar({ identity: customIdentity }: NavbarProps) {
                 onClick={() => scrollToSection(item.id)}
                 className={`px-1.5 lg:px-2.5 py-1 rounded-full transition-colors ${
                   isActive
-                    ? "bg-emerald-500/15 text-emerald-400 font-semibold border border-emerald-500/30 shadow-[0_0_12px_rgba(16,185,129,0.2)]"
-                    : "text-zinc-400 hover:text-zinc-100 border border-transparent"
+                    ? "bg-sky-400/15 text-sky-300 font-semibold border border-sky-400/35 shadow-[0_0_12px_rgba(56,189,248,0.18)]"
+                    : "text-slate-400 hover:text-slate-100 border border-transparent"
                 }`}
               >
                 {item.label}
@@ -220,13 +220,13 @@ export function Navbar({ identity: customIdentity }: NavbarProps) {
               title={t.nav.language}
               aria-expanded={langMenuOpen}
             >
-              <GlobeMeridianIcon className="w-3 h-3 text-emerald-400" strokeWidth={1.5} />
+              <GlobeMeridianIcon className="w-3 h-3 text-sky-400" strokeWidth={1.5} />
               <span className="font-semibold">{currentLocaleObj.short}</span>
-              <ChevronGlyphIcon className="w-2.5 h-2.5 text-zinc-400" />
+              <ChevronGlyphIcon className="w-2.5 h-2.5 text-slate-400" />
             </button>
 
             {langMenuOpen && (
-              <div className="absolute right-0 mt-2 w-44 rounded-xl border border-white/[0.1] bg-zinc-950/95 backdrop-blur-md p-1.5 shadow-2xl z-50 space-y-0.5">
+              <div className="absolute right-0 mt-2 w-44 rounded-xl border border-slate-200/[0.1] bg-slate-950/95 backdrop-blur-md p-1.5 shadow-2xl z-50 space-y-0.5">
                 {LOCALE_OPTIONS.map((opt) => (
                   <button
                     key={opt.code}
@@ -236,8 +236,8 @@ export function Navbar({ identity: customIdentity }: NavbarProps) {
                     }}
                     className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-[11px] transition-colors ${
                       locale === opt.code
-                        ? "bg-emerald-500/15 text-emerald-400 font-semibold"
-                        : "text-zinc-300 hover:bg-zinc-900 hover:text-white"
+                        ? "bg-sky-400/15 text-sky-300 font-semibold"
+                        : "text-slate-300 hover:bg-slate-900 hover:text-white"
                     }`}
                   >
                     <span>{opt.label}</span>
@@ -254,8 +254,8 @@ export function Navbar({ identity: customIdentity }: NavbarProps) {
               onClick={() => cycleCreatureMode("dragon")}
               className={`px-1.5 lg:px-2 py-0.5 rounded-full transition-colors ${
                 creatureMode === "dragon"
-                  ? "bg-zinc-800 text-emerald-400 font-medium"
-                  : "text-zinc-400 hover:text-zinc-200"
+                  ? "bg-slate-800 text-sky-300 font-medium"
+                  : "text-slate-400 hover:text-slate-200"
               }`}
               title="Mecha-Dragon IK"
             >
@@ -265,8 +265,8 @@ export function Navbar({ identity: customIdentity }: NavbarProps) {
               onClick={() => cycleCreatureMode("spider")}
               className={`px-1.5 lg:px-2 py-0.5 rounded-full transition-colors ${
                 creatureMode === "spider"
-                  ? "bg-zinc-800 text-amber-400 font-medium"
-                  : "text-zinc-400 hover:text-zinc-200"
+                  ? "bg-slate-800 text-slate-100 font-medium"
+                  : "text-slate-400 hover:text-slate-200"
               }`}
               title="Cyber-Spider IK"
             >
@@ -288,16 +288,16 @@ export function Navbar({ identity: customIdentity }: NavbarProps) {
           {/* Compact Replay Intro Icon Button */}
           <button
             onClick={triggerReplayIntro}
-            className="hidden lg:flex items-center justify-center p-1.5 rounded-full border border-white/[0.08] bg-zinc-900/60 hover:bg-zinc-800 text-zinc-300 hover:text-emerald-400 transition-colors"
+            className="hidden lg:flex items-center justify-center p-1.5 rounded-full border border-slate-200/[0.08] bg-slate-900/60 hover:bg-slate-800 text-slate-300 hover:text-sky-300 transition-colors"
             title={t.nav.replayIntroShort}
             aria-label={t.nav.replayIntroShort}
           >
-            <ReplayGlyphIcon className="w-3 h-3 text-emerald-400" strokeWidth={1.5} />
+            <ReplayGlyphIcon className="w-3 h-3 text-sky-400" strokeWidth={1.5} />
           </button>
 
           {/* FPS Pill (Wide screens only) */}
-          <div className="hidden xl:flex items-center space-x-1.5 text-[10px] text-zinc-400 px-2.5 py-1 rounded-full border border-white/[0.06] bg-zinc-900/40 whitespace-nowrap">
-            <SignalPulseIcon className="w-3 h-3 text-emerald-400" strokeWidth={1.5} />
+          <div className="hidden xl:flex items-center space-x-1.5 text-[10px] text-slate-400 px-2.5 py-1 rounded-full border border-slate-200/[0.06] bg-slate-900/40 whitespace-nowrap">
+            <SignalPulseIcon className="w-3 h-3 text-sky-400" strokeWidth={1.5} />
             <span>
               <strong className="text-zinc-200">{fps}</strong> FPS
             </span>
@@ -334,8 +334,8 @@ export function Navbar({ identity: customIdentity }: NavbarProps) {
                   onClick={() => scrollToSection(item.id)}
                   className={`text-left px-3 py-2 rounded-lg border transition-colors ${
                     isActive
-                      ? "border-emerald-500/40 bg-emerald-500/15 text-emerald-400 font-semibold"
-                      : "border-white/[0.06] bg-zinc-900/60 text-zinc-300 hover:text-emerald-400 hover:border-emerald-500/30"
+                      ? "border-sky-400/40 bg-sky-400/15 text-sky-300 font-semibold"
+                      : "border-slate-200/[0.06] bg-slate-900/60 text-slate-300 hover:text-sky-300 hover:border-sky-400/30"
                   }`}
                 >
                   {item.label}
@@ -353,8 +353,8 @@ export function Navbar({ identity: customIdentity }: NavbarProps) {
                   onClick={() => cycleCreatureMode(m)}
                   className={`px-2 py-1 rounded border ${
                     creatureMode === m
-                      ? "border-emerald-500/40 bg-emerald-500/15 text-emerald-400"
-                      : "border-white/[0.06] bg-zinc-900 text-zinc-400"
+                      ? "border-sky-400/40 bg-sky-400/15 text-sky-300"
+                      : "border-slate-200/[0.06] bg-slate-900 text-slate-400"
                   }`}
                 >
                   {m.toUpperCase()}
@@ -368,7 +368,7 @@ export function Navbar({ identity: customIdentity }: NavbarProps) {
               setMobileMenuOpen(false);
               triggerReplayIntro();
             }}
-            className="w-full flex items-center justify-center space-x-2 px-3 py-2 rounded-lg border border-emerald-500/30 bg-emerald-500/10 text-emerald-400 font-medium"
+            className="w-full flex items-center justify-center space-x-2 px-3 py-2 rounded-lg border border-sky-400/30 bg-sky-400/10 text-sky-300 font-medium"
           >
             <ReplayGlyphIcon className="w-3 h-3" strokeWidth={1.5} />
             <span>{t.nav.replayIntroShort}</span>

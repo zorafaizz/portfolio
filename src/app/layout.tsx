@@ -72,7 +72,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#09090b",
+  themeColor: "#07090d",
   width: "device-width",
   initialScale: 1,
   maximumScale: 5,
@@ -91,7 +91,7 @@ export default function RootLayout({
       lang="id"
       className={`dark ${plusJakartaSans.variable} ${openSans.variable} ${jetbrainsMono.variable}`}
     >
-      <body className="bg-background text-foreground min-h-screen antialiased selection:bg-zinc-800 selection:text-zinc-100">
+      <body className="bg-background text-foreground min-h-screen antialiased selection:bg-sky-500/25 selection:text-slate-100">
         {children}
         {isVercel && (
           <>

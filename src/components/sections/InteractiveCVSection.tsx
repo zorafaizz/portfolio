@@ -75,20 +75,20 @@ export function InteractiveCVSection({ customCv }: InteractiveCVSectionProps) {
     <section
       id="cv"
       ref={sectionRef}
-      className="relative w-full py-24 px-6 sm:px-10 lg:px-16 border-b border-white/[0.08] bg-[#09090b]"
+      className="relative w-full py-24 px-6 sm:px-10 lg:px-16 border-b border-slate-200/[0.08] bg-[#07090d]"
     >
       {/* Section Header & Scrollytelling Intro */}
-      <div className="flex flex-col md:flex-row md:items-end justify-between pb-10 border-b border-white/[0.08] mb-12 gap-4">
+      <div className="flex flex-col md:flex-row md:items-end justify-between pb-10 border-b border-slate-200/[0.08] mb-12 gap-4">
         <div>
-          <div className="inline-flex items-center space-x-2 font-mono text-xs text-zinc-500 mb-3">
-            <span className="text-zinc-300 font-semibold">04</span>
-            <span className="text-zinc-700">//</span>
-            <span className="text-emerald-400 tracking-wider">{t.cv.eyebrow}</span>
+          <div className="inline-flex items-center space-x-2 font-mono text-xs text-slate-500 mb-3">
+            <span className="text-slate-300 font-semibold">04</span>
+            <span className="text-slate-700">//</span>
+            <span className="text-sky-400 tracking-wider">{t.cv.eyebrow}</span>
           </div>
-          <h2 className="font-display text-4xl sm:text-5xl font-extrabold tracking-tight text-zinc-100">
+          <h2 className="font-display text-4xl sm:text-5xl font-extrabold tracking-tight text-slate-100">
             {t.cv.title}
           </h2>
-          <p className="font-sans text-zinc-400 text-sm sm:text-base max-w-xl mt-2.5 leading-relaxed">
+          <p className="font-sans text-slate-400 text-sm sm:text-base max-w-xl mt-2.5 leading-relaxed">
             {t.cv.description}
           </p>
         </div>
@@ -96,13 +96,13 @@ export function InteractiveCVSection({ customCv }: InteractiveCVSectionProps) {
         {/* Live Controls: Template Switcher & PDF Download */}
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
           {/* Template Switcher */}
-          <div className="flex items-center rounded-lg border border-white/[0.08] bg-zinc-900/80 p-1 font-mono text-xs">
+          <div className="flex items-center rounded-lg border border-slate-200/[0.08] bg-slate-900/80 p-1 font-mono text-xs">
             <button
               onClick={() => setTemplate("ats")}
               className={`px-3 py-1.5 rounded transition-colors ${
                 template === "ats"
-                  ? "bg-zinc-100 text-zinc-950 font-bold"
-                  : "text-zinc-400 hover:text-zinc-200"
+                  ? "bg-slate-100 text-slate-950 font-bold"
+                  : "text-slate-400 hover:text-slate-200"
               }`}
             >
               {t.cv.templates.ats}
@@ -111,8 +111,8 @@ export function InteractiveCVSection({ customCv }: InteractiveCVSectionProps) {
               onClick={() => setTemplate("silicon")}
               className={`px-3 py-1.5 rounded transition-colors ${
                 template === "silicon"
-                  ? "bg-zinc-800 text-emerald-400 font-bold"
-                  : "text-zinc-400 hover:text-zinc-200"
+                  ? "bg-slate-800 text-sky-300 font-bold"
+                  : "text-slate-400 hover:text-slate-200"
               }`}
             >
               {t.cv.templates.silicon}
@@ -121,8 +121,8 @@ export function InteractiveCVSection({ customCv }: InteractiveCVSectionProps) {
               onClick={() => setTemplate("tkj")}
               className={`px-3 py-1.5 rounded transition-colors ${
                 template === "tkj"
-                  ? "bg-zinc-800 text-amber-400 font-bold"
-                  : "text-zinc-400 hover:text-zinc-200"
+                  ? "bg-slate-800 text-slate-100 font-bold"
+                  : "text-slate-400 hover:text-slate-200"
               }`}
             >
               {t.cv.templates.tkj}
@@ -131,7 +131,7 @@ export function InteractiveCVSection({ customCv }: InteractiveCVSectionProps) {
 
           {/* Download / Print PDF Button */}
           <MagneticButton
-            variant="emerald"
+            variant="cyan"
             onClick={handlePrintPDF}
             icon={<PrinterGlyphIcon className="w-3.5 h-3.5" strokeWidth={1.5} />}
           >

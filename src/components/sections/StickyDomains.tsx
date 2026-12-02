@@ -62,46 +62,46 @@ export function StickyDomains({ domains: customDomains }: StickyDomainsProps) {
   const getDomainIcon = (id: string) => {
     switch (id) {
       case "minecraft-architecture":
-        return <VoxelClusterIcon className="w-5 h-5 text-emerald-400" strokeWidth={1.5} />;
+        return <VoxelClusterIcon className="w-5 h-5 text-sky-400" strokeWidth={1.5} />;
       case "ai-llm-automation":
-        return <NeuralRouterIcon className="w-5 h-5 text-amber-400" strokeWidth={1.5} />;
+        return <NeuralRouterIcon className="w-5 h-5 text-slate-200" strokeWidth={1.5} />;
       case "network-infrastructure-tkj":
-        return <WireTunnelIcon className="w-5 h-5 text-zinc-200" strokeWidth={1.5} />;
+        return <WireTunnelIcon className="w-5 h-5 text-sky-300" strokeWidth={1.5} />;
       case "financial-markets-telemetry":
-        return <OrderflowIcon className="w-5 h-5 text-emerald-400" strokeWidth={1.5} />;
+        return <OrderflowIcon className="w-5 h-5 text-sky-400" strokeWidth={1.5} />;
       default:
-        return <StackPlanesIcon className="w-5 h-5 text-zinc-400" strokeWidth={1.5} />;
+        return <StackPlanesIcon className="w-5 h-5 text-slate-400" strokeWidth={1.5} />;
     }
   };
 
   const getDomainAura = (id: string) => {
     switch (id) {
       case "minecraft-architecture":
-        return "bg-[radial-gradient(circle_at_85%_15%,rgba(16,185,129,0.16),transparent_62%)]";
+        return "bg-[radial-gradient(circle_at_85%_15%,rgba(56,189,248,0.14),transparent_62%)]";
       case "ai-llm-automation":
-        return "bg-[radial-gradient(circle_at_85%_15%,rgba(139,92,246,0.16),transparent_62%)]";
+        return "bg-[radial-gradient(circle_at_85%_15%,rgba(203,213,225,0.12),transparent_62%)]";
       case "network-infrastructure-tkj":
-        return "bg-[radial-gradient(circle_at_85%_15%,rgba(52,211,153,0.15),transparent_62%)]";
+        return "bg-[radial-gradient(circle_at_85%_15%,rgba(14,165,233,0.14),transparent_62%)]";
       case "financial-markets-telemetry":
-        return "bg-[radial-gradient(circle_at_85%_15%,rgba(245,158,11,0.15),transparent_62%)]";
+        return "bg-[radial-gradient(circle_at_85%_15%,rgba(125,211,252,0.12),transparent_62%)]";
       default:
-        return "bg-[radial-gradient(circle_at_85%_15%,rgba(16,185,129,0.12),transparent_62%)]";
+        return "bg-[radial-gradient(circle_at_85%_15%,rgba(56,189,248,0.1),transparent_62%)]";
     }
   };
 
   return (
-    <section id="domains" className="relative w-full py-24 px-6 sm:px-10 lg:px-16 border-b border-white/[0.08] bg-[#09090b]">
+    <section id="domains" className="relative w-full py-24 px-6 sm:px-10 lg:px-16 border-b border-slate-200/[0.08] bg-[#07090d]">
       {/* Section Header */}
-      <div className="pb-10 border-b border-white/[0.08] mb-14">
-        <div className="inline-flex items-center space-x-2 font-mono text-xs text-zinc-500 mb-3">
-          <span className="text-zinc-300 font-semibold">02</span>
-          <span className="text-zinc-700">//</span>
-          <span className="text-emerald-400 tracking-wider">{t.domains.eyebrow}</span>
+      <div className="pb-10 border-b border-slate-200/[0.08] mb-14">
+        <div className="inline-flex items-center space-x-2 font-mono text-xs text-slate-500 mb-3">
+          <span className="text-slate-300 font-semibold">02</span>
+          <span className="text-slate-700">//</span>
+          <span className="text-sky-400 tracking-wider">{t.domains.eyebrow}</span>
         </div>
-        <h2 className="font-display text-4xl sm:text-5xl font-extrabold tracking-tight text-zinc-100">
+        <h2 className="font-display text-4xl sm:text-5xl font-extrabold tracking-tight text-slate-100">
           {t.domains.title}
         </h2>
-        <p className="font-sans text-zinc-400 text-sm sm:text-base max-w-2xl mt-2.5 leading-relaxed">
+        <p className="font-sans text-slate-400 text-sm sm:text-base max-w-2xl mt-2.5 leading-relaxed">
           {t.domains.description}
         </p>
       </div>
@@ -117,43 +117,43 @@ export function StickyDomains({ domains: customDomains }: StickyDomainsProps) {
             />
 
             <div className="relative z-10 space-y-7">
-              <div className="flex items-center justify-between pb-4 border-b border-white/[0.08] font-mono text-xs">
-                <span className="text-zinc-500 uppercase tracking-wider">{t.domains.activeFocus}</span>
-                <span className="text-emerald-400 font-semibold">{t.domains.domainCounter} {currentDomain.number} // 04</span>
+              <div className="flex items-center justify-between pb-4 border-b border-slate-200/[0.08] font-mono text-xs">
+                <span className="text-slate-500 uppercase tracking-wider">{t.domains.activeFocus}</span>
+                <span className="text-sky-400 font-semibold">{t.domains.domainCounter} {currentDomain.number} // 04</span>
               </div>
 
               {/* Monumental Translucent Index & Display Title */}
               <div>
-                <div className="font-display text-8xl font-extrabold tracking-tighter text-white/[0.06] leading-none select-none">
+                <div className="font-display text-8xl font-extrabold tracking-tighter text-slate-200/[0.06] leading-none select-none">
                   {currentDomain.number}
                 </div>
                 <div className="flex items-center space-x-3 -mt-4">
                   {getDomainIcon(currentDomain.id)}
-                  <h3 className="font-display text-3xl font-bold tracking-tight text-zinc-100">
+                  <h3 className="font-display text-3xl font-bold tracking-tight text-slate-100">
                     {currentDomain.title}
                   </h3>
                 </div>
-                <p className="font-mono text-xs text-zinc-400 mt-2">
+                <p className="font-mono text-xs text-slate-400 mt-2">
                   {currentDomain.subtitle}
                 </p>
               </div>
 
               {/* Borderless Hairline Architecture Stack */}
               <div>
-                <span className="font-mono text-[11px] text-zinc-500 uppercase tracking-wider block mb-3">
+                <span className="font-mono text-[11px] text-slate-500 uppercase tracking-wider block mb-3">
                   {t.domains.topologyLabel}
                 </span>
-                <div className="divide-y divide-white/[0.07] border-y border-white/[0.07]">
+                <div className="divide-y divide-slate-200/[0.07] border-y border-slate-200/[0.07]">
                   {currentDomain.architecture.map((layer, lIdx) => (
                     <div
                       key={lIdx}
                       className="py-3 font-mono text-xs flex items-center justify-between gap-4"
                     >
                       <div className="min-w-0">
-                        <span className="text-zinc-500 text-[10px] block uppercase tracking-wider">{layer.layer}</span>
-                        <span className="text-zinc-200 font-medium">{layer.technology}</span>
+                        <span className="text-slate-500 text-[10px] block uppercase tracking-wider">{layer.layer}</span>
+                        <span className="text-slate-200 font-medium">{layer.technology}</span>
                       </div>
-                      <span className="text-zinc-400 text-[10px] text-right max-w-[170px] truncate">
+                      <span className="text-slate-400 text-[10px] text-right max-w-[170px] truncate">
                         {layer.role}
                       </span>
                     </div>
@@ -164,7 +164,7 @@ export function StickyDomains({ domains: customDomains }: StickyDomainsProps) {
               {/* Action Button for Domain 01: Minecraft Inspector */}
               {currentDomain.id === "minecraft-architecture" && (
                 <MagneticButton
-                  variant="emerald"
+                  variant="cyan"
                   onClick={() => setIsMinecraftModalOpen(true)}
                   className="w-full py-3"
                   icon={<VoxelClusterIcon className="w-4 h-4" strokeWidth={1.5} />}
@@ -177,7 +177,7 @@ export function StickyDomains({ domains: customDomains }: StickyDomainsProps) {
               )}
 
               {/* Minimal Hairline Quick Navigation */}
-              <div className="pt-4 border-t border-white/[0.08] flex justify-between items-center font-mono text-xs text-zinc-500">
+              <div className="pt-4 border-t border-slate-200/[0.08] flex justify-between items-center font-mono text-xs text-slate-500">
                 <span>{t.domains.progression}</span>
                 <div className="flex space-x-3">
                   {domains.map((_, idx) => (
@@ -188,8 +188,8 @@ export function StickyDomains({ domains: customDomains }: StickyDomainsProps) {
                       }}
                       className={`pb-0.5 text-[11px] border-b transition-colors ${
                         activeDomainIndex === idx
-                          ? "border-emerald-400 text-emerald-400 font-bold"
-                          : "border-transparent text-zinc-500 hover:text-zinc-200"
+                          ? "border-sky-400 text-sky-300 font-bold"
+                          : "border-transparent text-slate-500 hover:text-slate-200"
                       }`}
                     >
                       0{idx + 1}
@@ -213,14 +213,14 @@ export function StickyDomains({ domains: customDomains }: StickyDomainsProps) {
               className="space-y-8 scroll-mt-28"
             >
               {/* Open Domain Editorial Header */}
-              <div className="pb-6 border-b border-white/[0.08] space-y-4">
-                <div className="flex items-center justify-between font-mono text-xs text-zinc-500">
+              <div className="pb-6 border-b border-slate-200/[0.08] space-y-4">
+                <div className="flex items-center justify-between font-mono text-xs text-slate-500">
                   <div className="flex items-center space-x-2">
-                    <span className="text-emerald-400 font-semibold">{domain.number}</span>
+                    <span className="text-sky-400 font-semibold">{domain.number}</span>
                     <span>/</span>
-                    <span className="text-zinc-400">{t.domains.specTag}</span>
+                    <span className="text-slate-400">{t.domains.specTag}</span>
                   </div>
-                  <span className="text-emerald-400 text-[11px]">{t.domains.verifiedBadge}</span>
+                  <span className="text-sky-400 text-[11px]">{t.domains.verifiedBadge}</span>
                 </div>
 
                 <div className="flex items-start space-x-3.5">
@@ -228,20 +228,20 @@ export function StickyDomains({ domains: customDomains }: StickyDomainsProps) {
                     {getDomainIcon(domain.id)}
                   </div>
                   <div>
-                    <h3 className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-zinc-100">
+                    <h3 className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-100">
                       {domain.title}
                     </h3>
-                    <p className="font-mono text-xs text-zinc-400 mt-1">{domain.subtitle}</p>
+                    <p className="font-mono text-xs text-slate-400 mt-1">{domain.subtitle}</p>
                   </div>
                 </div>
 
-                <p className="font-sans text-zinc-400 text-sm sm:text-[15px] leading-relaxed">{domain.overview}</p>
+                <p className="font-sans text-slate-400 text-sm sm:text-[15px] leading-relaxed">{domain.overview}</p>
 
                 {/* Mobile Button for Minecraft Inspector */}
                 {domain.id === "minecraft-architecture" && (
                   <div className="pt-2 lg:hidden">
                     <MagneticButton
-                      variant="emerald"
+                      variant="cyan"
                       onClick={() => setIsMinecraftModalOpen(true)}
                       className="w-full"
                       icon={<VoxelClusterIcon className="w-4 h-4" strokeWidth={1.5} />}
@@ -253,7 +253,7 @@ export function StickyDomains({ domains: customDomains }: StickyDomainsProps) {
               </div>
 
               {/* Borderless Subfields Editorial Breakdown */}
-              <div className="divide-y divide-white/[0.08]">
+              <div className="divide-y divide-slate-200/[0.08]">
                 {domain.subfields.map((sub, sIdx) => (
                   <div
                     key={sIdx}
@@ -265,29 +265,29 @@ export function StickyDomains({ domains: customDomains }: StickyDomainsProps) {
                     className="ambient-wash py-7 px-4 -mx-4 space-y-4 overflow-hidden transition-colors"
                   >
                     <div className="relative z-10">
-                      <h4 className="font-display text-xl font-bold text-zinc-100 flex items-center space-x-2.5">
-                        <ArrowEastIcon className="w-4 h-4 text-emerald-400 flex-shrink-0" strokeWidth={1.5} />
+                      <h4 className="font-display text-xl font-bold text-slate-100 flex items-center space-x-2.5">
+                        <ArrowEastIcon className="w-4 h-4 text-sky-400 flex-shrink-0" strokeWidth={1.5} />
                         <span>{sub.title}</span>
                       </h4>
-                      <p className="font-sans text-xs sm:text-sm text-zinc-400 mt-1.5 leading-relaxed">{sub.description}</p>
+                      <p className="font-sans text-xs sm:text-sm text-slate-400 mt-1.5 leading-relaxed">{sub.description}</p>
                     </div>
 
                     {/* Features list */}
                     <div className="relative z-10 space-y-2 pt-1">
                       {sub.features.map((feat, fIdx) => (
-                        <div key={fIdx} className="flex items-start space-x-2.5 text-xs sm:text-[13px] font-sans text-zinc-400 leading-relaxed">
-                          <VerifiedMarkIcon className="w-3.5 h-3.5 text-emerald-500/80 mt-0.5 flex-shrink-0" strokeWidth={1.5} />
+                        <div key={fIdx} className="flex items-start space-x-2.5 text-xs sm:text-[13px] font-sans text-slate-400 leading-relaxed">
+                          <VerifiedMarkIcon className="w-3.5 h-3.5 text-sky-400/80 mt-0.5 flex-shrink-0" strokeWidth={1.5} />
                           <span>{feat}</span>
                         </div>
                       ))}
                     </div>
 
                     {/* Hairline Specifications Row */}
-                    <div className="relative z-10 grid grid-cols-1 sm:grid-cols-3 gap-4 pt-4 border-t border-white/[0.06] sm:divide-x divide-white/[0.06] font-mono text-[11px]">
+                    <div className="relative z-10 grid grid-cols-1 sm:grid-cols-3 gap-4 pt-4 border-t border-slate-200/[0.06] sm:divide-x divide-slate-200/[0.06] font-mono text-[11px]">
                       {sub.specs.map((spec, spIdx) => (
                         <div key={spIdx} className={spIdx > 0 ? "sm:pl-4 min-w-0" : "min-w-0"}>
-                          <span className="text-zinc-500 block text-[10px]">{spec.label}</span>
-                          <span className="text-zinc-200 font-medium block truncate mt-0.5">{spec.value}</span>
+                          <span className="text-slate-500 block text-[10px]">{spec.label}</span>
+                          <span className="text-slate-200 font-medium block truncate mt-0.5">{spec.value}</span>
                         </div>
                       ))}
                     </div>

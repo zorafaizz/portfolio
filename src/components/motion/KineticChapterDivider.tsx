@@ -223,28 +223,28 @@ export function KineticChapterDivider({ chapterKey, chapters }: KineticChapterDi
   return (
     <div
       ref={sectionRef}
-      className="relative w-full h-[100dvh] min-h-[100svh] flex flex-col justify-between overflow-x-clip bg-[#09090b] select-none"
+      className="relative w-full h-[100dvh] min-h-[100svh] flex flex-col justify-between overflow-x-clip bg-[#07090d] select-none"
     >
       {/* Seamless Edge-to-Edge Atmospheric Spotlight & Blooming Core Halo */}
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,rgba(16,185,129,0.06)_0%,rgba(9,9,11,0)_65%)]" />
+      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,rgba(56,189,248,0.055)_0%,rgba(7,9,13,0)_65%)]" />
       <div
         ref={haloRef}
         aria-hidden="true"
-        className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[min(78vw,640px)] h-[min(78vw,640px)] rounded-full bg-[radial-gradient(circle,rgba(16,185,129,0.16)_0%,rgba(139,92,246,0.11)_38%,transparent_72%)] blur-2xl will-change-transform"
+        className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[min(78vw,640px)] h-[min(78vw,640px)] rounded-full bg-[radial-gradient(circle,rgba(56,189,248,0.14)_0%,rgba(203,213,225,0.08)_38%,transparent_72%)] blur-2xl will-change-transform"
       />
       <div
         ref={scanRef}
         aria-hidden="true"
-        className="pointer-events-none absolute top-0 inset-x-0 h-[2px] z-10 bg-gradient-to-r from-transparent via-emerald-400/75 to-transparent shadow-[0_0_16px_rgba(16,185,129,0.65)] will-change-transform"
+        className="pointer-events-none absolute top-0 inset-x-0 h-[2px] z-10 bg-gradient-to-r from-transparent via-sky-400/75 to-transparent shadow-[0_0_16px_rgba(56,189,248,0.55)] will-change-transform"
         style={{ opacity: 0 }}
       />
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-[#09090b] to-transparent" />
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-[#09090b] to-transparent" />
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-[#07090d] to-transparent" />
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-[#07090d] to-transparent" />
 
       {/* Whisper-Quiet Top Edge Markers */}
       <div className="relative z-20 w-full px-5 sm:px-10 pt-20 sm:pt-24 flex items-center justify-between font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.28em]">
-        <span className="text-zinc-500">{chapter.number} / 05</span>
-        <span className="text-zinc-400/80">{chapter.tag.replace(/_/g, " ")}</span>
+        <span className="text-slate-500">{chapter.number} / 05</span>
+        <span className="text-slate-400/80">{chapter.tag.replace(/_/g, " ")}</span>
       </div>
 
       {/* Center Monumental Full-Bleed Display Lockup */}
@@ -254,22 +254,22 @@ export function KineticChapterDivider({ chapterKey, chapters }: KineticChapterDi
       >
         <div
           ref={numberRef}
-          className="absolute text-[56vw] sm:text-[42vw] md:text-[32vw] leading-none font-mono font-bold text-white/[0.025] tracking-tighter select-none pointer-events-none will-change-transform"
+          className="absolute text-[56vw] sm:text-[42vw] md:text-[32vw] leading-none font-mono font-bold text-slate-200/[0.025] tracking-tighter select-none pointer-events-none will-change-transform"
         >
           {chapter.number}
         </div>
 
         <div
           ref={hairlineRef}
-          className="w-16 sm:w-28 h-px bg-gradient-to-r from-transparent via-emerald-400/60 to-transparent mb-5 sm:mb-7 will-change-transform"
+          className="w-16 sm:w-28 h-px bg-gradient-to-r from-transparent via-sky-400/55 to-transparent mb-5 sm:mb-7 will-change-transform"
         />
 
         <div ref={element1Ref} className="w-full text-center will-change-transform z-10">
           <span
             style={{
-              textShadow: "2px 0 22px rgba(16,185,129,0.22), -2px 0 22px rgba(139,92,246,0.2)",
+              textShadow: "2px 0 22px rgba(56,189,248,0.2), -2px 0 22px rgba(226,232,240,0.16)",
             }}
-            className="block font-display text-[clamp(2.85rem,13vw,12.5rem)] leading-[0.88] font-extrabold tracking-[-0.04em] text-zinc-100 uppercase"
+            className="block font-display text-[clamp(2.85rem,13vw,12.5rem)] leading-[0.88] font-extrabold tracking-[-0.04em] text-slate-100 uppercase"
           >
             {chapter.titleLeft}
           </span>
@@ -283,15 +283,15 @@ export function KineticChapterDivider({ chapterKey, chapters }: KineticChapterDi
       </div>
 
       {/* Scrubbed Progress Hairline */}
-      <div className="relative z-20 w-full px-5 sm:px-10 pb-7 sm:pb-10 flex items-center justify-end font-mono text-[10px] sm:text-[11px] tracking-[0.24em] text-zinc-600">
+      <div className="relative z-20 w-full px-5 sm:px-10 pb-7 sm:pb-10 flex items-center justify-end font-mono text-[10px] sm:text-[11px] tracking-[0.24em] text-slate-500">
         <div className="flex items-center gap-3">
-          <span ref={percentRef} className="text-emerald-400/80 tabular-nums">
+          <span ref={percentRef} className="text-sky-300/85 tabular-nums">
             00%
           </span>
-          <div className="w-20 sm:w-28 h-px bg-white/[0.08] overflow-hidden relative">
+          <div className="w-20 sm:w-28 h-px bg-slate-200/[0.08] overflow-hidden relative">
             <div
               ref={progressRef}
-              className="h-full w-full bg-gradient-to-r from-emerald-400 to-violet-400 origin-left scale-x-0 will-change-transform"
+              className="h-full w-full bg-gradient-to-r from-sky-400 to-slate-200 origin-left scale-x-0 will-change-transform"
             />
           </div>
         </div>
